@@ -8,9 +8,9 @@
   "intro": "anatomy draws a map of a codebase at one commit: its packages, modules and files, and the links between them and to outside systems.",
   "summary": "An adapter reads the code through Git and writes an adapter document: the files, their exports and the links it found. anatomy build turns that into a codebase document, adding the descriptions an agent wrote and the Git history. The Map draws the result in a browser.",
   "summaryBy": "agent",
-  "remote": "",
+  "remote": "https://github.com/petekp/anatomy.git",
   "url": "https://github.com/petekp/anatomy",
-  "commit": "4b6e5a2db7a2f09e1cd567660fb364a3d14b8e72",
+  "commit": "0ca99175fe94d86a40449560c1ed9c4d967f27af",
   "committedOn": "2026-11-29",
   "files": 42,
   "notShown": [
@@ -183,7 +183,7 @@
    "language": "javascript",
    "exports": [],
    "git": {
-    "lastChanged": "2026-11-28",
+    "lastChanged": "2026-11-29",
     "commitsIn90Days": 1
    },
    "entry": true,
@@ -201,7 +201,7 @@
    "language": "javascript",
    "exports": [],
    "git": {
-    "lastChanged": "2026-11-28",
+    "lastChanged": "2026-11-29",
     "commitsIn90Days": 1
    },
    "entry": true,
@@ -225,7 +225,7 @@
     }
    ],
    "git": {
-    "lastChanged": "2026-11-28",
+    "lastChanged": "2026-11-29",
     "commitsIn90Days": 1
    }
   },
@@ -257,7 +257,7 @@
     }
    ],
    "git": {
-    "lastChanged": "2026-11-28",
+    "lastChanged": "2026-11-29",
     "commitsIn90Days": 1
    }
   },
@@ -299,7 +299,7 @@
     }
    ],
    "git": {
-    "lastChanged": "2026-11-28",
+    "lastChanged": "2026-11-29",
     "commitsIn90Days": 1
    }
   },
@@ -321,7 +321,7 @@
     }
    ],
    "git": {
-    "lastChanged": "2026-11-28",
+    "lastChanged": "2026-11-29",
     "commitsIn90Days": 1
    }
   },
@@ -353,7 +353,7 @@
     }
    ],
    "git": {
-    "lastChanged": "2026-11-28",
+    "lastChanged": "2026-11-29",
     "commitsIn90Days": 1
    }
   },
@@ -375,7 +375,7 @@
     }
    ],
    "git": {
-    "lastChanged": "2026-11-28",
+    "lastChanged": "2026-11-29",
     "commitsIn90Days": 1
    }
   },
@@ -422,7 +422,7 @@
     }
    ],
    "git": {
-    "lastChanged": "2026-11-28",
+    "lastChanged": "2026-11-29",
     "commitsIn90Days": 1
    }
   },
@@ -459,7 +459,7 @@
     }
    ],
    "git": {
-    "lastChanged": "2026-11-28",
+    "lastChanged": "2026-11-29",
     "commitsIn90Days": 1
    }
   },
@@ -526,7 +526,7 @@
     }
    ],
    "git": {
-    "lastChanged": "2026-11-28",
+    "lastChanged": "2026-11-29",
     "commitsIn90Days": 1
    }
   },
@@ -549,7 +549,7 @@
    ],
    "git": {
     "lastChanged": "2026-11-29",
-    "commitsIn90Days": 3
+    "commitsIn90Days": 1
    }
   },
   {
@@ -585,7 +585,7 @@
     }
    ],
    "git": {
-    "lastChanged": "2026-11-28",
+    "lastChanged": "2026-11-29",
     "commitsIn90Days": 1
    }
   },
@@ -612,7 +612,7 @@
     }
    ],
    "git": {
-    "lastChanged": "2026-11-28",
+    "lastChanged": "2026-11-29",
     "commitsIn90Days": 1
    }
   },
@@ -646,7 +646,7 @@
    "exports": [],
    "git": {
     "lastChanged": "2026-11-29",
-    "commitsIn90Days": 2
+    "commitsIn90Days": 1
    },
    "entry": true,
    "entryReason": "Loaded by map.html as a module script."
@@ -691,7 +691,7 @@
    ],
    "git": {
     "lastChanged": "2026-11-29",
-    "commitsIn90Days": 11
+    "commitsIn90Days": 1
    }
   },
   {
@@ -721,7 +721,7 @@
    ],
    "git": {
     "lastChanged": "2026-11-29",
-    "commitsIn90Days": 23
+    "commitsIn90Days": 1
    }
   },
   {
@@ -794,7 +794,7 @@
    ],
    "git": {
     "lastChanged": "2026-11-29",
-    "commitsIn90Days": 18
+    "commitsIn90Days": 1
    }
   },
   {
@@ -860,7 +860,7 @@
    ],
    "git": {
     "lastChanged": "2026-11-29",
-    "commitsIn90Days": 10
+    "commitsIn90Days": 1
    }
   },
   {
@@ -882,7 +882,7 @@
    ],
    "git": {
     "lastChanged": "2026-11-29",
-    "commitsIn90Days": 8
+    "commitsIn90Days": 1
    }
   },
   {
@@ -923,7 +923,7 @@
    ],
    "git": {
     "lastChanged": "2026-11-29",
-    "commitsIn90Days": 10
+    "commitsIn90Days": 1
    }
   },
   {
@@ -952,7 +952,7 @@
    ],
    "git": {
     "lastChanged": "2026-11-29",
-    "commitsIn90Days": 10
+    "commitsIn90Days": 1
    }
   },
   {
@@ -997,7 +997,7 @@
    ],
    "git": {
     "lastChanged": "2026-11-29",
-    "commitsIn90Days": 2
+    "commitsIn90Days": 1
    }
   },
   {
@@ -1090,7 +1090,7 @@
    ],
    "git": {
     "lastChanged": "2026-11-29",
-    "commitsIn90Days": 5
+    "commitsIn90Days": 1
    }
   },
   {
@@ -1106,7 +1106,7 @@
    "exports": [],
    "git": {
     "lastChanged": "2026-11-29",
-    "commitsIn90Days": 4
+    "commitsIn90Days": 1
    },
    "entry": true,
    "entryReason": "Run by npm run check:contrast, from package.json."
@@ -1123,7 +1123,7 @@
    "language": "javascript",
    "exports": [],
    "git": {
-    "lastChanged": "2026-11-27",
+    "lastChanged": "2026-11-29",
     "commitsIn90Days": 1
    },
    "entry": true,
@@ -1142,7 +1142,7 @@
    "exports": [],
    "git": {
     "lastChanged": "2026-11-29",
-    "commitsIn90Days": 4
+    "commitsIn90Days": 1
    },
    "entry": true,
    "entryReason": "Run by npm run highlight, from package.json."
@@ -1159,8 +1159,8 @@
    "language": "javascript",
    "exports": [],
    "git": {
-    "lastChanged": "2026-11-28",
-    "commitsIn90Days": 2
+    "lastChanged": "2026-11-29",
+    "commitsIn90Days": 1
    },
    "entry": true,
    "entryReason": "Run with node to write data/inbox-since.js."
@@ -1178,7 +1178,7 @@
    "exports": [],
    "git": {
     "lastChanged": "2026-11-29",
-    "commitsIn90Days": 3
+    "commitsIn90Days": 1
    },
    "entry": true,
    "entryReason": "Run with node as anatomy build or anatomy serve."
@@ -1216,7 +1216,7 @@
     }
    ],
    "git": {
-    "lastChanged": "2026-11-28",
+    "lastChanged": "2026-11-29",
     "commitsIn90Days": 1
    }
   },
@@ -1254,7 +1254,7 @@
    ],
    "git": {
     "lastChanged": "2026-11-29",
-    "commitsIn90Days": 5
+    "commitsIn90Days": 1
    }
   },
   {
@@ -1296,7 +1296,7 @@
     }
    ],
    "git": {
-    "lastChanged": "2026-11-28",
+    "lastChanged": "2026-11-29",
     "commitsIn90Days": 1
    }
   },
@@ -1318,7 +1318,7 @@
     }
    ],
    "git": {
-    "lastChanged": "2026-11-28",
+    "lastChanged": "2026-11-29",
     "commitsIn90Days": 1
    }
   },
@@ -1340,7 +1340,7 @@
     }
    ],
    "git": {
-    "lastChanged": "2026-11-28",
+    "lastChanged": "2026-11-29",
     "commitsIn90Days": 1
    }
   },
@@ -1362,7 +1362,7 @@
     }
    ],
    "git": {
-    "lastChanged": "2026-11-28",
+    "lastChanged": "2026-11-29",
     "commitsIn90Days": 1
    }
   },
@@ -1401,7 +1401,7 @@
    "exports": [],
    "git": {
     "lastChanged": "2026-11-29",
-    "commitsIn90Days": 6
+    "commitsIn90Days": 1
    },
    "entry": true,
    "entryReason": "Run with node to check an adapter or a codebase document."

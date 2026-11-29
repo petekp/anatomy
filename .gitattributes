@@ -1,0 +1,3 @@
+prototypes/map-inbox/data/*.json linguist-generated=true
+prototypes/map-inbox/data/*.js linguist-generated=true
+configs/*/since-*.json linguist-generated=true
