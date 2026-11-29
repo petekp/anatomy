@@ -1,0 +1,8 @@
+{
+  "name": "anatomy-typescript-adapter",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "typescript": "7.0.2"
+  }
+}

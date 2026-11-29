@@ -1,0 +1,111 @@
+{
+  "name": "munari",
+  "title": "Munari",
+  "include": [
+    "packages/core/src/",
+    "packages/react/src/",
+    "apps/lab/src/",
+    "registry/"
+  ],
+  "exclude": [
+    "/dist/",
+    "/tests/",
+    "/__tests__/",
+    ".test."
+  ],
+  "packages": {
+    "packages/core": {
+      "role": "library"
+    },
+    "packages/react": {
+      "role": "library"
+    },
+    "apps/lab": {
+      "role": "app"
+    },
+    "registry": {
+      "role": "library"
+    }
+  },
+  "systems": {
+    "ext:three": {
+      "kind": "external",
+      "name": "three.js",
+      "location": "Library",
+      "imports": [
+        "three",
+        "three-stdlib"
+      ]
+    },
+    "ext:react": {
+      "kind": "external",
+      "name": "React",
+      "location": "Library",
+      "imports": [
+        "react",
+        "react-dom"
+      ]
+    },
+    "ext:react-three": {
+      "kind": "external",
+      "name": "React Three Fiber",
+      "location": "Library",
+      "imports": [
+        "@react-three/*"
+      ]
+    },
+    "ext:snapdom": {
+      "kind": "external",
+      "name": "snapDOM",
+      "location": "Library",
+      "imports": [
+        "@zumer/snapdom"
+      ]
+    },
+    "ext:polygon-clipping": {
+      "kind": "external",
+      "name": "polygon-clipping",
+      "location": "Library",
+      "imports": [
+        "polygon-clipping"
+      ]
+    },
+    "store:files": {
+      "kind": "store",
+      "name": "Files on this machine",
+      "location": "On the user's machine",
+      "files": true
+    }
+  },
+  "adapter": {
+    "command": [
+      "node",
+      "adapters/typescript/adapter.mjs",
+      "--repo",
+      "{repo}",
+      "--commit",
+      "{commit}",
+      "--config",
+      "{config}",
+      "--out",
+      "{out}"
+    ],
+    "settings": {
+      "extensions": [
+        ".ts",
+        ".tsx",
+        ".mts",
+        ".js",
+        ".mjs"
+      ],
+      "aliases": {
+        "@munari/core": "packages/core/src/index.ts",
+        "@petepetrash/munari": "packages/react/src/index.ts",
+        "@petepetrash/munari/advanced": "packages/react/src/advanced.ts",
+        "@petepetrash/munari/snapdom": "packages/react/src/snapdom.ts",
+        "@petepetrash/munari/style.css": "packages/react/src/style.css",
+        "@/": "apps/lab/src/"
+      }
+    }
+  }
+}

@@ -1,0 +1,119 @@
+/* The columns view's top header (shared/header.js). It sits on the stage's grid: the same three columns, gaps and
+   outer margin as the lists and focus below it. Rows are 32 px, the height of every control, with 16 px between rows. */
+.pagehead { display: grid; grid-template-columns: minmax(190px, 1fr) minmax(420px, 600px) minmax(190px, 1fr); column-gap: 104px; row-gap: 16px;
+  grid-auto-rows: 32px; align-items: center; padding: 16px var(--margin) 16px; font-size: 13px; color: var(--ink3);
+  --margin: max(32px, (100% - 1440px) / 2 + 32px); }
+/* The header stays at the top while the page scrolls. It spans the window, so content never shows beside it, and its
+   margins keep its columns on the stage's 1440 px grid. Its background is the page's color, solid behind the controls.
+   A 16 px strip below it fades to clear, so content scrolling under it dissolves instead of being cut off at a hard
+   edge. The strip takes no clicks. Nothing sits in it at rest. Search and the Options menu open above it. */
+.pagehead { position: sticky; top: 0; z-index: 10; padding-bottom: 0; background: var(--bg); }
+.pagehead::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 16px; background: linear-gradient(var(--bg), transparent); pointer-events: none; }
+/* Focus and scrolling stop 8 px below the header's 16 px fade strip. */
+html[data-mode="columns"] { scroll-padding-top: 72px; }
+html[data-mode="columns"]:has(.pagehead .tabs) { scroll-padding-top: 120px; }
+.pagehead > div { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.pagehead .c1 { grid-column: 1; } .pagehead .c2 { grid-column: 2; } .pagehead .c3 { grid-column: 3; }
+.pagehead .r2 { grid-row: 2; }
+.pagehead .c3 { justify-content: flex-end; }
+
+/* Controls: a 32 px box with a border or a fill, so they read as things to press. */
+.pagehead .ic { display: inline-flex; width: 16px; height: 16px; flex: none; }
+.pagehead .ic svg { width: 16px; height: 16px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper);
+  font: 600 13px/1 var(--sans); color: var(--ink); cursor: pointer; white-space: nowrap; flex: none; }
+.btn:hover { background: var(--wash); }
+.btn:active { background: var(--button-press); }
+.btn.back { padding-left: 8px; }
+/* The dot on Options grows in and out. With no setting changed it takes no room. Options grows to the left by the dot's
+   14 px (6 px dot, 2 px margin, 6 px gap), so Search and the menu, which is aligned to the button's right edge, stay put. */
+.btn .dot { width: 0; height: 6px; border-radius: 50%; background: var(--warn); margin-left: -6px; opacity: 0;
+  transition: width var(--t-move) var(--ease), margin-left var(--t-move) var(--ease), opacity var(--t-fast) linear; }
+.btn .dot.on { width: 6px; margin-left: 2px; opacity: 1; }
+.btn.opts { transition: margin-left var(--t-move) var(--ease); }
+.btn.opts.changed { margin-left: -14px; }
+.field { display: flex; align-items: center; gap: 8px; height: 32px; width: 100%; max-width: 284px; padding: 0 8px 0 10px; border: 1px solid var(--rule); border-radius: 8px;
+  background: var(--paper); font: 500 13px/1 var(--sans); color: var(--ink3); cursor: pointer; text-align: left; }
+.field:hover { border-color: var(--ink4); }
+.field .ph { flex: 1; }
+.field kbd { font: 11.5px var(--mono); color: var(--ink3); border: 1px solid var(--rule); border-radius: 4px; padding: 1px 5px; }
+
+/* Where you are. Links are underlined at rest; the page you are on is plain, darker text. A long module name in the
+   middle, or a long name at the end, ends in an ellipsis and shows in full on hover. */
+.crumbs { display: flex; align-items: baseline; min-width: 0; white-space: nowrap; font-size: 13.5px; }
+.crumbs > * { flex-shrink: 0; }
+.crumbs .shrink { flex-shrink: 1; min-width: 4em; overflow: hidden; text-overflow: ellipsis; }
+.crumbs .sep { color: var(--ink4); padding: 0 8px; }
+.crumbs a.crumb { color: var(--ink2); text-decoration: underline; text-decoration-color: var(--ink4); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.crumbs a.crumb:hover { color: var(--ink); text-decoration-color: currentColor; }
+.crumbs .here { color: var(--ink); font-weight: 650; }
+
+/* Tabs under the trail, on a rule the chosen tab's underline sits on. Each tab has a box that fills on hover. */
+.tabs { display: flex; gap: 8px; height: 32px; width: 100%; border-bottom: 1px solid var(--rule); }
+.tab { position: relative; display: inline-flex; align-items: center; border: 0; background: none; margin-bottom: 4px; padding: 0 8px; height: 28px; border-radius: 6px;
+  font: 550 13.5px/1 var(--sans); color: var(--ink2); cursor: pointer; white-space: nowrap; transition: background 120ms var(--ease-out); }
+.tab:first-child { margin-left: -8px; }
+.tab:hover:not(.on) { background: var(--wash); color: var(--ink); }
+.tab.on { color: var(--ink); font-weight: 650; cursor: default; }
+.tab .ind { position: absolute; left: 8px; right: 8px; bottom: -4px; height: 2px; border-radius: 1px; background: var(--ink); }
+/* The header stays in place when the page below it changes: it cross-fades as one piece instead of fading out with the page.
+   The chosen tab's underline slides to the new tab. */
+.pagehead { view-transition-name: pagehead; }
+::view-transition-group(tab-view) { animation-duration: 260ms; animation-timing-function: var(--ease); z-index: 1; }
+
+/* A segmented control: a sunk track with the chosen segment raised. */
+.segfield { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-width: 0; }
+.segfield .lab { white-space: nowrap; }
+.seg { display: inline-flex; height: 32px; padding: 2px; gap: 2px; border-radius: 8px; background: var(--wash); flex: none; }
+.seg button { position: relative; height: 28px; padding: 0 12px; border: 0; border-radius: 6px; background: none; font: 550 13px/1 var(--sans); color: var(--ink2); cursor: pointer; white-space: nowrap; }
+.seg button:hover:not(.on) { color: var(--ink); background: var(--seg-hover); }
+.seg button.on { color: var(--ink); font-weight: 650; cursor: default; }
+.seg .ind { position: absolute; inset: 0; border-radius: 6px; background: var(--paper); box-shadow: 0 0 0 1px var(--rule), 0 1px 2px var(--shadow-near); }
+.seg .tx { position: relative; }
+
+/* A switch for a setting that is on or off, with what it does written under it. */
+.switch { display: inline-flex; align-items: center; gap: 8px; height: 24px; color: var(--ink2); font-weight: 550; cursor: pointer; white-space: nowrap; }
+.switch input { appearance: none; position: relative; flex: none; width: 28px; height: 16px; margin: 0; border-radius: 8px; background: var(--ink4); cursor: pointer; transition: background 160ms var(--ease-out); }
+.switch input::before { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--knob); box-shadow: 0 1px 2px var(--knob-shadow); transition: transform 180ms var(--ease); }
+.switch input:checked { background: var(--ink); }
+.switch input:checked::before { transform: translateX(12px); background: var(--knob-on); }
+.described .about { margin: 4px 0 0 36px; max-width: 280px; font-size: 12.5px; line-height: 16px; color: var(--ink3); }
+
+/* Options, anchored under its button. It fades and settles in, and fades out. */
+.pop { position: fixed; inset: auto; margin: 8px 0 0; padding: 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--paper); color: var(--ink2);
+  box-shadow: 0 12px 32px var(--shadow-far), 0 1px 3px var(--shadow-near); font-size: 13px; display: none; flex-direction: column; gap: 16px; min-width: 280px;
+  position-area: bottom span-left; opacity: 0; transform: translateY(-4px);
+  transition: opacity 160ms var(--ease-out), transform 220ms var(--ease), overlay 220ms allow-discrete, display 220ms allow-discrete; }
+.pop:popover-open { display: flex; opacity: 1; transform: none; }
+@starting-style { .pop:popover-open { opacity: 0; transform: translateY(-4px); } }
+
+/* The repository's name, what it is and "Copy agent prompt", then a link to its code (header.js's identity and siteLinks).
+   On the canvas they share the bar's row with Search. In the columns view they take the header's first row, a 32 px row
+   16 px above the controls, so they sit where they sit on the canvas. The button's label shares a baseline with the text. */
+.ident { display: flex; align-items: baseline; gap: 16px; min-width: 0; white-space: nowrap; font-size: 13px; line-height: 16px; color: var(--ink3); view-transition-name: ident; }
+.ident .name { flex: none; font-weight: 700; color: var(--ink); font-size: 14px; letter-spacing: -0.01em; }
+.ident .tagline { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ident .btn { flex: none; font-size: 13px; line-height: 16px; color: var(--ink2); cursor: pointer; }
+.bar > .ident { flex-shrink: 1; }
+.bar > .site { align-self: center; }
+.pagehead .r0 { display: flex; align-items: center; gap: 24px; min-width: 0; }
+.pagehead .r0 > .site { margin-left: auto; }
+.site { display: flex; align-items: center; gap: 16px; flex: none; height: 16px; }
+/* The code link is a 16 px mark that takes clicks 8 px around it. */
+.site > a { display: inline-flex; padding: 8px; margin: -8px; color: var(--ink2); }
+.site > a:hover { color: var(--ink); }
+.site .ic, .ident .ic { display: inline-flex; width: 16px; height: 16px; flex: none; }
+.site .ic svg, .ident .ic svg { width: 16px; height: 16px; }
+/* "Copied" replaces the label in the same grid cell, so the button keeps the longer label's width. */
+.copy .labels { display: grid; justify-items: center; }
+.copy .labels > span { grid-area: 1 / 1; display: inline-flex; align-items: baseline; gap: 8px; transition: opacity var(--t-fast) linear; }
+.copy .labels .ic { align-self: center; }
+.copy .labels .done, .copy.copied .idle { opacity: 0; }
+.copy.copied .done { opacity: 1; }
+.pagehead.has-ident { grid-template-rows: 32px; }
+.pagehead .r0 { grid-column: 1 / -1; grid-row: 1; }
+.pagehead.has-ident > .c1, .pagehead.has-ident > .c2, .pagehead.has-ident > .c3 { grid-row: 2; }
+.pagehead.has-ident > .r2 { grid-row: 3; }
+html[data-mode="columns"]:has(.pagehead.has-ident) { scroll-padding-top: 120px; }
+html[data-mode="columns"]:has(.pagehead.has-ident .tabs) { scroll-padding-top: 168px; }

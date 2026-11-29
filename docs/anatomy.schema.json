@@ -1,0 +1,1341 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anatomy.local/schema/anatomy.schema.json",
+  "title": "anatomy data",
+  "description": "Two documents share this schema. An adapter writes an adapter document (schema anatomy.adapter/0.2). anatomy turns it, the config and the Git history into a codebase document (schema anatomy.codebase/0.4), which the Map draws. docs/format.md explains every field.",
+  "if": {
+    "type": "object",
+    "properties": {
+      "schema": {
+        "const": "anatomy.adapter/0.2"
+      }
+    },
+    "required": [
+      "schema"
+    ]
+  },
+  "then": {
+    "$ref": "#/$defs/adapterDocument"
+  },
+  "else": {
+    "$ref": "#/$defs/codebaseDocument"
+  },
+  "$defs": {
+    "repoPath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!(ext|store):)(?!(.*/)?\\.\\.?(/|$))(?!.*//).*[^/]$",
+      "description": "A path from the repository root as Git stores it, with / between parts. No leading or trailing /, no empty parts, no . or .. parts, and it does not start with ext: or store:."
+    },
+    "systemId": {
+      "type": "string",
+      "pattern": "^(ext|store):[a-z0-9][a-z0-9-]*$",
+      "description": "An outside system (ext:) or data store (store:) that the config defines."
+    },
+    "commitId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "day": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "byAgent": {
+      "const": "agent",
+      "description": "Marks text an agent wrote, as opposed to text read from the code."
+    },
+    "linkKind": {
+      "enum": [
+        "import",
+        "call",
+        "read",
+        "write",
+        "event",
+        "http",
+        "ws"
+      ],
+      "description": "What one end does to the other. http and ws are drawn by the Map, but no adapter writes them yet."
+    },
+    "via": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9 ]*[a-z0-9]$",
+      "description": "How the adapter found the link, in lowercase words, such as \"import\" or \"file api\". docs/format.md lists the shared values."
+    },
+    "evidence": {
+      "type": "object",
+      "description": "From the adapter. One line at the commit that shows part of the link.",
+      "required": [
+        "path",
+        "line",
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/repoPath",
+          "description": "The file that holds the line. It need not be in scope, such as a hook manifest."
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The line number, counting from 1."
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "description": "Text that appears on that line exactly, such as the import specifier or the name used."
+        }
+      }
+    },
+    "unseen": {
+      "type": "object",
+      "description": "From the adapter. Something in scope the adapter could not turn into data.",
+      "required": [
+        "kind",
+        "detail"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "file-not-read",
+            "target-not-found",
+            "target-out-of-scope",
+            "link-to-package",
+            "value-not-fixed",
+            "system-not-mapped",
+            "link-not-confirmed"
+          ],
+          "description": "What kind of gap this is. docs/adapter.md defines each."
+        },
+        "path": {
+          "$ref": "#/$defs/repoPath"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "export": {
+      "type": "object",
+      "description": "From the adapter. A name the file offers to other files.",
+      "required": [
+        "name",
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "function",
+            "class",
+            "type",
+            "const",
+            "value"
+          ],
+          "description": "function: callable. class: a class. type: a type with no runtime value, such as an interface or alias. const: a constant whose value the signature shows. value: any other exported value."
+        },
+        "signature": {
+          "type": "string",
+          "description": "The declaration's type, written in the file's language. The since diff compares it as text."
+        },
+        "from": {
+          "$ref": "#/$defs/repoPath",
+          "description": "The file that declares the name, when this file re-exports it."
+        }
+      }
+    },
+    "tool": {
+      "type": "object",
+      "description": "From the adapter. A tool the file registers for an agent host, such as an MCP tool.",
+      "required": [
+        "name",
+        "summary"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "summary": {
+          "type": "string",
+          "description": "The tool's description as the code states it."
+        },
+        "summaryUnresolved": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Names the description depends on that the adapter could not resolve to text."
+        }
+      }
+    },
+    "command": {
+      "type": "object",
+      "description": "From the adapter. A command the file registers, such as a slash command.",
+      "required": [
+        "usage",
+        "summary"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "usage": {
+          "type": "string",
+          "minLength": 1
+        },
+        "summary": {
+          "type": "string"
+        },
+        "subcommandOf": {
+          "type": "string",
+          "description": "The command this one extends."
+        },
+        "handledIn": {
+          "$ref": "#/$defs/repoPath",
+          "description": "The file that tests for this subcommand."
+        }
+      }
+    },
+    "link": {
+      "type": "object",
+      "description": "A link between two leaves: files, data stores and outside systems.",
+      "required": [
+        "from",
+        "to",
+        "kind",
+        "via",
+        "items"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/end",
+          "description": "The end that acts: the file that imports, calls, reads or writes, or the system that sends an event."
+        },
+        "to": {
+          "$ref": "#/$defs/end",
+          "description": "The end acted on."
+        },
+        "kind": {
+          "$ref": "#/$defs/linkKind"
+        },
+        "via": {
+          "$ref": "#/$defs/via"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What passes along the link: imported names, programs, paths, event names or tool names.",
+          "uniqueItems": true
+        },
+        "typeOnly": {
+          "const": true,
+          "description": "Every statement behind this link uses only types, which the language erases before the code runs."
+        },
+        "inferred": {
+          "const": true,
+          "description": "The link rests on a rule, such as two files using the same path, rather than on a statement that names the other end."
+        },
+        "url": {
+          "type": "string",
+          "description": "The address a dynamic import loads, with unresolved parts as <name>."
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        }
+      }
+    },
+    "adapterDocument": {
+      "type": "object",
+      "description": "What an adapter writes for one commit.",
+      "required": [
+        "schema",
+        "adapter",
+        "commit",
+        "source",
+        "scanned",
+        "languages",
+        "packages",
+        "files",
+        "links",
+        "unseen"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "anatomy.adapter/0.2"
+        },
+        "adapter": {
+          "type": "object",
+          "required": [
+            "name",
+            "version",
+            "tools"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The adapter's version. Change it whenever a change to the adapter can change its output."
+            },
+            "tools": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "Each language tool the output depends on, with its exact version."
+            }
+          }
+        },
+        "commit": {
+          "$ref": "#/$defs/commitId"
+        },
+        "source": {
+          "enum": [
+            "git",
+            "checkout",
+            "build"
+          ],
+          "description": "git: read through git ls-tree and git show. checkout: read from a clean checkout of the commit. build: read from a build of a clean checkout."
+        },
+        "scanned": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "import",
+              "call",
+              "read",
+              "write",
+              "event"
+            ]
+          },
+          "description": "The kinds of link the adapter looks for. A kind left out is unseen in every file."
+        },
+        "languages": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9+#-]*$"
+          },
+          "description": "The languages the adapter reads, as the files' language values. anatomy counts code in any other language as not shown."
+        },
+        "packages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "$ref": "#/$defs/repoFolder"
+              }
+            }
+          },
+          "description": "Folders the language's build files mark as packages, such as a folder with a package.json or a go.mod."
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "language",
+              "exports"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "$ref": "#/$defs/repoPath"
+              },
+              "language": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9+#-]*$",
+                "description": "The language the file is written in, such as typescript, go or swift."
+              },
+              "exports": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/export"
+                },
+                "description": "Sorted by name, each name once."
+              },
+              "entry": {
+                "const": true,
+                "description": "Something outside the code loads this file first, as a build script or a host's manifest names it."
+              },
+              "entryReason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "global": {
+                "const": true,
+                "description": "The file's declarations are visible to every file without an import, as in a TypeScript declaration file with no import or export."
+              },
+              "tools": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/tool"
+                }
+              },
+              "commands": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/command"
+                }
+              }
+            }
+          }
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/link"
+              },
+              {
+                "required": [
+                  "evidence"
+                ],
+                "type": "object"
+              }
+            ]
+          }
+        },
+        "unseen": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/unseen"
+          }
+        }
+      }
+    },
+    "node": {
+      "type": "object",
+      "description": "A package, module, file, data store or outside system.",
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "summary"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "From anatomy. A package's or file's path, a module's path or folder pattern, or a system id from the config."
+        },
+        "kind": {
+          "enum": [
+            "package",
+            "module",
+            "file",
+            "store",
+            "external"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "From anatomy, or for a system from the config. The last part of the path, or the system's name."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "From the config when an agent named it, otherwise from anatomy."
+        },
+        "titleBy": {
+          "$ref": "#/$defs/byAgent"
+        },
+        "pathTitle": {
+          "type": "string",
+          "description": "From anatomy. The title anatomy would give a module that an agent renamed."
+        },
+        "role": {
+          "enum": [
+            "app",
+            "service",
+            "library",
+            "cli",
+            "shared",
+            "host",
+            "look",
+            "types",
+            "package"
+          ],
+          "description": "From the config. What a package is for. \"package\" when the config gives none."
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "From anatomy. The path in the repository, or for a module split by file name, the folder and the name prefix with a trailing *."
+        },
+        "parent": {
+          "type": "string",
+          "minLength": 1,
+          "description": "From anatomy. The module that holds a file, or the package that holds a module."
+        },
+        "folder": {
+          "$ref": "#/$defs/repoFolder",
+          "description": "From anatomy. The folder a module's files are in."
+        },
+        "grouping": {
+          "enum": [
+            "folder",
+            "prefix"
+          ],
+          "description": "From anatomy. Whether the module is a whole folder or a group of files in one folder whose names share a prefix."
+        },
+        "summary": {
+          "type": "string",
+          "description": "From the config. One line on what the node is for, or an empty string when none was written."
+        },
+        "summaryBy": {
+          "$ref": "#/$defs/byAgent"
+        },
+        "lines": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "From anatomy. The file's number of lines at the commit."
+        },
+        "language": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9+#-]*$",
+          "description": "From the adapter. The file's language, such as typescript."
+        },
+        "exports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/export"
+          }
+        },
+        "git": {
+          "type": "object",
+          "required": [
+            "lastChanged",
+            "commitsIn90Days"
+          ],
+          "additionalProperties": false,
+          "description": "From anatomy, read from the Git history up to the commit.",
+          "properties": {
+            "lastChanged": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/day"
+                },
+                {
+                  "const": ""
+                }
+              ],
+              "description": "The day of the latest commit that changed the file, or an empty string when the history has none."
+            },
+            "commitsIn90Days": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Commits that changed the file in the 90 days before the commit's day."
+            }
+          }
+        },
+        "global": {
+          "const": true,
+          "description": "From the adapter. The file's declarations are global, so no file needs to import it."
+        },
+        "entry": {
+          "const": true,
+          "description": "From the adapter or the config. Something outside the code loads this file first."
+        },
+        "entryReason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/tool"
+          }
+        },
+        "commands": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/command"
+          }
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1,
+          "description": "From the config. Where a system lives, such as \"Host program\" or \"On the user's machine\"."
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "From anatomy. Up to 40 of the paths or keys the code uses in a data store.",
+          "maxItems": 40
+        },
+        "pathNames": {
+          "type": "array",
+          "description": "From the config, matched by anatomy. On the store marked files: true. Each name an agent gave a group of paths, with the paths it matched. Names that matched nothing are left out.",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "by",
+              "paths"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "by": {
+                "const": "agent"
+              },
+              "paths": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "Paths as the links to the store show them."
+              }
+            }
+          }
+        },
+        "pathsPassedIn": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/agentPaths"
+            }
+          ],
+          "description": "From the config, matched by anatomy. On the store marked files: true. Paths a function is given by its caller, so no name fits them."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "package"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "path",
+              "role"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "module"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "path",
+              "parent",
+              "folder",
+              "grouping"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "file"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "path",
+              "parent",
+              "lines",
+              "language",
+              "exports",
+              "git"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "store"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "location",
+              "resources"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "external"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "location"
+            ]
+          }
+        }
+      ]
+    },
+    "feature": {
+      "type": "object",
+      "description": "From the config. Something a person does with the product, as a route through the code.",
+      "required": [
+        "id",
+        "name",
+        "summary",
+        "steps"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^feature:[a-z0-9-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "summary": {
+          "type": "string"
+        },
+        "summaryBy": {
+          "$ref": "#/$defs/byAgent"
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "type": "string",
+                "minLength": 1
+              },
+              "to": {
+                "type": "string",
+                "minLength": 1
+              },
+              "typeOnly": {
+                "const": true,
+                "description": "From anatomy. Every link behind the step uses only types."
+              },
+              "reversed": {
+                "const": true,
+                "description": "From anatomy. Only a link from to back to from backs the step."
+              },
+              "unbacked": {
+                "const": true,
+                "description": "From anatomy. No link backs the step."
+              }
+            }
+          }
+        }
+      }
+    },
+    "stringList": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "codebaseDocument": {
+      "type": "object",
+      "description": "What the Map draws for one commit.",
+      "required": [
+        "schema",
+        "repo",
+        "descriptions",
+        "nodes",
+        "links",
+        "features",
+        "extraction"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "anatomy.codebase/0.4"
+        },
+        "repo": {
+          "type": "object",
+          "required": [
+            "name",
+            "title",
+            "intro",
+            "summary",
+            "remote",
+            "commit",
+            "committedOn",
+            "files"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]*$",
+              "description": "From the config. A short name used in file names and storage keys."
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "description": "From the config."
+            },
+            "tagline": {
+              "$ref": "#/$defs/config/properties/tagline",
+              "description": "From the config. One short line on what the product is, for the Map's header."
+            },
+            "note": {
+              "$ref": "#/$defs/config/properties/note",
+              "description": "From the config. A short sentence the Map's header shows after the tagline, such as which code this Map shows."
+            },
+            "intro": {
+              "type": "string",
+              "description": "From the config. What the product does, for the Map's first page."
+            },
+            "summary": {
+              "type": "string",
+              "description": "From the config. How the code is arranged."
+            },
+            "summaryBy": {
+              "$ref": "#/$defs/byAgent"
+            },
+            "remote": {
+              "type": "string",
+              "description": "From anatomy. The origin remote's address with any credentials removed, or an empty string."
+            },
+            "url": {
+              "$ref": "#/$defs/config/properties/url",
+              "description": "From the config. The repository's web page, which the Map's header links to."
+            },
+            "commit": {
+              "$ref": "#/$defs/commitId",
+              "description": "From anatomy. The commit the data describes."
+            },
+            "committedOn": {
+              "$ref": "#/$defs/day",
+              "description": "From anatomy. The commit's committer date."
+            },
+            "files": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "From anatomy. The number of file nodes."
+            },
+            "notShown": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/notShownPart"
+              },
+              "description": "From anatomy. The code the Map leaves out: languages first, then the other parts, each by size."
+            }
+          }
+        },
+        "descriptions": {
+          "type": "object",
+          "required": [
+            "by",
+            "note"
+          ],
+          "additionalProperties": false,
+          "description": "From the config. Who wrote the descriptions and when.",
+          "properties": {
+            "by": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/link"
+          },
+          "description": "From the adapter. The links."
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/feature"
+          },
+          "description": "From the config, with step checks from anatomy. The features."
+        },
+        "extraction": {
+          "type": "object",
+          "required": [
+            "scope",
+            "counts",
+            "undescribed",
+            "unbackedSteps",
+            "stepsBackedOnlyByTypeImports",
+            "stepsBackedOnlyInReverse",
+            "notVisible",
+            "pathsNotNamed",
+            "pathNamesUnused"
+          ],
+          "additionalProperties": false,
+          "description": "How the data was made and what it leaves out.",
+          "properties": {
+            "tool": {
+              "type": "string",
+              "description": "The program that wrote the data."
+            },
+            "adapter": {
+              "$ref": "#/$defs/adapterDocument/properties/adapter",
+              "description": "From the adapter. Its name, version and tool versions."
+            },
+            "source": {
+              "$ref": "#/$defs/adapterDocument/properties/source"
+            },
+            "scanned": {
+              "$ref": "#/$defs/adapterDocument/properties/scanned"
+            },
+            "languages": {
+              "$ref": "#/$defs/adapterDocument/properties/languages"
+            },
+            "scope": {
+              "type": "object",
+              "required": [
+                "include",
+                "exclude"
+              ],
+              "additionalProperties": false,
+              "description": "From the config.",
+              "properties": {
+                "include": {
+                  "$ref": "#/$defs/stringList"
+                },
+                "exclude": {
+                  "$ref": "#/$defs/stringList"
+                },
+                "generated": {
+                  "$ref": "#/$defs/stringList"
+                }
+              }
+            },
+            "counts": {
+              "type": "object",
+              "required": [
+                "packages",
+                "modules",
+                "files",
+                "links",
+                "byKind",
+                "byVia"
+              ],
+              "additionalProperties": false,
+              "description": "From anatomy.",
+              "properties": {
+                "packages": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "modules": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "files": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "links": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "byKind": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "byVia": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            },
+            "undescribed": {
+              "$ref": "#/$defs/stringList",
+              "description": "From anatomy. Nodes with no summary."
+            },
+            "unbackedSteps": {
+              "$ref": "#/$defs/stringList",
+              "description": "From anatomy. Feature steps no link backs."
+            },
+            "stepsBackedOnlyByTypeImports": {
+              "$ref": "#/$defs/stringList",
+              "description": "From anatomy."
+            },
+            "stepsBackedOnlyInReverse": {
+              "$ref": "#/$defs/stringList",
+              "description": "From anatomy."
+            },
+            "notVisible": {
+              "$ref": "#/$defs/stringList",
+              "description": "From the config. What the code at the commit cannot show."
+            },
+            "unseen": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/unseen"
+              },
+              "description": "From the adapter."
+            },
+            "pathsNotNamed": {
+              "$ref": "#/$defs/stringList",
+              "description": "From anatomy. Paths in links to the files store that no pattern in descriptions.json matches."
+            },
+            "pathNamesUnused": {
+              "$ref": "#/$defs/stringList",
+              "description": "From anatomy. Names in descriptions.json pathNames that match no path."
+            }
+          }
+        }
+      }
+    },
+    "repoFolder": {
+      "anyOf": [
+        {
+          "const": "."
+        },
+        {
+          "$ref": "#/$defs/repoPath"
+        }
+      ],
+      "description": "A folder path, or . for the repository root."
+    },
+    "end": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/repoPath"
+        },
+        {
+          "$ref": "#/$defs/systemId"
+        }
+      ],
+      "description": "A file path, or a system id from the config."
+    },
+    "config": {
+      "type": "object",
+      "description": "config.json in a config folder. docs/adapter.md explains each field.",
+      "required": [
+        "name",
+        "title",
+        "include",
+        "adapter"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/codebaseDocument/properties/repo/properties/name"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tagline": {
+          "type": "string",
+          "minLength": 1
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https?://[^/@\\s]+(/\\S*)?$"
+        },
+        "include": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "exclude": {
+          "$ref": "#/$defs/stringList"
+        },
+        "generated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/repoPath"
+          }
+        },
+        "packages": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "role": {
+                "$ref": "#/$defs/node/properties/role"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "systems": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "kind",
+              "name",
+              "location"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "store",
+                  "external"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "location": {
+                "type": "string",
+                "minLength": 1
+              },
+              "imports": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "programs": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "files": {
+                "const": true
+              }
+            }
+          }
+        },
+        "entries": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "notVisible": {
+          "$ref": "#/$defs/stringList"
+        },
+        "adapter": {
+          "type": "object",
+          "required": [
+            "command"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "command": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              },
+              "description": "The program and its arguments, run with no shell. {repo}, {commit}, {config} and {out} in an argument are replaced."
+            },
+            "settings": {
+              "type": "object",
+              "description": "The adapter's own settings for this repository. The adapter's README defines them, and the adapter rejects any it does not know."
+            }
+          }
+        }
+      }
+    },
+    "notShownPart": {
+      "type": "object",
+      "description": "From anatomy. One part of the code the Map leaves out. docs/format.md says how the parts are formed.",
+      "required": [
+        "kind",
+        "files",
+        "bytes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "language",
+            "tests",
+            "folder",
+            "files"
+          ],
+          "description": "\"language\": code in a language no adapter read. \"tests\": test files outside scope. \"folder\": a folder with no file in scope. \"files\": files outside scope in a folder that has files in scope."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "For \"language\", the language's name, such as Go."
+        },
+        "path": {
+          "$ref": "#/$defs/repoFolder",
+          "description": "For \"folder\" and \"files\", the folder, with . for the repository root."
+        },
+        "files": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The number of files in the part."
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Their total size, from the Git blob sizes."
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "From the config. For \"folder\" and \"files\", why the Map leaves the part out, from notShown in descriptions.json."
+        },
+        "reasonBy": {
+          "$ref": "#/$defs/byAgent"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "language"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "name"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "folder",
+                  "files"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "path"
+            ]
+          }
+        }
+      ]
+    },
+    "agentPaths": {
+      "type": "object",
+      "required": [
+        "by",
+        "paths"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "by": {
+          "const": "agent"
+        },
+        "paths": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Paths as the links to the store show them."
+        }
+      }
+    }
+  },
+  "required": [
+    "schema"
+  ],
+  "properties": {
+    "schema": {
+      "enum": [
+        "anatomy.adapter/0.2",
+        "anatomy.codebase/0.4"
+      ],
+      "description": "The document type and version. A reader rejects any other value."
+    }
+  },
+  "type": "object"
+}

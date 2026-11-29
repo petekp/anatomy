@@ -1,0 +1,78 @@
+/* The overview canvas: articles laid out in space. Panning and zooming move one transformed layer. */
+html[data-mode="canvas"], html[data-mode="canvas"] body { overflow: hidden; height: 100%; }
+#canvas-mode { position: fixed; inset: 0; display: flex; flex-direction: column; }
+#canvas-mode .bar { padding-bottom: 0; }
+.viewport { position: relative; flex: 1; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 36px); mask-image: linear-gradient(to bottom, transparent 0, #000 36px); cursor: grab; touch-action: none; view-transition-name: canvas; margin-top: 8px; }
+.viewport.panning { cursor: grabbing; }
+/* One zoom ramp, --t, runs from 0 at 80% and closer to 1 at 42% and farther. Labels grow to 1.9 times along it and region titles to 1.4 times. */
+.world { position: absolute; left: 0; top: 0; transform-origin: 0 0;
+  --t: clamp(0, (0.8 / var(--s) - 1) / 0.9, 1); --zf: calc(1 + 0.9 * var(--t)); --zt: calc(1 + 0.4 * var(--t)); }
+.world svg.trailwires { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.world svg.wires { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+/* Hover links draw in from their start and undraw when they leave. Links that import only types are fainter. */
+.world svg.wires path { fill: none; stroke: var(--ink3); stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity 200ms var(--ease-out); }
+.world svg.wires path.draw { stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset 380ms var(--ease), opacity 200ms var(--ease-out); }
+.world svg.wires path.in { opacity: 0.8; stroke-dashoffset: 0; }
+.world svg.wires path.faint.in { opacity: 0.35; }
+.world svg.wires path.head { transition: opacity 200ms 260ms var(--ease-out); }
+.world svg.wires text { fill: var(--ink2); font-family: var(--sans); font-weight: 650; opacity: 0; transition: opacity 200ms 240ms var(--ease-out); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+.world svg.wires text.in { opacity: 1; }
+.world svg.trailwires path { fill: none; stroke: var(--ink4); stroke-opacity: 0.55; stroke-width: calc(1.25px * var(--zf)); }
+
+/* README.md's "The grid" section gives every length below.
+   Each line of text is trimmed to its cap height and baseline, and padded by (baseline - 1cap), so its baseline lands on the grid at any size. */
+.world { --t-meta: 12px; --t-text: 15px; --t-title: 32px; }
+.card { position: absolute; box-sizing: content-box; width: 264px; height: 128px; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start;
+  column-gap: calc(var(--fs) * 0.45); padding: 8px 16px; margin: -8px -16px; border-radius: 8px; color: var(--ink); transition: opacity 220ms var(--ease-out);
+  --fs: calc(var(--t-text) * var(--zf)); --base: calc(16px + 8px * var(--t)); }
+.card:hover { background: var(--hover); }
+.card:active { background: var(--press); }
+.world.dim .card { opacity: 0.22; }
+.world.dim .card.lit, .world.dim .card.hot { opacity: 1; }
+/* The mark is 0.85 of its label's font size, rounded to an even number of screen pixels so each row of its figure covers whole device pixels on a 2x screen.
+   It stands on the label's baseline and moves down so its center sits at the middle of the label's capitals, rounded to whole device pixels on screen. */
+.card .head { display: contents; font-size: var(--fs); }
+.card .head .mark { grid-column: 1; grid-row: 1; --mh: calc(round(nearest, 0.85em * var(--s), 2px) / var(--s)); height: var(--mh); width: calc(var(--mh) * var(--mw, 1)); margin-top: calc(var(--base) - var(--mh));
+  transform: translateY(calc(round(nearest, (var(--mh) / 2 - 0.5cap) * var(--s), 0.5px) / var(--s))); }
+.card .head:has(.title.mono) .mark { font-family: var(--mono); }
+.card .title { grid-column: 2; grid-row: 1; min-width: 0; margin: 0; padding-top: calc(var(--base) - 1cap); font-size: 1em; line-height: 1; font-weight: 680; letter-spacing: -0.01em;
+  text-box: trim-both cap alphabetic; white-space: nowrap; overflow-x: clip; text-overflow: ellipsis; }
+.card .title.mono { font-family: var(--mono); font-weight: 600; letter-spacing: -0.02em; }
+/* The body fills the cell below the label. Key names close it, on the baseline 16 px above the cell's bottom, whatever the summary's length. */
+.card .body { grid-column: 2; grid-row: 2; align-self: stretch; display: flex; flex-direction: column; padding-bottom: 16px; opacity: clamp(0, (var(--s) - 0.44) * 4, 1); }
+.card .kick, .card .sum, .card .keys { margin: calc(24px - 1cap) 0 0; text-box: trim-both cap alphabetic; }
+.card .kick { font-size: var(--t-meta); line-height: 16px; font-weight: 500; color: var(--ink3); white-space: nowrap; overflow-x: clip; text-overflow: ellipsis; }
+/* The summary keeps its bottom edge untrimmed: Chrome places the lines a line clamp hides from the trimmed edge, which would bring the hidden third line's tops into the clip margin. */
+.card .sum { font: var(--t-text)/24px var(--serif); text-box-trim: trim-start; color: var(--ink2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: clip; }
+.card .keys { margin-top: auto; font: var(--t-meta)/16px var(--mono); color: var(--ink3); white-space: nowrap; overflow-x: clip; text-overflow: ellipsis; }
+/* An article opened to show its cut text grows down over its neighbors on the raised paper surface, and the articles it
+   covers fade like articles out of focus. Its key names sit 24 px below the summary's last baseline, and it ends 24 px
+   below its last line, as a closed article does. */
+.card.open { height: auto; min-height: 128px; z-index: 6; background: var(--paper); box-shadow: 0 0 0 1px var(--rule), 0 8px 24px var(--shadow-far), 0 1px 3px var(--shadow-near); }
+.card.open:hover { background: var(--paper); }
+.card.covered { opacity: 0.22; }
+.card.open .kick, .card.open .keys { white-space: normal; }
+.card.open .keys { margin-top: calc(24px - 1cap); }
+.card.open .sum { display: block; -webkit-line-clamp: unset; text-box-trim: trim-both; overflow: visible; }
+.card .keys .rest { display: none; }
+.card.open .keys .rest { display: inline; }
+.card.open .keys .k { white-space: nowrap; }
+.card.lead { --fs: calc(var(--t-title) * var(--zt)); --base: calc(24px + 8px * var(--t)); }
+.card.lead .title { font-weight: 760; letter-spacing: -0.028em; }
+.card.lead .keys { display: none; }
+/* Between the canvas and the columns view only the title travels; the rest of the article
+   goes with the canvas and the rest of the focus column rises in after it. */
+html[data-vt^="zoom"] .card.target .title, html[data-vt^="zoom"] .focus h1 { view-transition-name: focus-title !important; }
+html[data-vt^="zoom"] .card.target .mark, html[data-vt^="zoom"] .focus .titlerow .mark { view-transition-name: focus-mark !important; }
+html[data-vt^="zoom"] .focus { view-transition-name: focus-body !important; }
+
+/* A strip's title is set in a line of region-title size, so it shares the region titles' baseline. */
+.label { position: absolute; font-size: calc(var(--t-title) * var(--zt)); line-height: 1; padding-top: calc(24px + 8px * var(--t) - 1cap);
+  text-box: trim-both cap alphabetic; color: var(--ink3); white-space: nowrap; }
+.label span { font-size: calc(var(--t-text) * var(--zf)); font-weight: 650; }
+/* A band's heading: the folder, with its baseline 40 px below the band's top edge. It is the kicker's 12 px at 100%
+   and grows along the zoom ramp to the label's size at Fit. */
+.label.group { font: 600 calc(var(--t-meta) + (var(--t-text) * 1.9 - var(--t-meta)) * var(--t)) / 1 var(--mono); letter-spacing: -0.01em; padding-top: calc(40px - 1cap); }
+.label.group span { font-size: 1em; font-weight: inherit; }
+.band { position: absolute; border-radius: 16px; background: var(--band); pointer-events: none; }
+.region { position: absolute; border-radius: 32px; }

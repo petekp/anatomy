@@ -1,0 +1,276 @@
+{
+  "name": "inbox",
+  "title": "Inbox",
+  "include": [
+    "core/",
+    "hooks/mod/",
+    "hooks/pane/",
+    "hooks/register.tsx",
+    "hooks/compare-page/",
+    "codex/src/",
+    "herdr/src/",
+    "omp/src/",
+    "types/parts/"
+  ],
+  "exclude": [
+    "/dist/",
+    "/tests/"
+  ],
+  "generated": [
+    "types/index.d.ts",
+    "types/parts/tool-inputs.d.ts"
+  ],
+  "packages": {
+    "core": {
+      "role": "shared"
+    },
+    "hooks": {
+      "role": "host"
+    },
+    "codex": {
+      "role": "host"
+    },
+    "omp": {
+      "role": "host"
+    },
+    "herdr": {
+      "role": "look"
+    },
+    "types": {
+      "role": "types"
+    }
+  },
+  "systems": {
+    "ext:claude-code": {
+      "kind": "external",
+      "name": "Claude Code",
+      "location": "Host program",
+      "imports": [
+        "claude-code"
+      ]
+    },
+    "ext:codex": {
+      "kind": "external",
+      "name": "Codex",
+      "location": "Host program",
+      "programs": [
+        "codex"
+      ]
+    },
+    "ext:omp": {
+      "kind": "external",
+      "name": "omp",
+      "location": "Host program",
+      "imports": [
+        "@oh-my-pi/*"
+      ]
+    },
+    "ext:herdr-app": {
+      "kind": "external",
+      "name": "Herdr app",
+      "location": "Host program",
+      "imports": [
+        "gpui-kit",
+        "gpui-base",
+        "herdr"
+      ],
+      "programs": [
+        "herdr",
+        "herdr-app",
+        "hc"
+      ]
+    },
+    "ext:github": {
+      "kind": "external",
+      "name": "GitHub CLI",
+      "location": "Outside system",
+      "programs": [
+        "gh"
+      ]
+    },
+    "ext:git": {
+      "kind": "external",
+      "name": "Git",
+      "location": "Outside system",
+      "programs": [
+        "git"
+      ]
+    },
+    "ext:macos": {
+      "kind": "external",
+      "name": "macOS open",
+      "location": "Outside system",
+      "programs": [
+        "open"
+      ]
+    },
+    "ext:clipboard": {
+      "kind": "external",
+      "name": "Clipboard",
+      "location": "Outside system",
+      "programs": [
+        "pbcopy",
+        "xclip",
+        "xsel",
+        "wl-copy"
+      ]
+    },
+    "store:files": {
+      "kind": "store",
+      "name": "Files on this machine",
+      "location": "On the user's machine",
+      "files": true
+    },
+    "store:plugin-storage": {
+      "kind": "store",
+      "name": "Claude Code plugin storage",
+      "location": "On the user's machine"
+    },
+    "ext:os": {
+      "kind": "external",
+      "name": "Operating system",
+      "location": "Outside system",
+      "programs": [
+        "ps",
+        "sysctl"
+      ]
+    }
+  },
+  "entries": {
+    "hooks/compare-page/script.js": "Inlined into hooks/compare-page.html by scripts/build-compare-page.mjs."
+  },
+  "notVisible": [
+    "Herdr's calls into a View's methods, such as render: the View class and its methods are declared in gpui-kit's types, which herdr-types.ts copies into a folder Git ignores, so the commit does not show which methods the Herdr app calls."
+  ],
+  "adapter": {
+    "command": [
+      "node",
+      "adapters/typescript/adapter.mjs",
+      "--repo",
+      "{repo}",
+      "--commit",
+      "{commit}",
+      "--config",
+      "{config}",
+      "--out",
+      "{out}"
+    ],
+    "settings": {
+      "extensions": [
+        ".ts",
+        ".tsx",
+        ".mts",
+        ".js",
+        ".mjs"
+      ],
+      "generatedFrom": {
+        "types/index.d.ts": "types/parts/"
+      },
+      "entrySources": [
+        "hooks/hooks.json",
+        "codex/build.mjs",
+        "omp/build.ts",
+        "herdr/build.ts"
+      ],
+      "installedFolders": [
+        "codex/plugin"
+      ],
+      "programVariables": {
+        "codex/src/cli.ts#cli": "codex",
+        "codex/src/server-host.ts#cli": "codex",
+        "codex/src/update.ts#cli": "codex",
+        "core/domain/gh.ts#bin": "gh",
+        "core/domain/gh.ts#candidate": "gh",
+        "core/remote/hc-terminals.ts#hc": "hc",
+        "core/remote/herdr-sweep.ts#hc": "hc",
+        "hooks/mod/mod-herdr.ts#hc": "hc"
+      },
+      "engine": {
+        "global": "$",
+        "system": "ext:claude-code",
+        "stores": {
+          "store": "store:plugin-storage",
+          "fs": "store:files"
+        },
+        "writes": [
+          "set",
+          "delete",
+          "write"
+        ],
+        "process": "process"
+      },
+      "events": [
+        {
+          "callee": "on",
+          "package": "hooks",
+          "system": "ext:claude-code"
+        },
+        {
+          "callee": "pi.on",
+          "system": "ext:omp"
+        },
+        {
+          "callee": "pi.events.on",
+          "system": "ext:omp"
+        },
+        {
+          "method": "^on_(\\w+)$",
+          "package": "herdr",
+          "system": "ext:herdr-app",
+          "via": "event handler"
+        },
+        {
+          "method": "^on$",
+          "nameArg": 0,
+          "package": "herdr",
+          "system": "ext:herdr-app",
+          "via": "event handler"
+        }
+      ],
+      "commands": [
+        {
+          "callee": "$.command.register",
+          "name": {
+            "prop": "name"
+          },
+          "summary": {
+            "prop": "description"
+          }
+        },
+        {
+          "callee": "pi.registerCommand",
+          "name": {
+            "arg": 0
+          },
+          "summary": {
+            "prop": "description"
+          }
+        }
+      ],
+      "filePrograms": {
+        "rm": "write",
+        "rmdir": "write",
+        "mkdir": "write",
+        "mv": "write",
+        "test": "read"
+      },
+      "hookManifests": [
+        {
+          "manifest": "codex/plugin/.codex-plugin/plugin.json",
+          "root": "codex/plugin",
+          "rootVariable": "${PLUGIN_ROOT}",
+          "system": "ext:codex",
+          "eventField": "hook_event_name"
+        }
+      ],
+      "eventStreams": [
+        {
+          "program": "hc",
+          "subcommand": "events",
+          "field": "type",
+          "system": "ext:herdr-app"
+        }
+      ]
+    }
+  }
+}

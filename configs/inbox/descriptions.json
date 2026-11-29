@@ -1,0 +1,1080 @@
+{
+ "by": "agent",
+ "note": "Written by Claude (Opus and two Sonnet subagents) on 2026-11-27 from Inbox's docs/looks/files-*.md rows, GLOSSARY.md and the code at the extracted commit. Not reviewed by the repository's owner.",
+ "repo": {
+  "intro": "Inbox gathers what an agent session needs from the person, and what the agent noticed, into one place beside the conversation.",
+  "summary": "It is drawn in five looks: the Claude Code terminal, the Claude desktop app's pane, the Codex tab, omp's panel and a pane of the Herdr app. The shared modules in core hold the rules, and each look's folder adapts them."
+ },
+ "titles": {
+  "core": "Shared modules",
+  "hooks": "Claude Code mod",
+  "codex": "Codex plugin",
+  "omp": "omp extension",
+  "herdr": "Herdr look",
+  "types": "Shared types",
+  "codex/src": "Codex state, processes and transcripts",
+  "herdr/src": "Look reading, presses and motion",
+  "omp/src": "omp state, commands and panel",
+  "core/domain": "Asks, presses, replies and conversation text",
+  "core/view": "Inbox rows, tabs, presses and motion",
+  "hooks/mod": "Sessions, commands, presses, PRs and drawing",
+  "hooks/pane": "Pane drawing, keys, sizes and colors"
+ },
+ "nodes": {
+  "codex": "The Codex plugin: a hook that follows each session, a background server, and the Inbox tab Codex shows beside the conversation.",
+  "codex/src": "The rest of the Codex plugin: its command line, saved state, locks, the session registry, transcripts and the update check.",
+  "codex/src/app-steer.ts": "Sends a press's message into a turn the ChatGPT app is running, through the app's local IPC socket.",
+  "codex/src/arrivals.ts": "Defines the group types the Asks and Finds tabs draw and which tab each group belongs to.",
+  "codex/src/background.ts": "Tracks work the Codex server starts without waiting, such as PR fetches, so tests and shutdown can wait for it to finish.",
+  "codex/src/build.d.ts": "Declares the build-time constants stamped into the Codex bundles: the server fingerprint, plugin version and demo-button switch.",
+  "codex/src/cli.ts": "Finds the codex binary the app runs and the Codex process above a hook, for the hooks, server and update.",
+  "codex/src/clipboard.ts": "Puts a copy press's text on the clipboard of the machine running the server, since the tab's frame cannot.",
+  "codex/src/command-log.ts": "Stores a session's command log in a file beside its state, under a lock shared by the hook, update and server processes.",
+  "codex/src/companion-listener.ts": "Listens on a private local socket for companion requests, limited to an explicit chat and bounded in size.",
+  "codex/src/companion-protocol.ts": "Defines the request and presentation types the Codex companion and the inbox exchange.",
+  "codex/src/core.ts": "Binds the shared turn, Status and session-view logic to Codex, giving the tab its view and helpers.",
+  "codex/src/data-dir.ts": "Locates the Codex host's data folder and the dev build the loader reads, without importing shared modules.",
+  "codex/src/delegate-calls.ts": "Keeps each herdr agent command's delegate rows as they were before it, restoring them when the command did not run.",
+  "codex/src/demo.ts": "Turns the shared demo data into a Codex session the tab can show.",
+  "codex/src/detached-update.ts": "Starts the inbox model's update in a detached process so a long model call still finishes.",
+  "codex/src/diagnostics.ts": "Keeps only the error and warning lines from a codex exec call's stderr.",
+  "codex/src/dialogs.ts": "Records the dialogs a Codex turn opened and words an inbox answer as that dialog's reply.",
+  "codex/src/herdr-log.ts": "Logs why a Herdr report, press or command-log change failed, in the Herdr log file.",
+  "codex/src/herdr-terminal.ts": "Records which Codex session runs in each Herdr app terminal, saved by session hooks and cleared when the session ends.",
+  "codex/src/history.ts": "Marks a new session as behind when earlier turns exist, or copies a forked chat's ledger from its parent.",
+  "codex/src/hook-*": "The hook Codex runs at each session event, which updates the session's state, and the check that Codex trusts it.",
+  "codex/src/hook-main.ts": "The entry point Codex runs for each inbox hook event.",
+  "codex/src/hook-trust-text.ts": "Holds the wording of the notices shown when Codex does not trust the inbox's hooks.",
+  "codex/src/hook-trust.ts": "Decides whether Codex trusts the inbox's hooks, from the hooks Codex lists.",
+  "codex/src/hook.ts": "Holds the hook logic that changes a session's state when Codex starts a session, prompt, tool call or turn end.",
+  "codex/src/host.ts": "Defines the Codex store that the shared session host runs on, reading and writing session state.",
+  "codex/src/html.d.ts": "Declares that imported HTML files are strings, so the build can bundle HTML templates as text.",
+  "codex/src/list-input.ts": "Sends the controller the person's presses, keys, scrolls and pointer moves on the list, which hold a due fold or arrival.",
+  "codex/src/lock.ts": "Locks a file path across the hook, update and server processes, releasing the lock of any process that ended.",
+  "codex/src/pid.ts": "Tells whether a process id is still running, for the command log and the session registry.",
+  "codex/src/preview-pages.ts": "Writes the previews pages for Codex questions with Node file calls after each inbox tool call.",
+  "codex/src/question-history.ts": "Reads and writes the question history files for Codex, and seeds them from the sessions Codex keeps.",
+  "codex/src/registry.ts": "Writes the session registry entry after each state write, from the hook, update and server processes.",
+  "codex/src/rollout-*": "Reads Codex's rollout file, its record of a session, for turns, commands, tool calls and arrived presses.",
+  "codex/src/rollout-arrivals.ts": "Marks a press as arrived when the Codex rollout holds its message as a user message that no prompt hook matched.",
+  "codex/src/rollout-commands.ts": "Reads shell commands, patches and tool calls in rollout rows and words them as activity lines.",
+  "codex/src/rollout-file.ts": "Reads the start or end of a Codex rollout file, including ones compressed with zstd.",
+  "codex/src/rollout-rows.ts": "Defines the rollout's row types and reads each row's payload, text and first session-meta row.",
+  "codex/src/rollout-turns.ts": "Finds the turns in a rollout's lines: their dialogs, commands, plan, conversation, and where each starts and ends.",
+  "codex/src/rollout-unran.ts": "Finds a turn's tool calls that did not run because the person declined them or a hook blocked them.",
+  "codex/src/row-actions.tsx": "Maps shared row actions to buttons and draws the reply fields of the Codex tab's rows.",
+  "codex/src/run.ts": "Runs a command with Node and returns its output.",
+  "codex/src/server-*": "The background server Codex starts once per launch: inbox tools, presses, catch-up, PR reads and Herdr presses.",
+  "codex/src/server-catch-up.ts": "Copies a fork's ledger and starts a catch-up when the inbox first sees a chat it has not tracked.",
+  "codex/src/server-companion.ts": "Gives the Codex companion access to the existing session state and effects.",
+  "codex/src/server-demo.ts": "Serves the Codex demo session and handles its presses.",
+  "codex/src/server-handler.ts": "Holds the request handler the loader reloads, and stops the Herdr press watchers when Codex closes the server's input.",
+  "codex/src/server-herdr.ts": "Watches the Herdr presses folder and saved sessions for the Codex session its terminal publishes, and applies each press.",
+  "codex/src/server-host.ts": "Binds the shared session host for Codex: presses, opening links, sending a press's message and the background PR fetch.",
+  "codex/src/server-main.ts": "The loader Codex starts once per app launch, which runs the reloadable server handler.",
+  "codex/src/server-pr-links.ts": "Reads PRs that a saved state shows on the tab but no fetch has tried, such as ones a hook linked.",
+  "codex/src/server-tools.ts": "Lists the tools and tab page the server offers, and reads each call's session, turn and arguments.",
+  "codex/src/server-trust.ts": "Asks Codex in the background whether it runs the inbox's hooks in a chat's folder, and caches the answer.",
+  "codex/src/server.ts": "The MCP server that answers each JSON-RPC call from Codex and waits for its PR fetches and updates to end.",
+  "codex/src/settle.ts": "Sets the poll interval, which settled rows the tab draws, and how long the tab offers Undo.",
+  "codex/src/shared-daemon.ts": "Removes the terminal id from a hook's or server's environment when it runs under the shared Codex app server.",
+  "codex/src/state.ts": "Stores one JSON state file per Codex session under a lock, extending the shared session type.",
+  "codex/src/tab-*": "The Inbox tab Codex shows: its tabs, rows, PR blocks, presses, folds and the motion of each row.",
+  "codex/src/tab-ask-tree.tsx": "Draws an open row's Holds up line, context and option lines as the tree its mark starts.",
+  "codex/src/tab-chrome.tsx": "Draws the tab bar, the footer's status, Help and the demo toggle.",
+  "codex/src/tab-collapse.ts": "Sets the rest height and fades of a closing or settling row as it collapses.",
+  "codex/src/tab-connectors.ts": "Fades a Status connector line in with the first row it joins, so the line waits for that row's space to open.",
+  "codex/src/tab-fold-all.ts": "Opens or shuts Status folds, and applies a fold-all from an Option-click so each fold animates and saves like a single click.",
+  "codex/src/tab-form-swap.ts": "Fades a row between its settled form and another: the old form fades out while height holds, then the new fades in.",
+  "codex/src/tab-glide.ts": "Plays the Web Animations each move uses: the spring glide of a height or offset, and fades.",
+  "codex/src/tab-groups.tsx": "Draws the Asks and Finds tabs: their groups, empty lines and Closed folds.",
+  "codex/src/tab-held-after.ts": "Keeps the status line an open row shows after its title while its status moves under the buttons, fading it out.",
+  "codex/src/tab-herdr-ask.tsx": "Draws the banner that asks whether to install the inbox's Herdr mod, and sends its Install or Don't install press.",
+  "codex/src/tab-host.ts": "Bridges the tab to Codex: timers, requests and tool calls, the message listener, the host theme and disposal.",
+  "codex/src/tab-line-steps.ts": "Steps lines that come and go, such as banners and a press's status, through row states so each enters from its place.",
+  "codex/src/tab-list.tsx": "Draws a list's rows: each row's motion state, row line, open panel, and settled rows with Undo.",
+  "codex/src/tab-motion.ts": "Holds the tab's motion: measured heights, the animation each row state starts, tab widths and folds.",
+  "codex/src/tab-new-keys.ts": "Fades in the buttons a draw brings into an already drawn block, once the block's box has nearly grown to hold them.",
+  "codex/src/tab-page-variables.ts": "Sets the shared spacing scale and motion lengths as the CSS variables the tab's styles read.",
+  "codex/src/tab-panel-fade.ts": "Fades the parts of a row's closing panel, and closes a faint turned-back panel, through a list of steps.",
+  "codex/src/tab-panel-lines.ts": "Moves a row's press line and the status lines around an open row's buttons through the row motion states.",
+  "codex/src/tab-part-gap.ts": "Names each part of an open row and sets its top padding and tree stroke offset from the shared part gap.",
+  "codex/src/tab-parted.tsx": "Draws the dot separator that leads each part of a dot-joined line, hiding the dot of a part that starts a line.",
+  "codex/src/tab-parts.tsx": "Draws parts several views share: marks, group titles, banners, key buttons, the Undo place, inline text and a row's feedback.",
+  "codex/src/tab-pr-lines.ts": "Draws the press status under a PR block's buttons and under the order's changed line.",
+  "codex/src/tab-pr-steps.ts": "Steps the motion state of each PR block, row, group, press line and button on the PRs tab through the row states.",
+  "codex/src/tab-press.ts": "Reads the presses in flight from the controller state: the press on a row, Undos under way and the oldest press's start.",
+  "codex/src/tab-prs.tsx": "Draws the PRs tab: PR blocks, their keys, the order lines and settled PRs.",
+  "codex/src/tab-rows.tsx": "Builds each tab's rows from the view, with the actions each row's buttons press.",
+  "codex/src/tab-scroll.ts": "Scrolls a row into view with the least move, on spring glides, so a scroll eases in and keeps speed.",
+  "codex/src/tab-shown.ts": "Tracks the Status subject rows on screen since the last view request, which the request sends to the host.",
+  "codex/src/tab-state.ts": "Holds the page's state shared across the tab files: values several files set, shared maps and sets, and the row types.",
+  "codex/src/tab-status-*": "The Inbox tab's Status page: the goal, its milestones, subject rows, folds and their motion.",
+  "codex/src/tab-status-fold.tsx": "Draws a Status parent's name line as a fold, with its chevron, click and keyboard press, and the collapse it sends.",
+  "codex/src/tab-status-line.tsx": "Draws a Status row with its keys and presses, and fits merged lines to the available width.",
+  "codex/src/tab-status-milestone.tsx": "Draws a milestone's line on the Status tab, and what a subject's row shows when a milestone stands in its place.",
+  "codex/src/tab-status-name.tsx": "Cuts a Status row's name line so it and its stall word fit the lines the row may take.",
+  "codex/src/tab-status-part.tsx": "Draws the block above an open row's buttons: its fold's note, press note and press error.",
+  "codex/src/tab-status-steps.ts": "Steps the Status page's lines, the goal's milestones and the lines under the goal's text through their motion.",
+  "codex/src/tab-status.tsx": "Draws the Status tab: the goal and its milestones, a met goal's folded milestones, and the goal's text field.",
+  "codex/src/tab-swap.ts": "Swaps the tab to the server's newer page and hands it the state the old page held.",
+  "codex/src/tab-title-*": "How the Inbox tab cuts a row's title to fit and tints it after the row closes.",
+  "codex/src/tab-title-cut.tsx": "Draws a row's title cut at a word, measured in a hidden copy, and a settled row's one-line title.",
+  "codex/src/tab-title-motion.ts": "Times a row's title fade between full and clamped forms so it runs while the line rests and never cuts visible text.",
+  "codex/src/tab-title-tint.tsx": "Draws a row's title with a tint that fades on a shared clock, so a row redrawn mid-fade does not restart it.",
+  "codex/src/tab-ui.ts": "Runs the tab on the shared controller: sends events, runs returned commands, reads the view and wakes at the next due time.",
+  "codex/src/tab-wake.ts": "Runs the timed work after a draw: scrolling the open row into view and drawing again when the next move ends.",
+  "codex/src/tab.tsx": "The Codex tab's entry: its root component, draw, key and pointer listeners, and the start that connects to Codex.",
+  "codex/src/texts.ts": "Holds the wording only Codex reads, and defines the Codex host.",
+  "codex/src/transcript.ts": "Finds a chat's rollout, the Codex session transcript, and reads its tail and history.",
+  "codex/src/update-main.ts": "The entry point of the process that runs the inbox model's update after a reply.",
+  "codex/src/update.ts": "Runs the shared update flows through codex exec and reports a failed call with its process.",
+  "codex/src/viewers.ts": "Stores a session's viewer leases in a file beside its state, so a heartbeat leaves the state file alone.",
+  "core": "Shared modules every host and look use: the ledger, the Status, presses, PR reads and the view each look draws.",
+  "core/domain": "Rules that hold in every host: dialogs, children, presses and their checks, question history, text limits and the GitHub CLI.",
+  "core/domain/ask-match.ts": "Decides whether two Asks say the same thing, whether a new ask repeats an open or closed one.",
+  "core/domain/ask-subject.ts": "Decides whether an ask from the inbox model names a concrete subject, which a new question or task needs.",
+  "core/domain/catch-up-text.ts": "Builds the prompts the ledger call reads for a catch-up, and the activity lines that a turn's tool calls and dialogs add.",
+  "core/domain/children.ts": "Turns each host's events into the Status tab's children: task notices, Herdr delegate steps, delegate names, and when a delegate ends.",
+  "core/domain/client-features.ts": "Lists every feature the parity record covers and defines the types for a host's support table and a published look's table.",
+  "core/domain/clients-*": "What each host and look supports, feature by feature, and why where it differs.",
+  "core/domain/clients-claude-code.ts": "Records how the Claude Code host supports each feature, and why where it does not.",
+  "core/domain/clients-codex.ts": "Records how the Codex host supports each feature, and why where it does not.",
+  "core/domain/clients-herdr.ts": "Records how the Herdr look supports each feature, which features its publishing host does for it, and why where it differs.",
+  "core/domain/clients-omp.ts": "Records how the omp host supports each feature, and why where it does not.",
+  "core/domain/clients.ts": "Builds the parity record from each host's support table, plus the table for each look that draws a published session.",
+  "core/domain/conversation.ts": "Flattens a conversation's turns into the text a catch-up reads, and clips it to fit.",
+  "core/domain/demo-delegates.ts": "Builds the finished delegates that the demo session holds, so the Status tab has children to show.",
+  "core/domain/dialogs.ts": "Links each question of an agent's dialog to the inbox question that copies it, and closes the copy when answered.",
+  "core/domain/earlier-answers.ts": "Searches the question history for the earlier answer most like a new question, ranking answered questions by how well their words match.",
+  "core/domain/field-limits.ts": "Sets the most characters each text field of a record, close or order call may have.",
+  "core/domain/gh.ts": "Finds a working gh command, runs it through a host's command runner, and reads a folder's git branch and GitHub repository.",
+  "core/domain/goal-press.ts": "Turns removing the goal, its Undo, and a typed goal into presses on the goal row.",
+  "core/domain/help-steps.ts": "Defines a row's help steps: each step's label and icon, the Open PR step for PRs an item names.",
+  "core/domain/host-tasks.ts": "Turns each host's task-list tool calls into the agent's own task list, and writes the task lines the Status call reads.",
+  "core/domain/inbox-text.ts": "Writes the inbox lines placed beside a prompt, the state a new conversation starts with.",
+  "core/domain/last-actions.ts": "Reads a row's saved last action: whether the row waits on a reply, was handed off, had its fix sent.",
+  "core/domain/ledger-*": "The ledger, each session's record of asks and findings: the inbox model's update, closing items and its prompt.",
+  "core/domain/ledger-close.ts": "Closes and reopens items and findings in the ledger, prunes old closed records, and tells handled, dismissed and lapsed closes apart.",
+  "core/domain/ledger-prompt.ts": "Builds the system text and the prompt the ledger call reads from the ledger and the latest exchange.",
+  "core/domain/ledger-update.ts": "Applies the inbox model's parsed update to the ledger, and adds findings and the items the agent records.",
+  "core/domain/ledger.ts": "Defines the empty ledger, how many sessions each host keeps, and the upgrade of a ledger saved by an earlier build.",
+  "core/domain/model-text.ts": "Writes the guidance the agent reads about the inbox tools, and defines each host's names for its agent, surface and tools.",
+  "core/domain/open-targets.ts": "Opens a row's link or file path through a host's command runner.",
+  "core/domain/option-previews.ts": "Reads the previews an agent gives for a question's options, and builds the data for the previews page.",
+  "core/domain/pr-*": "Reads the session's linked PRs from GitHub in one query and sorts their checks.",
+  "core/domain/pr-checks.ts": "Sorts a PR's checks into failing, cancelled and blocking ones, and links each check to its GitHub Actions run.",
+  "core/domain/pr-fetch.ts": "Chooses which linked PRs the PRs tab tracks and reads them through a host's gh runner in one query, skipping merged ones.",
+  "core/domain/pr-query.ts": "Holds the one GraphQL query that reads every tracked PR.",
+  "core/domain/preconditions.ts": "Defines the press checks that must still hold when a host applies a press.",
+  "core/domain/press-labels.ts": "Gives the action id and label that a press records, without loading any other module.",
+  "core/domain/press-messages.ts": "Writes the message each press sends the agent, including the Compare request that names the comparison page template.",
+  "core/domain/presses.ts": "Defines the types for a row press and a PR press, and tells whether a row id belongs to a PR row.",
+  "core/domain/prs.ts": "Parses PR references from text and works out PR readiness and the prompts that act on a PR.",
+  "core/domain/question-checks.ts": "Reads a recorded question's body (context, option notes, previews) and names what a recorded question or task still lacks.",
+  "core/domain/question-history.ts": "Defines the question history file, how long it keeps answers, and the baseline week when matches are stored but not drawn.",
+  "core/domain/record-matches.ts": "Writes the lines the record answer adds after a new question when the person answered similar questions before.",
+  "core/domain/reply-parse.ts": "Parses the inbox model's answer into an update: its update lines, help steps, commands and todos.",
+  "core/domain/session-version.ts": "Defines the version every host writes on a saved session, and refuses to load a session saved with another version.",
+  "core/domain/status-*": "The Status: the goal, milestones and subjects, the Status call's prompt, the operations its answer makes, and their limits.",
+  "core/domain/status-children.ts": "Decides which child rows the Status page draws and writes the subjects, asks and children the Status call reads.",
+  "core/domain/status-freshness.ts": "Tracks when a Status call last changed the page, and writes the Status tab's sync line.",
+  "core/domain/status-goal-gate.ts": "Decides when code accepts or refuses a goal or retire line, from the work the goal still holds.",
+  "core/domain/status-goal-ops.ts": "Applies the goal's lines and presses to the goal: setting, retiring, moving and meeting milestones, removing the goal, and a typed goal.",
+  "core/domain/status-limits.ts": "Sets the Status's limits on words, subjects and children, defines the empty Status, and clips text and compares subject names.",
+  "core/domain/status-milestone-work.ts": "Makes a milestone follow its linked work, closing and starting with it.",
+  "core/domain/status-ops.ts": "Applies the operations of the Status call's answer to the saved Status, including when a head line replaces the head.",
+  "core/domain/status-prompt-goal.ts": "Writes the goal part of what the Status call reads: its lines, input blocks and rules.",
+  "core/domain/status-prompt.ts": "Builds the system text and the prompts the Status call reads after a reply, during a long turn and for a catch-up.",
+  "core/domain/status-retry.ts": "Asks the Status call once more when its answer leaves a subject idle with no line or leaves no goal.",
+  "core/domain/status-suggest.ts": "Keeps the goal the Status call suggests only while no goal runs.",
+  "core/domain/status-upgrade-goal.ts": "Reads the goal fields of a saved Status for the upgrade, loading a goal only from an object.",
+  "core/domain/status-upgrade.ts": "Reads a saved Status from this build or an earlier one and leaves out anything wrongly shaped.",
+  "core/domain/status.ts": "Parses the Status call's answer into operations that change the Status, and asks again when the answer holds none.",
+  "core/domain/stops.ts": "Gives a stop its API error, reading it from the older detail field for stops an earlier build saved.",
+  "core/domain/text.ts": "Clips text, formats code blocks, writes relative ages, and extracts the reply of a turn.",
+  "core/domain/tool-schemas.ts": "Defines the input schemas of the record, close and order tools with each argument's description.",
+  "core/remote": "Publishes each session for the Herdr look, reads the presses it writes back, and installs the Herdr mod.",
+  "core/remote/hc-terminals.ts": "Reads what the Herdr command line says about a session's child terminals and reports each as a delegate with a status.",
+  "core/remote/herdr-app.ts": "Publishes a host's session for the Herdr app's look, writes and removes the published file.",
+  "core/remote/herdr-ask.ts": "Asks the person whether to install the inbox's Herdr mod, drawing the question as a banner with Install and Don't install buttons.",
+  "core/remote/herdr-envelope.ts": "Builds the session file a host publishes for the Herdr look from the session and the host's own details.",
+  "core/remote/herdr-install.ts": "Installs the inbox's Herdr mod into the Herdr app after the person agrees, and replaces an older or cut-off installed copy.",
+  "core/remote/herdr-labels.ts": "Names the terminal labels that tie a session, its Herdr panel and its press file together.",
+  "core/remote/herdr-open.ts": "Opens the Herdr look in a pane beside a host's terminal, or focuses the panel already open.",
+  "core/remote/herdr-press-file.ts": "Reads and checks the press files the Herdr look writes: presses, Status looks, collapses, and reports that a tab is shown.",
+  "core/remote/herdr-start.ts": "Runs once when a host starts in a Herdr app terminal: keeps the mod current and sweeps old session files.",
+  "core/remote/herdr-sweep.ts": "Removes published session files whose terminals no longer exist, by reading the session labels of every live Herdr terminal.",
+  "core/remote/herdr.ts": "Reports a session's status line, stop, focus and tab counts to the Herdr pane or app terminal it runs in.",
+  "core/remote/remote-commands.ts": "Admits and checks row commands sent from a remote viewer, and keeps the outcome of a repeated command.",
+  "core/runtime": "What a host runs for a session: the inbox tools, presses and their effects, turns, PR fetches, Status records and question history.",
+  "core/runtime/call-record.ts": "Sends one model call, records what the host reported, and keeps each call's latest answer and failure in the session.",
+  "core/runtime/clipboard-commands.ts": "Lists the commands that put text on the clipboard on each platform, and the words for when none starts.",
+  "core/runtime/command-store.ts": "Keeps a session's remote command log in a file under the host's lock, and moves records an earlier build saved into it.",
+  "core/runtime/held-sends.ts": "Sends each held answer and Fix once its Undo window has passed, and marks one the host refused as not sent.",
+  "core/runtime/history-store.ts": "Runs on each session save to tag new questions with their best earlier answer and to write the session's question history file.",
+  "core/runtime/host-press.ts": "Runs a press on a host's store, and sends what waited for the settle window: held answers, Fixes, then the Done message.",
+  "core/runtime/host-prs.ts": "Fetches a session's PRs through the host's gh, and decides when a fetch or poll is due.",
+  "core/runtime/press-effects.ts": "Runs a press's local effects and message sends through a host, and records a local press's finished result and the demo press.",
+  "core/runtime/preview-pages.ts": "Writes each open question's previews page from the comparison template into the inbox state folder, and removes old pages.",
+  "core/runtime/remote-command-state.ts": "Keeps a session's remote command log up to date with the session, and recovers commands stranded by a restart.",
+  "core/runtime/remote-viewers.ts": "Tracks remote viewers' leases, expires their draft holds by host time, and says whether a viewer shows the PRs tab.",
+  "core/runtime/session-host.ts": "Defines what a host supplies to run a session and runs its updates, catch-ups and status reconciliation.",
+  "core/runtime/session-presses.ts": "Applies a press to a session, records whether its message was sent, and applies the agent's record and close calls.",
+  "core/runtime/session-registry.ts": "Writes each live session's entry in the session registry and removes the entries of ended processes.",
+  "core/runtime/session-status.ts": "Saves the Status call's answer or its failure, and decides when a Status call or a catch-up is due.",
+  "core/runtime/session-turns.ts": "Handles a turn's start and end, each prompt and the press that sent it.",
+  "core/runtime/status-records.ts": "Builds the Status call's prompt, sends it, writes its answer, runs a refresh during a long turn.",
+  "core/runtime/tools.ts": "Defines the record, close and order tools every host registers, and the answer each call gives the agent and the person.",
+  "core/view": "What every look draws: rows, tabs, marks, the band, banners, Help, folds, timing and springs.",
+  "core/view/action-plan.ts": "Plans a row's actions and key bindings in order, wraps its buttons, and picks which row opens after a close.",
+  "core/view/arrivals.ts": "Finds which rows are new in each tab and where a look moves to show them.",
+  "core/view/band.ts": "Computes the band's counts and its inbox button label, and what it reads with no counts, such as \"Nothing needed\".",
+  "core/view/banners.ts": "Writes the banners under the tab bar, the stop texts with Continue, and the texts for empty tabs shared with the band.",
+  "core/view/collapse.ts": "Decides which rows and Status parents draw collapsed, saves a collapse the person made, and reopens it when something new arrives.",
+  "core/view/demo.ts": "Builds the sample session and view that the demo command and the Codex demo show.",
+  "core/view/dialog-row.ts": "Adds the agent's own open dialog to the view as the first Asks row, with one line saying what it asks.",
+  "core/view/empty-tab.ts": "Decides when each tab is empty and writes its title, hint and what draws under them.",
+  "core/view/feedback.ts": "Works out a press's feedback on its row: its text in each look, its working and done labels.",
+  "core/view/fold-all.ts": "Folds every fold of the shown tab, or opens them all, when the person option-clicks a fold or presses the fold-all key.",
+  "core/view/fold-chevron.ts": "Gives the chevron that every fold draws in the text looks, pointing right when folded and down when open.",
+  "core/view/held-line.ts": "Keeps a row's status line in place while its buttons show, and decides when that hold ends so the line can fade.",
+  "core/view/help.ts": "Defines the marks that rows and group titles draw, the Help legend and labels, and the keys Help lists in each look.",
+  "core/view/inline.ts": "Parses inline markdown in the agent's text into spans each look draws, linking only https addresses.",
+  "core/view/layout.ts": "Sets the spacing scale and the row, gap and line sizes that every look draws from.",
+  "core/view/marks.ts": "Draws the mark shapes and glyphs that fonts render poorly, for the desktop, Codex, terminal and omp looks.",
+  "core/view/pr-*": "The PRs tab: the agent's PR order, PR rows, and what each PR press does.",
+  "core/view/pr-order.ts": "Defines the agent's PR order on the PRs tab: its lines above the PR blocks, the Other PRs line, recorded statuses.",
+  "core/view/pr-press.ts": "Defines the PR press types, the open or refresh each press runs, and the helpers PR button plans share.",
+  "core/view/pr-refresh.ts": "Writes the line atop the PRs tab when a fetch could not read every PR, with its Refresh PRs button.",
+  "core/view/pr-rows.ts": "Builds PR row ids, marks, titles and meta lines, decides which PR rows wait on the person, and writes the gh notices.",
+  "core/view/pr-tab.ts": "Applies each PR press and plans the PR buttons for threads, checks, PR blocks and Clear merged and closed.",
+  "core/view/pr-views.ts": "Orders the PR blocks a look draws, decides which PR views a session keeps, and whether the person dismissed a PR.",
+  "core/view/press-preconditions.ts": "Records the version of each drawn row and PR head commit, and gives each press the checks from its view.",
+  "core/view/press-reducer.ts": "Applies a press to the ledger, defines the effects a press returns, and tracks whether its message reached the agent.",
+  "core/view/pressed.ts": "Defines what each row press does and the last action it records, including Undo and the press Try again sends.",
+  "core/view/row-motion.ts": "The motion state machine for rows: how long each moving state lasts and how each fades.",
+  "core/view/row-parts.ts": "Lists the parts of an open question, task or finding in order, and the gap between neighboring parts, for every look.",
+  "core/view/rows.ts": "Defines the row types and builds row handles, titles, reply hints, action labels, closed row states and closed fold labels.",
+  "core/view/saved-check-keys.ts": "Renames checks that an earlier build saved by name alone to each check's key when upgrading a saved session.",
+  "core/view/session-*": "Turns a saved session into the view a look draws, and defines the session's saved file.",
+  "core/view/session-files.ts": "Defines the empty session and a session's saved file name, and upgrades a session an earlier build saved to the current shape.",
+  "core/view/session-presentation.ts": "Selects the parts of a session a look may see, leaving out private commands, viewers and model answers.",
+  "core/view/session-view.ts": "Builds the view each look draws from a session, including the PRs tab.",
+  "core/view/springs.ts": "Defines the spring every box's height moves on and its frames for looks that play them.",
+  "core/view/status-*": "Builds the Status page a look draws: the goal block, the head, subject rows, folds, gaps and keys.",
+  "core/view/status-folds.ts": "Decides which Status rows a look draws while done folds and parent folds are open.",
+  "core/view/status-gaps.ts": "Sets the space between Status rows and the padding each row takes from the gaps beside it.",
+  "core/view/status-goal-page.ts": "Builds the goal parts of the Status page: the goal block with its Now line and milestone rows.",
+  "core/view/status-keys.ts": "Plans the Status page's buttons and key order: View on a held subject or milestone, the goal's buttons, and which is selected.",
+  "core/view/status-page-parts.ts": "Builds the parts of the Status list: subject and child rows in order, their done and dropped folds.",
+  "core/view/status-page.ts": "Builds the Status page's rows in order: the goal block, the head, subjects, children and folds.",
+  "core/view/status-path.ts": "Places the goal's milestones on a path, marking which are done, under way, next or later, and which need space above.",
+  "core/view/status-repeats.ts": "Keeps the Status page from drawing one piece of work twice, such as a Now line that repeats a working subject.",
+  "core/view/sync-state.ts": "Works out whether each source a look draws from is current: the ledger, the Status page, each PR and the turn.",
+  "core/view/tabs.ts": "Defines the tabs each build shows with their names, symbols and badges, how the tab bar fits them.",
+  "core/view/timing.ts": "Sets the timing rules: how long a row stays settled, the press guard, when a send reads Queued.",
+  "core/view/tones.ts": "Defines the status colors for marks and banners in dark, light and color-blind-safe palettes, for the native looks and terminal looks.",
+  "core/view/ui-*": "The controller every look runs: selection, replies, the shown tab and the clock, as events in and commands out.",
+  "core/view/ui-controller-clock.ts": "Works out the next time something drawn changes on the clock or the controller has work due, including Undo and note timeouts.",
+  "core/view/ui-controller-reply.ts": "Handles reply fields, drafts and presses in the controller: the holds a host passes, dropped presses, press outcomes.",
+  "core/view/ui-controller-selection.ts": "Tracks each row tab's cursor as rows close or arrive, plus collapses, folds and the row a confirmed Undo brings back.",
+  "core/view/ui-controller-tabs.ts": "Decides which tab a look shows on open and as rows arrive, and records new and closed rows for the title tint.",
+  "core/view/ui-controller-types.ts": "Defines the controller's state, events and commands, the per-look configuration, and the starting state.",
+  "core/view/ui-controller.ts": "Applies a look's event to its state and the view, returning the new state, the commands the host runs.",
+  "core/view/unshown-press.ts": "Writes what a row reads while a press the controller has out is not yet shown in the view, such as \"Sending…\".",
+  "core/view/view.ts": "Builds the inbox view: the Asks order and count, each row's state, feedback and actions, the closed rows, and the footer error.",
+  "ext:claude-code": "The agent host the mod runs in. It sends events, runs the inbox tools and the model calls, and draws the pane.",
+  "ext:clipboard": "The system clipboard, through pbcopy or the Linux copy programs.",
+  "ext:codex": "OpenAI's agent host. It runs the plugin's hook and server, and the update check calls its command line.",
+  "ext:git": "Git, which the gh code asks for the current repository.",
+  "ext:github": "The gh command line, which reads the session's PRs and runs their presses.",
+  "ext:herdr-app": "The terminal app for agent sessions. Hosts publish sessions to it, and the Herdr look runs inside it.",
+  "ext:macos": "The macOS open command, for opening links and files.",
+  "ext:omp": "The agent host the omp extension runs in. It sends session and turn events and shows the panel.",
+  "ext:os": "The operating system's ps and sysctl commands, which the code asks about running processes and the current boot.",
+  "herdr": "The Herdr look: a pane of the Herdr app that draws every published session's inbox and writes presses for the host that owns the session.",
+  "herdr/src": "The Herdr look: reads published sessions, takes keys, queues presses and moves blocks with springs.",
+  "herdr/src/background.ts": "Runs the look's work between draws: rereading the session when its folder changes, refreshing ages, and checking whether the Status is shown.",
+  "herdr/src/block-glide.ts": "Decides how a block's box glides as it enters or leaves: when it opens, how long content fades and when it shuts.",
+  "herdr/src/block-swap.ts": "Fades a block's old form out and its new form in when it changes kind, such as a dismissed PR.",
+  "herdr/src/blocks.ts": "Defines the blocks the paint draws, such as headings, rows, Status lines, PRs and folds, and what each button's press does.",
+  "herdr/src/collapse.ts": "Writes the collapse file for the host and draws the look's own collapses until the session shows them.",
+  "herdr/src/controller.ts": "Turns the Herdr look's clicks into shared controller events and the controller's state into what the drawing reads.",
+  "herdr/src/draw-*": "Builds each tab of the Herdr look as blocks: Asks and Finds, the Status, PRs and Help.",
+  "herdr/src/draw-help.ts": "Builds Help as blocks from the key list and the mark legend.",
+  "herdr/src/draw-prs.ts": "Builds the PRs tab as blocks: each PR with its threads and checks, the refresh, clear and order lines, and empty notes.",
+  "herdr/src/draw-status.ts": "Builds the Status page as blocks: the goal, milestones, rows, folds and rules, and the goal's text field.",
+  "herdr/src/draw.ts": "Builds the Asks and Finds tabs as blocks: groups, rows with buttons, settled rows with Undo, Closed folds and banners.",
+  "herdr/src/fetched.ts": "Chooses the screen to draw for a read and controller state, and finds the blocks a read changed between two draws.",
+  "herdr/src/field-wait.ts": "Times a Reply field's buttons to wait for the row's box to start growing, then fade in once it is nearly open.",
+  "herdr/src/files.ts": "Reads the session's published file and sorts the outcome: missing, torn mid-write, from a newer host, refused, or upgraded.",
+  "herdr/src/fold-all.ts": "Applies a fold-all to the look's Status folds, saving each collapse, and says whether an Option-click opens or folds them all.",
+  "herdr/src/follow.ts": "Decides which terminal in the look's tab it follows, and whether that terminal shows a session, no inbox, or an ended session.",
+  "herdr/src/form-swap.ts": "Fades a row between its settled form and another as it settles or Undo restores it, holding height meanwhile.",
+  "herdr/src/heading-count.ts": "Fades out a group heading's count when it goes, such as when the group's last question closes, instead of dropping it.",
+  "herdr/src/heights.ts": "Remembers the size each list block and row panel last measured, at zoom 1, even after the block leaves.",
+  "herdr/src/held-*": "Keeps a row's earlier form and lines on screen while the Herdr look moves it, so they fade instead of jumping.",
+  "herdr/src/held-drawn.ts": "Keeps what a row held above its buttons while its form moves, so a line that lets go fades from that draw.",
+  "herdr/src/held-fades.ts": "Holds each named fade of the look so a delayed fade keeps its former target until its wait ends.",
+  "herdr/src/held-form.ts": "Keeps a changed block's last form until the draw that sets rows moving.",
+  "herdr/src/held-line.ts": "Holds a row's status line above its buttons, and says when a line that lets go has faded and its space closed.",
+  "herdr/src/io.ts": "Runs commands, probes paths, writes press files and wakes the host, through the Herdr calls the main file passes in.",
+  "herdr/src/keys.ts": "Maps each key to a controller event or button press: change tab, move selection, fold, Undo, leave or close a field.",
+  "herdr/src/look-reports.ts": "Tells a session's host about panel use: looks at the Status, and that the PRs tab or Status is shown.",
+  "herdr/src/main.ts": "The Herdr mod's entry, and the only file importing Herdr: it follows a terminal, reads its session, runs commands and writes presses.",
+  "herdr/src/motion.ts": "Steps each drawn block through the shared row motion states, keeping a dropped block drawn while it leaves.",
+  "herdr/src/moved-blocks.ts": "Finds which blocks changed place between two draws, so only those move.",
+  "herdr/src/out.ts": "Tracks presses the look sent that have no result yet, so their buttons draw as out until the session shows an outcome.",
+  "herdr/src/paint-*": "Paints the Herdr look's blocks with gpui-kit: rows, fields, marks, trees, PR lines, the tab row and the theme.",
+  "herdr/src/paint-blocks.ts": "Paints each block with gpui-kit: rows, text fields, Status lines, PRs, headings, folds, rules, notes, empty states and banners.",
+  "herdr/src/paint-body-line.ts": "Paints a line under a row's title with its part of the mark's tree, or the row's answer buttons.",
+  "herdr/src/paint-checkbox.ts": "Paints the Tasks heading's checked box and an open task's empty box as shapes, since the font's boxes are small.",
+  "herdr/src/paint-chevron.ts": "Paints a fold's chevron as a path, turned down when open, with the count of rows a folded parent hides.",
+  "herdr/src/paint-chrome.ts": "Paints the tab row with Help, banners, session notes, scroll-edge fades, and the message for a terminal with no inbox.",
+  "herdr/src/paint-empty.ts": "Paints an empty tab's block: its title, hint and any line, buttons, field or feedback, centred in the list.",
+  "herdr/src/paint-field.ts": "Paints a text field with its buttons under it, for a row's reply field and other field blocks.",
+  "herdr/src/paint-notes.ts": "Paints a rule with its optional text, and note lines such as the session note or a strong heading line.",
+  "herdr/src/paint-parted.ts": "Paints parts joined by a dot, wrapping whole, with the dot of a part that starts a line hidden.",
+  "herdr/src/paint-parts.ts": "Paints the small parts every block uses: a button, a row of buttons, a mark, a line of text, a press's result.",
+  "herdr/src/paint-pr-status.ts": "Paints a PR block's status line and the lines under it in springing boxes that fade in and out.",
+  "herdr/src/paint-row-lines.ts": "Paints the lines a row draws under its title and above its panel: settled label, status and held line, with their fades.",
+  "herdr/src/paint-space.ts": "Paints the space above each block from what precedes it, keeping every gap on the spacing scale and springing as blocks move.",
+  "herdr/src/paint-status-line.ts": "Paints a Status line and a Help line: the mark or key, name, stall, fold chevron, buttons and the parts between.",
+  "herdr/src/paint-strokes.ts": "Paints a tree's columns and arms in each block, and chooses which parts fade with a block that comes or goes.",
+  "herdr/src/paint-text.ts": "Paints text that wraps word by word in two colors, dot-joined parts, and a press's result line with a faint age.",
+  "herdr/src/paint-theme.ts": "Maps block tones onto Herdr's theme and holds the text sizes, spacing scale and column positions the paint files share.",
+  "herdr/src/paint-timer.ts": "Paints the fill behind a timed button's label, such as Undo's, which empties over the time left.",
+  "herdr/src/paint-title-text.ts": "Paints a row's title text, showing both forms while the title moves, and the hidden copies measured for cutting.",
+  "herdr/src/paint-title-tint.ts": "Chooses the color a row's title takes while its tint lasts, and when the look draws again for it.",
+  "herdr/src/paint-tree.ts": "Paints the parts of a row's tree: trunk, arms and answer buttons, stacked or side by side depending on fit.",
+  "herdr/src/paint-warning.ts": "Paints the stopped warning in a springing box on an open row, a PR block or the Rank again line.",
+  "herdr/src/panel-steps.ts": "Sets the spring of a row's panel space and times each step of a turned-back or faint panel's fade.",
+  "herdr/src/pr-status.ts": "Steps a PR block's status line and the lines under it as they come and go, and gives each box's height.",
+  "herdr/src/press-file.ts": "Writes a press as a file for the host in the shared press format and sets the label that wakes the host.",
+  "herdr/src/press-queue.ts": "Carries one session's presses from send to end: refusing, local opens, writing the file, waking the host and reclaiming unclaimed files.",
+  "herdr/src/run-here.ts": "Decides which opens and copies the look runs itself at once, and runs them.",
+  "herdr/src/screen.ts": "Decides what one draw shows: the message for the followed terminal's state, or the inbox's tabs, banners and blocks.",
+  "herdr/src/status-look.ts": "Tracks whether the Status is shown and which rows are on screen, and writes the look file for the host.",
+  "herdr/src/time-left.ts": "Computes a timed button's time left, as Undo shows it, and when the look next draws while the fill empties.",
+  "herdr/src/title-cut.ts": "Cuts a collapsed row's title at a word to two lines, a settled row's to one, and picks the copies to measure.",
+  "herdr/src/title-motion.ts": "Times a row's title fade between short and tall forms so it runs while the box rests and never cuts visible text.",
+  "herdr/src/tracks.ts": "Keeps each block's motion between draws: its track, last form, glides and fades under way, draw order and held space.",
+  "herdr/src/under-line.ts": "Steps the status under a row's buttons, such as Sending, as it comes and goes, fading it with the row's box.",
+  "herdr/src/view-cache.ts": "Caches a session's view for one read and controller state so draws reuse it within Herdr's 50 ms draw limit.",
+  "herdr/src/wake.ts": "Computes when the look next redraws on its own: the next move frame, fold, Undo end, fading bar or held fade.",
+  "herdr/src/warning-line.ts": "Steps the stopped warning on an open row, PR block or Rank again line as it comes and goes, with its height.",
+  "hooks": "The Claude Code mod: registers the inbox tools, the band and the /inbox pane, and runs presses in Claude Code and its desktop app.",
+  "hooks/(top level)": "register.tsx, the file Claude Code loads, which binds the mod's events, tools, band, pane and /inbox command.",
+  "hooks/compare-page": "The script that draws the comparison page an agent makes after a Compare press.",
+  "hooks/compare-page/script.js": "Draws the comparison page for a design choice in the browser, showing the agent's pick first, then the choices and their previews.",
+  "hooks/mod": "The Claude Code mod's runtime: tool calls, turns, presses, inbox model calls, PRs, saves and Herdr publishing.",
+  "hooks/mod/claude.ts": "Reads Claude Code's transcripts, commands, dialogs and stops into the shapes the inbox uses.",
+  "hooks/mod/explanation-reply.ts": "Saves where an explanation's reply begins in the transcript for Show explanation, and words a refused scroll to that row.",
+  "hooks/mod/inbox-model.ts": "Names the model the mod's ledger and Status calls ask, and writes each call's report for its record.",
+  "hooks/mod/mod-band.tsx": "Draws the band above the Claude Code prompt: the inbox counts with Open inbox, and the stop row with Resume.",
+  "hooks/mod/mod-command-log.ts": "Keeps a Claude Code session's remote command log in a file in the state folder, with changes ordered in process.",
+  "hooks/mod/mod-command.ts": "Runs the inbox command: opens the pane, shows or hides the sample, or asks about the Herdr mod again.",
+  "hooks/mod/mod-commands.ts": "Runs commands for the mod in the session's folder, and saves that folder and its git branch as the session's place.",
+  "hooks/mod/mod-delivery.ts": "Matches each prompt row Claude Code stores to the message a press sent, so the press reads as delivered.",
+  "hooks/mod/mod-demo-press.ts": "Applies a press to the sample copy, sending nothing, and gives the message the stand-in agent answers.",
+  "hooks/mod/mod-demo.ts": "Shows or hides the sample session, runs a press on it, and gives the stand-in agent's reply.",
+  "hooks/mod/mod-dialogs.ts": "Notes when Claude Code's permission and question dialogs open and close, and draws the permission row as a task.",
+  "hooks/mod/mod-drawn.ts": "Reads what the pane currently draws: the controller's state, the drawn session or sample, which tabs show, and the theme.",
+  "hooks/mod/mod-engine-calls.ts": "Adapts the engine's file, process and environment calls to the Status call records and the configuration folder.",
+  "hooks/mod/mod-herdr.ts": "Reports the drawn conversation to the Herdr pane or app terminal, publishing the session first in an app terminal.",
+  "hooks/mod/mod-history.ts": "Connects the mod to the question history, wrapping each saved-session change in the history step.",
+  "hooks/mod/mod-host.ts": "Supplies the mod's session host: the inbox model call, a press's effects, and delivering a message to the agent.",
+  "hooks/mod/mod-lifecycle.ts": "Turns the mod on, registering the inbox command and tools, loading state and starting the clock, and ends a conversation at exit.",
+  "hooks/mod/mod-load.ts": "Loads a conversation's session after a start, clear, resume or fork, restores it after a reload, and saves its folder and branch.",
+  "hooks/mod/mod-old-fields.ts": "Builds a session from the separate store fields an older build kept, so a hot reload into this build keeps the state.",
+  "hooks/mod/mod-pane-*": "The /inbox pane in Claude Code: opening it, its events, keys, scroll and rendering.",
+  "hooks/mod/mod-pane-events.ts": "Handles the pane's presses, scrolls, messages and close.",
+  "hooks/mod/mod-pane-handlers.ts": "Provides the handlers the pane's rows and buttons call, its tab and move keys, and the desktop focus after a draw.",
+  "hooks/mod/mod-pane-input.ts": "Handles the pane's typing and folds: sends or discards a reply, opens its field, moves the cursor, and sets Help.",
+  "hooks/mod/mod-pane-open.ts": "Opens and focuses the pane, shows a tab, starts and ends a look at the Status.",
+  "hooks/mod/mod-pane-render.tsx": "Renders the pane in both looks from the drawn state and the controller, handing each tab to the pane drawing files.",
+  "hooks/mod/mod-pane-scroll.ts": "Scrolls the pane to a row, a Status row or the open row, and keeps the terminal's Undo in view.",
+  "hooks/mod/mod-plugin-files.ts": "Gives the paths of files in the mod's own folder: the comparison page template and the next-build mark.",
+  "hooks/mod/mod-ports.ts": "Defines the mod's pane name, the old state fields a hot reload reads, and the engine calls the mod uses.",
+  "hooks/mod/mod-pr-queue.ts": "Runs the session's PR fetches one at a time, folding a fetch asked for while one runs into the next.",
+  "hooks/mod/mod-pr-shared.ts": "Keeps the PR views and rate-limit error that every Claude Code session shares in one store key.",
+  "hooks/mod/mod-press-run.ts": "Runs a row or PR press through the shared press runner and wakes the controller when it settles.",
+  "hooks/mod/mod-preview-pages.ts": "Writes the conversation's previews pages after each inbox tool call, running file and folder commands the engine lacks.",
+  "hooks/mod/mod-prompts.ts": "Tells the person's submitted prompt from what Claude reads beside it, and records the replies and command rows each turn stores.",
+  "hooks/mod/mod-prs.ts": "Finds and fetches the session's PRs, links the PRs a reply names, and polls while a fetch is due.",
+  "hooks/mod/mod-publish.ts": "Publishes the drawn session to the Herdr look and applies a press that look wrote.",
+  "hooks/mod/mod-records.ts": "Tracks tool calls, subagents, workflows and Herdr delegates, and writes the text a permission dialog shows for a tool call.",
+  "hooks/mod/mod-registry.ts": "Writes the conversation's entry in the session registry on each publish, and removes it when the conversation ends.",
+  "hooks/mod/mod-saves.ts": "Saves sessions to the engine store and reads saved ones, retrying while another process holds the lock.",
+  "hooks/mod/mod-session-write.ts": "Writes a conversation's session to the drawn atom and the engine store, routing writes for off-screen conversations to their saved session.",
+  "hooks/mod/mod-sessions.ts": "Decides which conversation a session write belongs to, and keeps per-conversation queues for updates and Status calls.",
+  "hooks/mod/mod-state.ts": "Holds the values the hooks module keeps between events, for the drawn pane, the conversation's session and the process.",
+  "hooks/mod/mod-store.ts": "Recognizes the engine store's errors, a held lock and a full store, and waits out a held lock.",
+  "hooks/mod/mod-tool-calls.ts": "Runs the record, close and order tool calls, and adds other tool calls and spawned agents to the turn.",
+  "hooks/mod/mod-turns.ts": "Handles a turn's start and end, and the stop that a failed or cut-off turn leaves, with Resume.",
+  "hooks/mod/mod-ui-loop.ts": "Runs events through the shared controller, applies the commands it returns, and schedules its next wake and the terminal's frames.",
+  "hooks/mod/mod-ui.ts": "Connects the mod to the shared controller: each look's configuration, the host facts from the drawn session, and running event batches.",
+  "hooks/mod/mod-updates.ts": "Runs the inbox model's calls after a reply and during a turn: the ledger update, the Status call, its catch-up.",
+  "hooks/mod/mod-upgrade.ts": "Brings state an older build left in the engine to the current shape on load, including the drawn session.",
+  "hooks/mod/running-sessions.ts": "Finds which Claude Code conversations are running, from the session files in its configuration folder whose process is alive.",
+  "hooks/pane": "The /inbox pane's drawing, in the terminal and the desktop app: tabs, rows, folds, PRs, Help and text.",
+  "hooks/pane/client-copy.tsx": "Draws a stand-in copy of a new desktop Client with the pane's own elements until the Client itself posts.",
+  "hooks/pane/desktop-metrics.ts": "Estimates how wide the desktop pane draws text, button padding and line wraps, in characters and points.",
+  "hooks/pane/desktop-svg.ts": "Draws the desktop pane's Svg images: Undo's draining fill, theme-following marks, the running dot and the fold chevron.",
+  "hooks/pane/fold-client.tsx": "Draws a desktop fold line as its own Client, such as \"N closed\" on Asks and \"N done\" on the Status.",
+  "hooks/pane/fold-keys.ts": "Names each fold line, an Asks group's Closed fold or a Status done fold, and upgrades the saved Asks folds.",
+  "hooks/pane/held-clients.tsx": "Keeps an open desktop row's title and links drawn at zero height while it waits on Undo, so Undo shows them again.",
+  "hooks/pane/links-client.tsx": "Draws an open row's follow-up links on desktop as a Client, dimmed while their press is out.",
+  "hooks/pane/palettes.ts": "Picks the pane's colors for each Claude Code theme and for the desktop app.",
+  "hooks/pane/pane-ask-tree.tsx": "Draws an open question's or task's Holds up line, context and option lines on one connector in the terminal.",
+  "hooks/pane/pane-asks.tsx": "Draws the Asks and Finds tabs: question, task and finding rows, their groups and the tab's empty state.",
+  "hooks/pane/pane-context.ts": "Defines the types the pane render hands its drawing files, including the shape every list row is drawn from.",
+  "hooks/pane/pane-desktop-card.tsx": "Draws the selected card of an open question or task on desktop, framing its title, branch and buttons in one bordered box.",
+  "hooks/pane/pane-desktop-tree.tsx": "Draws a desktop tree line from thin pieces in a frame's mark column, for the Status tree and an open question's tree.",
+  "hooks/pane/pane-frame.tsx": "Draws the pane's frame in both looks: the tab bar, the inline rail, banners and the status block.",
+  "hooks/pane/pane-help.tsx": "Draws the Help page with its key list and mark legend.",
+  "hooks/pane/pane-herdr-ask.tsx": "Draws the buttons of the Herdr install question under its banner, and binds the y and q keys in the terminal.",
+  "hooks/pane/pane-keys.ts": "Defines row buttons and their keys: each PR press's key, button glyphs, which element takes focus.",
+  "hooks/pane/pane-part-space.ts": "Converts the gap between two row parts into the padding the desktop uses or the blank rows the terminal uses.",
+  "hooks/pane/pane-prs.tsx": "Draws the PRs tab: thread and check rows, PR blocks and their settled form, the PR order lines, buttons, and empty state.",
+  "hooks/pane/pane-row-*": "How the pane draws one row: its frame, lines, parts, buttons and the desktop regions behind them.",
+  "hooks/pane/pane-row-clients.tsx": "Creates the desktop Client regions for a row, title, fold, links and Status parent, each with its pane copy.",
+  "hooks/pane/pane-row-frame.tsx": "Builds the frame a desktop row, group title, PR block or Status row draws in: its mark column, side column and padding.",
+  "hooks/pane/pane-row-keys.tsx": "Draws a row's buttons: keyed buttons, desktop follow-up links, the terminal's action lines and a reply field's actions.",
+  "hooks/pane/pane-row-lines.tsx": "Builds the pieces a row's lines are drawn from: marks, tree lines, ages, feedback labels and the desktop row's props.",
+  "hooks/pane/pane-row-parts.tsx": "Draws group titles, sections and closed rows: the result line, the fold line, the closed fold, Undo and the settled row.",
+  "hooks/pane/pane-rows.tsx": "Draws one list row, selected or not, in both the terminal and desktop looks.",
+  "hooks/pane/pane-selection.ts": "Defines the fold kinds, each tab's row ids and closed lines, and the keys that hold a settled layout and Undo's scroll.",
+  "hooks/pane/pane-sizes.ts": "Sets the terminal and desktop looks' sizes: row columns, padding, tree lines, reply fields and tab layouts that fit the pane's width.",
+  "hooks/pane/pane-status-*": "The pane's Status tab: the goal and its field, milestones, subject lines and which rows were on screen.",
+  "hooks/pane/pane-status-goal-field.tsx": "Draws the goal's text field with Cancel and a submit button reading Set for a new goal or Save for an edit.",
+  "hooks/pane/pane-status-goal.tsx": "Draws the Status tab's goal section: heading, goal, suggested goal or none-set line, buttons, the Now line and milestones.",
+  "hooks/pane/pane-status-lines.tsx": "Builds the lines a Status row is drawn from: the head, a subject's name line and width.",
+  "hooks/pane/pane-status-milestone-space.tsx": "Sets the space between the goal's milestones in both looks and draws the Later label above the ones that wait.",
+  "hooks/pane/pane-status-parent.tsx": "Draws a Status parent's name line as a fold: a dim chevron button in the terminal and a Client on desktop.",
+  "hooks/pane/pane-status-part.tsx": "Draws a Status part's line such as Other work: its space above, its name or the head's title, its rule.",
+  "hooks/pane/pane-status-path.tsx": "Draws the goal's path in both looks: the line in the milestones' mark column and a done milestone folded to its name.",
+  "hooks/pane/pane-status-shown.ts": "Records which Status subject rows were on screen during a look, from the scroll windows the pane drew, and hands them over when the look ends.",
+  "hooks/pane/pane-status-tops.ts": "Defines a drawn Status part with the terminal lines it takes, and how parts stack into each subject row's first line.",
+  "hooks/pane/pane-status.tsx": "Draws the Status tab: each row and its buttons, Other work's rule and the tab's page.",
+  "hooks/pane/pane-text.tsx": "Draws the pane's formatted text: inline markdown and lines already wrapped into spans.",
+  "hooks/pane/pane-title-tint.ts": "Picks the color a row's title takes while its tint lasts, for a new row and for a closed row.",
+  "hooks/pane/parent-client.tsx": "Draws a Status parent's name line on desktop as a Client that folds or opens its rows on a click.",
+  "hooks/pane/press-client.tsx": "Draws a desktop region that takes a click over its whole shape and tints under the pointer, which Undo uses.",
+  "hooks/pane/row-client.tsx": "Draws a closed row in the desktop pane as a Client region.",
+  "hooks/pane/row-key-actions.ts": "Turns a row's planned options, keys and more-options into keyed actions that run its presses.",
+  "hooks/pane/tabs-client.tsx": "Draws the desktop tab bar as a Client so each tab takes clicks over its whole shape.",
+  "hooks/pane/terminal-text.ts": "Wraps terminal text, cuts it to a line limit with an ellipsis, and builds the glyph columns for tree lines.",
+  "hooks/pane/title-client.tsx": "Draws the desktop pane's open row title as a Client, so a click anywhere on it collapses the row.",
+  "hooks/register.tsx": "Registers the Claude Code mod: binds its hooks for events, dialogs, panes, the band and the inbox command to the mod modules.",
+  "omp": "The omp extension: registers the inbox tools and /inbox, keeps each session, and draws the inbox in a panel over the conversation.",
+  "omp/src": "The rest of the omp extension: commands, saved state, question history, the session registry and the theme.",
+  "omp/src/ask-*": "Reads the questions and options in the HTML form omp's ask tool takes, as omp's own parser does.",
+  "omp/src/ask-form-dom.ts": "Reads omp ask-form HTML into elements, closing tags as omp's own HTML reader does.",
+  "omp/src/ask-form-entities.ts": "Decodes the named entities and numeric references that omp's HTML reader decodes.",
+  "omp/src/ask-form.ts": "Reads the questions and options from the HTML form omp's ask tool takes, following omp's own form parser.",
+  "omp/src/clipboard.ts": "Puts a copy press's text on the clipboard with the first clipboard command that runs.",
+  "omp/src/command-log.ts": "Stores a session's command log in a file beside its state, with changes ordered within the process.",
+  "omp/src/commands.ts": "Opens links and paths for omp's session host.",
+  "omp/src/controller.ts": "Runs the open omp panel: the cached screen, controller state, the commands it runs and the one wake timer.",
+  "omp/src/demo.ts": "Turns the shared demo data into a panel source for the inbox demo command.",
+  "omp/src/herdr-log.ts": "Logs why a Herdr report, press or command-log change failed.",
+  "omp/src/host-*": "The omp host: session and turn events, presses from Herdr, sending messages, and the panel's calls.",
+  "omp/src/host-activity.ts": "Handles the main agent's activity events: subagent frames, tool calls, and bash calls that wait on Herdr delegates.",
+  "omp/src/host-context.ts": "Defines the context the omp handler files share, including each live session's controller state and the part of omp's context they read.",
+  "omp/src/host-herdr-ask.ts": "Asks whether to install the inbox's Herdr mod, polls for another session's answer, runs Install or Don't install, and re-asks on request.",
+  "omp/src/host-panel.ts": "Defines the calls the omp panel makes on the host and the live source the panel draws from.",
+  "omp/src/host-presses.ts": "Watches the shown session's press folder in a Herdr app terminal and applies each press the Herdr look writes.",
+  "omp/src/host-send.ts": "Sends a press's message to the agent through omp, reports why omp refused it, and clears the editor text omp hands back.",
+  "omp/src/host-sessions.ts": "Holds the session calls the handler files share: saving changes, omp's session host, catch-up over the branch, and PR and Herdr checks.",
+  "omp/src/host-turns.ts": "Handles omp's session and turn events: session start and shutdown, a prompt's arrival, the reply and the turn's end.",
+  "omp/src/host.ts": "The only file importing omp's packages: wires omp's events to handlers and registers the record and close tools and the inbox command.",
+  "omp/src/inbox-model.ts": "Picks the model for the inbox's own calls from the person's providers.",
+  "omp/src/omp-messages.ts": "Reads omp's messages and session branch: message text, why a turn stopped, the conversation as turns, and record or close call lines.",
+  "omp/src/panel-*": "omp's panel, which /inbox opens: its tabs, lines, the goal, keys and drawing.",
+  "omp/src/panel-ask-tree.ts": "Draws an open row's Holds up line, context and option lines as tree lines.",
+  "omp/src/panel-draw.ts": "Draws a panel line with its marks and buttons, and a banner in its box.",
+  "omp/src/panel-entries.ts": "Builds each tab's entries for the panel: Asks and Finds groups, the stop line, the PRs tab, the Status page and Help.",
+  "omp/src/panel-goal.ts": "Draws the Status page's goal section: heading, goal or none-set line, buttons, text field, the Now line and milestones.",
+  "omp/src/panel-keys.ts": "Maps each key to controller events and the panel's focus and scroll, runs them, and finds the line the cursor sits on.",
+  "omp/src/panel-lines.ts": "Defines the panel's line and entry types, builds lines for rows, buttons and Closed groups, and tracks which button has focus.",
+  "omp/src/panel-page.ts": "Draws the Status page's rows in the panel: columns, tree, stall words, rules and buttons.",
+  "omp/src/panel-tabs.ts": "Draws the panel's tab bar and footer, and handles its scrolling.",
+  "omp/src/panel-text.ts": "Measures, cuts and wraps text that holds ANSI styles.",
+  "omp/src/panel-view.ts": "Hands omp the panel as a canvas node on omp 19.2 or a rows object on omp 18.",
+  "omp/src/panel.ts": "Holds the panel's ui state, focus, scroll and open row, and draws the panel and the band.",
+  "omp/src/pid.ts": "Tells whether a process id is still running, for the command log and the session registry.",
+  "omp/src/preview-pages.ts": "Writes the previews pages for omp questions with Node file calls after each inbox tool call.",
+  "omp/src/question-history.ts": "Reads and writes the question history files for omp, and seeds them from the sessions omp keeps.",
+  "omp/src/registry.ts": "Reads and writes the session registry entry for the session omp shows, removing it when omp shows another or shuts down.",
+  "omp/src/state.ts": "Stores one JSON file per omp session under omp's agent folder, with the panel's kept controller state, upgrading older files.",
+  "omp/src/texts.ts": "Defines the omp host and the names the shared guidance uses for it.",
+  "omp/src/theme.ts": "Maps the panel's styles onto omp's theme colors.",
+  "omp/src/tool-calls.ts": "Reads an omp tool call and its result: the activity line, an ask call's questions, and how an ask dialog ended.",
+  "store:files": "Files under the user's home folder: saved sessions, question history, press files, logs and previews pages.",
+  "store:plugin-storage": "Claude Code's per-plugin storage, which holds the mod's saved sessions and settings.",
+  "types": "Type declarations the hosts and looks share: items, the ledger, presses, sessions, the Status and the shared controller.",
+  "types/parts": "The type declarations, one file per area, that a build script joins into types/index.d.ts.",
+  "types/parts/claude-code.d.ts": "Defines the shared controller's types: each look's configuration, host facts, cursor, presses out, sent replies and the saved look state.",
+  "types/parts/items.d.ts": "Defines the item types: a question or task with its context, earlier answer, option notes and previews, and its dialog links.",
+  "types/parts/ledger.d.ts": "Defines the ledger's findings and closed records, and the PR views with their checks, threads and statuses.",
+  "types/parts/press.d.ts": "Defines the press types: its kind, a row's last action, delivery state, sent prompts and the result of a local press.",
+  "types/parts/session.d.ts": "Defines the session types: stops and API errors, dialogs, away state, tabs and the saved session's shape.",
+  "types/parts/status.d.ts": "Defines the Status types: subjects and their status, children, the head, delegates, the goal and its milestones."
+ },
+ "pathNames": [
+  {
+   "name": "Saved sessions",
+   "paths": [
+    "<dir>/sessions",
+    "<dir>/sessions/*",
+    "<join(dir, 'sessions', *"
+   ]
+  },
+  {
+   "name": "Codex session logs",
+   "paths": [
+    "<codexHome>/sessions/*",
+    "<dirname(dirname(path))>/sessions/*"
+   ]
+  },
+  {
+   "name": "Codex app socket",
+   "paths": [
+    "<codexHome>/ipc"
+   ]
+  },
+  {
+   "name": "Companion socket and settings",
+   "paths": [
+    "<dir>/companion",
+    "<dir>/companion/*",
+    "<dir>/companion.json"
+   ]
+  },
+  {
+   "name": "Codex sign-in",
+   "paths": [
+    "<personHome>/auth.json",
+    "<dir>/model-home",
+    "<dir>/model-home/*"
+   ]
+  },
+  {
+   "name": "Prompts and replies for codex exec",
+   "paths": [
+    "<dir>/exec",
+    "<dir>/exec/*",
+    "<dir>/inbox-system-*"
+   ]
+  },
+  {
+   "name": "Herdr terminal records",
+   "paths": [
+    "<dir>/herdr-terminals",
+    "<dir>/herdr-terminals/*"
+   ]
+  },
+  {
+   "name": "Herdr log",
+   "paths": [
+    "<dir>/herdr.log"
+   ]
+  },
+  {
+   "name": "Dev build",
+   "paths": [
+    "<dir>/dev.json",
+    "<tab>"
+   ]
+  },
+  {
+   "name": "Inbox data folder",
+   "paths": [
+    "<m[1]>/plugins/data/*"
+   ]
+  },
+  {
+   "name": "Installed Inbox files",
+   "paths": [
+    "<installed codex/plugin>/*",
+    "<dirname(installed codex/plugin)>",
+    "<dirname(dirname(import.meta.url))>/.next-build",
+    "<$.plugin.root>/*"
+   ]
+  },
+  {
+   "name": "Codex program",
+   "paths": [
+    "/Applications/ChatGPT.app/*"
+   ]
+  },
+  {
+   "name": "Lock files",
+   "paths": [
+    "<path>.owner-*",
+    "<owner>.recover-*"
+   ]
+  },
+  {
+   "name": "Linux process records",
+   "paths": [
+    "/proc/*"
+   ]
+  },
+  {
+   "name": "Session registry",
+   "paths": [
+    "<state.replace()>/inbox/registry"
+   ]
+  },
+  {
+   "name": "Preview pages",
+   "paths": [
+    "<state.replace()>/inbox/previews",
+    "<state.replace()>/inbox/previews/*"
+   ]
+  },
+  {
+   "name": "Status call records",
+   "paths": [
+    "<folder>/_ or *",
+    "<folder>/_/*"
+   ]
+  },
+  {
+   "name": "Sessions published to Herdr",
+   "paths": [
+    "<appHome>/inbox/sessions",
+    "<appHome>/inbox/sessions/*",
+    "<app.appHome()>/inbox/sessions",
+    "<appHome()>/inbox/sessions/*"
+   ]
+  },
+  {
+   "name": "Herdr presses",
+   "paths": [
+    "<appHome>/inbox/presses",
+    "<appHome>/inbox/presses/*",
+    "<target.appHome>/inbox/presses/*",
+    "<to.appHome>/inbox/presses/*"
+   ]
+  },
+  {
+   "name": "Herdr mod install",
+   "paths": [
+    "<appHome>/mods",
+    "<appHome>/mods/*",
+    "<appHome>/inbox",
+    "<appHome>/inbox/<name>",
+    "<appHome>/inbox/herdr-mod.*",
+    "<bundledFolder>/*"
+   ]
+  },
+  {
+   "name": "Project Git folders",
+   "paths": [
+    "<folder.replace()>/.git",
+    "<folder.replace()>/.git/*",
+    "<link?.match(*"
+   ]
+  },
+  {
+   "name": "Claude Code running sessions",
+   "paths": [
+    "<f.configFolder()>/sessions",
+    "<f.configFolder()>/sessions/*"
+   ]
+  },
+  {
+   "name": "Files handled with shell commands",
+   "paths": [
+    "mkdir",
+    "rm",
+    "rmdir",
+    "test"
+   ]
+  }
+ ],
+ "pathsPassedIn": [
+  "<path>",
+  "<dir>",
+  "<p>",
+  "<from>",
+  "<source>",
+  "<folder>",
+  "<folder>/<name>",
+  "<dirname(path)>",
+  "<path>.<process.pid>.tmp",
+  "<dirname(dirname(readlink(path).catch()))> or *"
+ ],
+ "features": [
+  {
+   "id": "feature:ask",
+   "name": "Answer what the agent asked",
+   "summary": "The agent records a question or task with the inbox's record tool. It shows on Asks, and a press on an option sends the answer back to the agent as a message.",
+   "steps": [
+    [
+     "ext:claude-code",
+     "hooks/register.tsx"
+    ],
+    [
+     "hooks/register.tsx",
+     "hooks/mod/mod-tool-calls.ts"
+    ],
+    [
+     "hooks/mod/mod-tool-calls.ts",
+     "core/runtime/tools.ts"
+    ],
+    [
+     "core/runtime/tools.ts",
+     "core/domain/ledger-update.ts"
+    ],
+    [
+     "hooks/register.tsx",
+     "store:plugin-storage"
+    ],
+    [
+     "hooks/register.tsx",
+     "hooks/mod/mod-pane-render.tsx"
+    ],
+    [
+     "hooks/mod/mod-pane-render.tsx",
+     "hooks/pane/pane-asks.tsx"
+    ],
+    [
+     "hooks/register.tsx",
+     "hooks/mod/mod-ui-loop.ts"
+    ],
+    [
+     "hooks/mod/mod-ui-loop.ts",
+     "hooks/mod/mod-press-run.ts"
+    ],
+    [
+     "hooks/mod/mod-press-run.ts",
+     "core/runtime/host-press.ts"
+    ],
+    [
+     "core/runtime/host-press.ts",
+     "core/runtime/session-presses.ts"
+    ],
+    [
+     "core/runtime/session-presses.ts",
+     "core/domain/press-messages.ts"
+    ]
+   ]
+  },
+  {
+   "id": "feature:status",
+   "name": "See where the session's work stands",
+   "summary": "After each reply a second inbox model call reads the exchange and updates the Status: the goal, its milestones and each subject. The pane draws it as the first tab.",
+   "steps": [
+    [
+     "hooks/register.tsx",
+     "hooks/mod/mod-turns.ts"
+    ],
+    [
+     "hooks/mod/mod-turns.ts",
+     "hooks/mod/mod-updates.ts"
+    ],
+    [
+     "hooks/mod/mod-updates.ts",
+     "hooks/mod/inbox-model.ts"
+    ],
+    [
+     "hooks/register.tsx",
+     "ext:claude-code"
+    ],
+    [
+     "hooks/mod/mod-updates.ts",
+     "core/runtime/status-records.ts"
+    ],
+    [
+     "core/runtime/status-records.ts",
+     "core/domain/status-prompt.ts"
+    ],
+    [
+     "core/runtime/status-records.ts",
+     "core/runtime/session-status.ts"
+    ],
+    [
+     "core/runtime/session-status.ts",
+     "core/domain/status.ts"
+    ],
+    [
+     "core/runtime/session-status.ts",
+     "core/domain/status-ops.ts"
+    ],
+    [
+     "core/domain/status-ops.ts",
+     "core/domain/status-goal-ops.ts"
+    ],
+    [
+     "hooks/mod/mod-pane-render.tsx",
+     "hooks/pane/pane-status.tsx"
+    ]
+   ]
+  },
+  {
+   "id": "feature:finds",
+   "name": "Read what the agent noticed",
+   "summary": "After each reply the inbox model reads the exchange, closes asks the conversation settled, and adds the issues and opportunities it noticed to Finds.",
+   "steps": [
+    [
+     "hooks/mod/mod-updates.ts",
+     "core/domain/ledger-prompt.ts"
+    ],
+    [
+     "hooks/mod/mod-updates.ts",
+     "hooks/mod/inbox-model.ts"
+    ],
+    [
+     "hooks/register.tsx",
+     "ext:claude-code"
+    ],
+    [
+     "hooks/mod/mod-updates.ts",
+     "core/runtime/session-status.ts"
+    ],
+    [
+     "core/runtime/session-status.ts",
+     "core/domain/ledger-update.ts"
+    ],
+    [
+     "core/domain/ledger-update.ts",
+     "core/domain/ledger-close.ts"
+    ],
+    [
+     "hooks/mod/mod-pane-render.tsx",
+     "hooks/pane/pane-asks.tsx"
+    ]
+   ]
+  },
+  {
+   "id": "feature:prs",
+   "name": "Keep track of the session's pull requests",
+   "summary": "The PRs tab lists the PRs the session linked, read from GitHub in one query with their checks and review threads, in the order the agent set.",
+   "steps": [
+    [
+     "hooks/register.tsx",
+     "hooks/mod/mod-prs.ts"
+    ],
+    [
+     "hooks/mod/mod-prs.ts",
+     "core/runtime/host-prs.ts"
+    ],
+    [
+     "core/runtime/host-prs.ts",
+     "core/domain/pr-fetch.ts"
+    ],
+    [
+     "core/domain/pr-fetch.ts",
+     "core/domain/pr-query.ts"
+    ],
+    [
+     "core/domain/pr-fetch.ts",
+     "core/domain/gh.ts"
+    ],
+    [
+     "core/domain/gh.ts",
+     "ext:github"
+    ],
+    [
+     "core/runtime/tools.ts",
+     "core/view/pr-views.ts"
+    ],
+    [
+     "hooks/mod/mod-pane-render.tsx",
+     "hooks/pane/pane-prs.tsx"
+    ]
+   ]
+  },
+  {
+   "id": "feature:earlier",
+   "name": "See how you answered a similar question before",
+   "summary": "Every host keeps the person's answers, one file per session in a shared folder. A new question shows the closest earlier answer under its context.",
+   "steps": [
+    [
+     "hooks/register.tsx",
+     "hooks/mod/mod-history.ts"
+    ],
+    [
+     "hooks/mod/mod-history.ts",
+     "core/runtime/history-store.ts"
+    ],
+    [
+     "core/runtime/history-store.ts",
+     "core/domain/question-history.ts"
+    ],
+    [
+     "core/domain/question-history.ts",
+     "core/domain/earlier-answers.ts"
+    ],
+    [
+     "core/runtime/tools.ts",
+     "core/domain/earlier-answers.ts"
+    ],
+    [
+     "codex/src/question-history.ts",
+     "core/runtime/history-store.ts"
+    ],
+    [
+     "codex/src/question-history.ts",
+     "store:files"
+    ],
+    [
+     "omp/src/question-history.ts",
+     "store:files"
+    ]
+   ]
+  },
+  {
+   "id": "feature:herdr",
+   "name": "Answer any session's inbox from Herdr",
+   "summary": "Each host publishes its session to a file for the Herdr app. The Herdr look draws it in a pane and writes presses to a file that the owning host reads and applies.",
+   "steps": [
+    [
+     "hooks/register.tsx",
+     "hooks/mod/mod-herdr.ts"
+    ],
+    [
+     "hooks/mod/mod-herdr.ts",
+     "core/remote/herdr-app.ts"
+    ],
+    [
+     "core/remote/herdr-app.ts",
+     "core/remote/herdr-envelope.ts"
+    ],
+    [
+     "herdr/src/main.ts",
+     "herdr/src/fetched.ts"
+    ],
+    [
+     "herdr/src/fetched.ts",
+     "core/view/session-view.ts"
+    ],
+    [
+     "herdr/src/main.ts",
+     "herdr/src/press-queue.ts"
+    ],
+    [
+     "herdr/src/press-queue.ts",
+     "herdr/src/press-file.ts"
+    ],
+    [
+     "core/remote/herdr-app.ts",
+     "core/remote/herdr-press-file.ts"
+    ],
+    [
+     "core/remote/herdr-app.ts",
+     "core/runtime/host-press.ts"
+    ]
+   ]
+  },
+  {
+   "id": "feature:codex",
+   "name": "Use the inbox in Codex",
+   "summary": "Codex runs the inbox's hook at each session event and starts its server once per launch. The Inbox tab asks the server for the view and sends presses back.",
+   "steps": [
+    [
+     "codex/src/hook-main.ts",
+     "codex/src/hook.ts"
+    ],
+    [
+     "codex/src/hook.ts",
+     "codex/src/rollout-turns.ts"
+    ],
+    [
+     "codex/src/hook.ts",
+     "core/runtime/session-status.ts"
+    ],
+    [
+     "codex/src/server-main.ts",
+     "codex/src/server-handler.ts"
+    ],
+    [
+     "codex/src/server-handler.ts",
+     "codex/src/server.ts"
+    ],
+    [
+     "codex/src/server.ts",
+     "codex/src/server-tools.ts"
+    ],
+    [
+     "codex/src/server-tools.ts",
+     "core/runtime/tools.ts"
+    ],
+    [
+     "codex/src/server.ts",
+     "core/runtime/session-presses.ts"
+    ],
+    [
+     "codex/src/tab.tsx",
+     "codex/src/tab-ui.ts"
+    ],
+    [
+     "codex/src/tab.tsx",
+     "codex/src/tab-host.ts"
+    ]
+   ]
+  },
+  {
+   "id": "feature:omp",
+   "name": "Use the inbox in omp",
+   "summary": "omp's events reach one host file, which registers the inbox tools and /inbox, keeps each session's state and draws the inbox in a panel.",
+   "steps": [
+    [
+     "ext:omp",
+     "omp/src/host.ts"
+    ],
+    [
+     "omp/src/host.ts",
+     "omp/src/host-turns.ts"
+    ],
+    [
+     "omp/src/host.ts",
+     "core/runtime/tools.ts"
+    ],
+    [
+     "omp/src/host.ts",
+     "omp/src/host-panel.ts"
+    ],
+    [
+     "omp/src/host-panel.ts",
+     "omp/src/panel.ts"
+    ],
+    [
+     "omp/src/panel.ts",
+     "core/view/view.ts"
+    ],
+    [
+     "omp/src/host-panel.ts",
+     "core/runtime/host-press.ts"
+    ],
+    [
+     "omp/src/host.ts",
+     "omp/src/state.ts"
+    ],
+    [
+     "omp/src/state.ts",
+     "store:files"
+    ]
+   ]
+  }
+ ],
+ "notShown": {
+  "codex/plugin": "Built from codex/src, which is on the Map",
+  "omp/dist": "Built from omp/src, which is on the Map",
+  "evals": "Checks that run agents on recorded cases",
+  "herdr/mods": "Built from herdr/src, which is on the Map",
+  "fuzz": "Fuzz tests",
+  "videos": "The Remotion project for the videos",
+  "scripts": "Build, check and release scripts",
+  "prototypes": "A prototype of the inbox",
+  "codex": "Build script",
+  "herdr": "Build and type-check scripts",
+  "omp": "Build script",
+  "codex/scripts": "A local preview of the built Codex tab"
+ }
+}

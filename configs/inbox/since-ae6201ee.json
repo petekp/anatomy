@@ -1,0 +1,11 @@
+{
+ "from": "ae6201ee",
+ "to": "c553509e",
+ "by": "agent",
+ "sentences": [
+  "The [[codex]] gathered its code for row titles into a new module, [[codex/src/tab-title-*]]. Two of its three files moved there from [[codex/src/tab-*]].",
+  "The [[herdr]] now fades a row's old form and lines instead of dropping them in one frame. That code is a new module, [[herdr/src/held-*]].",
+  "The [[hooks]], the [[codex]] and the [[omp]] each gained a file that writes a session registry. The one new link between packages comes from the registry folder two of them share, inferred from the file path.",
+  "Questions can now show previews of their options, which [[core/domain/option-previews.ts]] reads. [[core/runtime/preview-pages.ts]] writes the previews page, and the same three packages each gained a file that uses it."
+ ]
+}

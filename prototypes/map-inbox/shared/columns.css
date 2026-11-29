@@ -1,0 +1,193 @@
+/* The columns view: what the focus depends on at the left, the focus in the middle, and what depends on it at the right. */
+.columns-page { padding-bottom: 96px; }
+.stage { position: relative; display: grid; grid-template-columns: minmax(190px, 1fr) minmax(420px, 600px) minmax(190px, 1fr); gap: 0 104px; align-items: start; max-width: 1440px; margin: 40px auto 0; padding: 0 32px; }
+.stage svg.links { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; view-transition-name: links; }
+/* Each curve blends from its neighbor's mark color to the focus's, faint until its neighbor is pointed at, then as strong as a canvas wire. */
+.stage svg.links path { fill: none; stroke-width: 1; stroke-opacity: 0.35; }
+.stage svg.links path.on { stroke-opacity: 0.8; }
+/* A 1 px line of the same color reads fainter on the dark background. At 0.7 a resting line has the light line's APCA contrast,
+   about Lc 26. A highlighted line stays brighter than the rest at full opacity. */
+@media (prefers-color-scheme: dark) {
+  .stage svg.links path { stroke-opacity: 0.7; }
+  .stage svg.links path.on { stroke-opacity: 1; }
+}
+
+.side { min-width: 0; position: relative; padding-top: 10px; }
+.side.left { text-align: right; }
+.side h2 { margin: 0 0 14px; font-size: 12.5px; font-weight: 600; color: var(--ink3); letter-spacing: 0.01em; }
+.side h2 small { font-weight: 500; color: var(--ink4); margin-left: 6px; font-size: 12.5px; }
+.side .note { margin: 0; font-size: 13.5px; color: var(--ink3); }
+.nb { position: relative; display: block; width: 100%; border: 0; background: none; padding: 5px 0 6px; cursor: pointer; text-align: inherit; }
+.nb .n { display: inline-flex; align-items: baseline; gap: 8px; font-size: 15.5px; font-weight: 600; line-height: 1.3; letter-spacing: -0.005em; color: var(--ink); overflow-wrap: anywhere; }
+.side.left .nb .n { flex-direction: row-reverse; }
+.nb .n.mono { font: 500 13.5px/1.3 var(--mono); }
+.nb .n .t, .child b { display: inline-block; }
+/* A neighbor's context, such as its package and module title, takes up to two lines before it ends in an ellipsis. */
+.nb .c { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 12.5px; color: var(--ink3); overflow: hidden; overflow-wrap: anywhere; }
+.side.left .nb .c { padding-right: 18px; }
+.side.right .nb .c { padding-left: 18px; }
+.nb .d { position: absolute; top: calc(100% - 3px); left: 0; right: 0; z-index: 3; background: var(--bg); padding: 2px 0 10px; font-size: 12.5px; line-height: 1.45; color: var(--ink2); overflow-wrap: anywhere;
+  opacity: 0; transform: translateY(-3px); visibility: hidden; pointer-events: none;
+  transition: opacity 120ms var(--ease-out), transform 160ms var(--ease), visibility 0s linear 160ms; }
+.side.left .nb .d { padding-right: 18px; }
+.side.right .nb .d { padding-left: 18px; }
+.nb:hover .d, .nb:focus-visible .d { opacity: 1; transform: none; visibility: visible; transition-delay: 80ms, 80ms, 0s; }
+.nb:hover, .nb:focus-visible { z-index: 4; }
+.nb:hover .n span.t { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.nb:active .n { color: var(--ink2); }
+/* A short label beside a name, such as a tag or a count, never wraps or shrinks. The name wraps instead. */
+.cycle { flex: none; white-space: nowrap; color: var(--warn); font-size: 11.5px; font-weight: 500; }
+/* The button under a cut list: its count, "more" and a down arrow, filled on hover like the header's tabs. Its text starts at the
+   list's edge, and in a right-aligned list its arrow ends there. */
+button.more { display: flex; width: fit-content; align-items: center; gap: 4px; height: 24px; margin: 0 0 0 -8px; padding: 0 4px 0 8px; border: 0; border-radius: 4px; background: none; cursor: pointer;
+  font-size: 13.5px; color: var(--ink3); white-space: nowrap; font-variant-numeric: tabular-nums; transition: background 120ms var(--ease-out), color 120ms var(--ease-out); }
+button.more:hover { background: var(--wash); color: var(--ink); }
+button.more .arrow, button.more .arrow svg { display: inline-flex; width: 12px; height: 12px; }
+@media (prefers-reduced-motion: reduce) { button.more { transition: none; } }
+.side > button.more { margin-top: 8px; }
+.side.left > button.more { margin: 8px -4px 0 auto; }
+
+.focus { min-width: 0; }
+/* The title's mark stands on its baseline, sized and spaced by the title's type the way marks are sized to labels. */
+/* The facts line sits under the title, in the title's column. */
+.focus .titlerow { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: 0.45em; row-gap: 6px; font-size: 46px; margin-bottom: 6px; }
+.focus .titlerow:has(.facts) { margin-bottom: 0; }
+.focus .titlerow .facts { grid-column: 2; }
+.focus .titlerow.mono .mark { font-family: var(--mono); }
+.focus .titlerow.mono { font-size: 32px; }
+.focus .facts { font-size: 12.5px; line-height: 16px; color: var(--ink3); overflow-wrap: anywhere; }
+.focus .facts .mono { font-family: var(--mono); }
+.focus .facts .short { white-space: nowrap; }
+.focus .facts .sep { margin: 0 6px; color: var(--ink4); }
+.focus h1 { margin: 0; min-width: 0; font-size: 46px; line-height: 1.04; font-weight: 750; letter-spacing: -0.03em; overflow-wrap: anywhere; width: fit-content; }
+.focus h1.mono { font: 650 32px/1.12 var(--mono); letter-spacing: -0.02em; }
+.focus .sum { margin: 18px 0 0; font: 19px/1.5 var(--serif); color: var(--ink2); max-width: 34em; }
+.focus .sec > .note { margin: 0 0 10px; font-size: 13px; color: var(--ink3); }
+.focus .flag { margin: 12px 0 0; font-size: 14px; line-height: 1.45; color: var(--warn); }
+.sec { margin-top: 44px; }
+.sec > h2 { margin: 0 0 10px; font-size: 12.5px; font-weight: 600; color: var(--ink3); letter-spacing: 0.01em; }
+/* A quiet heading with a count, over a page's list of parts and over each kind in the Interface section. */
+.focus .kindhead { margin: 0; padding-bottom: 7px; font-size: 12.5px; line-height: 16px; font-weight: 600; color: var(--ink2); letter-spacing: 0.01em; border-bottom: 1px solid var(--rule); }
+.focus .kindhead .n { margin-left: 8px; font-weight: 500; color: var(--ink3); }
+.child { display: block; width: calc(100% + 20px); border: 0; background: none; padding: 9px 10px 10px; margin: 0 -10px; text-align: left; cursor: pointer; border-radius: 6px; }
+.child:hover { background: var(--wash); }
+.child:active { background: var(--rule); }
+.child .hd { display: flex; align-items: baseline; gap: 9px; }
+.child b { font-weight: 650; font-size: 16.5px; letter-spacing: -0.01em; }
+.child b.mono { font: 550 14px var(--mono); letter-spacing: 0; }
+.child .hd .mark { font-size: 16.5px; }
+.child .hd:has(> b.mono) .mark { font: 14px var(--mono); }
+.child .hd b { min-width: 0; overflow-wrap: anywhere; }
+.child small { flex: none; white-space: nowrap; color: var(--ink3); font-size: 12.5px; }
+.child .s { display: block; font-size: 14px; color: var(--ink2); line-height: 1.45; margin-top: 2px; }
+.child .flag { display: block; color: var(--warn); font-size: 12.5px; margin-top: 2px; }
+.row { padding: 8px 0 9px; border-top: 1px solid var(--rule); }
+.row:first-of-type { border-top: 0; }
+.row .hd { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.row .hd .mono { font-size: 13.5px; font-weight: 550; overflow-wrap: anywhere; }
+.row .hd small { color: var(--ink3); font-size: 12px; white-space: nowrap; }
+.row .sig { font: 12px/1.5 var(--mono); color: var(--ink3); overflow-wrap: anywhere; margin-top: 2px; }
+.row .txt { font-size: 13.5px; color: var(--ink2); }
+.rw button.link { font-weight: 600; font-size: 15px; line-height: 24px; display: inline-flex; align-items: baseline; gap: 7px; }
+.rw .mono { color: var(--ink2); font-size: 12.5px; }
+.caps button.link { display: flex; align-items: baseline; gap: 8px; padding: 4px 0; font-size: 15px; font-weight: 550; }
+.step-part { margin-top: 18px; }
+.step-part > button.link { font-weight: 650; font-size: 15px; line-height: 24px; display: inline-flex; align-items: baseline; gap: 8px; }
+.step-part > button.link:not(:last-child) { margin-bottom: 11px; }
+.step { display: block; width: 100%; border: 0; background: none; text-align: left; padding: 6px 0 6px 16px; margin-left: 5px; border-left: 1px solid var(--rule); cursor: pointer; }
+.step:hover .mono { text-decoration: underline; text-underline-offset: 3px; }
+.step .mono { font-size: 13.5px; font-weight: 550; }
+.step span.s { display: block; font-size: 13.5px; color: var(--ink2); }
+
+/* What depends on this: one column per distance, nearest beside the focus. */
+.stage.up { grid-template-columns: minmax(340px, 480px) minmax(0, 1fr); }
+.uprow { display: flex; justify-content: flex-start; gap: 0 40px; min-width: 0; overflow-x: auto; padding-bottom: 12px; }
+/* A column is as wide as its longest name, in whole 8 px units and at least 200 px, so a name never wraps. Context lines wrap within
+   that width. When the columns are wider than the view, the row scrolls, and shared/fade.css fades each edge with more beyond it. */
+.uprow .side { flex: none; width: calc-size(max-content, max(200px, round(up, size, 8px))); }
+.uprow .nb .n { white-space: nowrap; overflow-wrap: normal; }
+.uprow .nb .c { contain: inline-size; }
+
+/* The Interface section: a heading per kind, and each export's signature on one line. A signature with more to show opens. */
+.iface .row.x { padding: 8px 0 7px; border-top: 1px solid var(--rule); }
+.iface .row.x .hd { justify-content: flex-start; gap: 8px; line-height: 24px; }
+.iface .uses { font: 12px var(--sans); color: var(--ink3); font-variant-numeric: tabular-nums; }
+.iface .kindhead { margin-top: 24px; }
+.iface .kindhead:first-of-type { margin-top: 8px; }
+.iface > .kindhead:first-child { margin-top: 0; }
+.iface > .note { margin: 0; line-height: 16px; }
+.iface > .note + .kindhead { margin-top: 16px; }
+.iface .kindhead + .row { border-top-color: transparent; }
+.iface .sig.whole { margin-top: 0; line-height: 16px; }
+.iface .sig.one { margin-top: 0; line-height: 16px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Signature tokens. Types, strings and literal values take quiet hues between the package marks' hues, at under half their chroma,
+   so they read as ink rather than as a package. Every token color has at least 4.5:1 contrast on the page and on the wash. */
+.sig .tk-t { color: var(--tk-type); }
+.sig .tk-s { color: var(--tk-string); }
+.sig .tk-n { color: var(--tk-literal); }
+.sig .tk-p, .sig .tk-a { color: var(--ink2); }
+.iface details.sigd summary { list-style: none; cursor: pointer; }
+.iface details.sigd summary::-webkit-details-marker { display: none; }
+.iface details.sigd summary:focus-visible { outline-offset: 4px; border-radius: 4px; }
+.iface details.sigd summary:hover .sig.one { color: var(--ink2); }
+/* The cue on an export whose signature opens: how much the open signature holds, and an arrow that turns when it is open.
+   It sits at the end of the name line, on its baseline, and fills on hover like the header's tabs. */
+.iface .cue { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; height: 16px; padding: 0 4px 0 8px; border-radius: 4px;
+  font: 12px/16px var(--sans); color: var(--ink3); white-space: nowrap; font-variant-numeric: tabular-nums; transition: background 120ms var(--ease-out), color 120ms var(--ease-out); }
+.iface .cue .arrow { display: inline-flex; width: 12px; height: 12px; transition: transform var(--t-move) var(--ease); }
+.iface .cue .arrow svg { width: 12px; height: 12px; }
+.iface details.sigd summary:hover .cue { background: var(--wash); color: var(--ink); }
+.iface details.sigd[open] .cue .arrow { transform: rotate(180deg); }
+.iface details.sigd summary .sig.one { transition: block-size var(--t-move) var(--ease), opacity var(--t-fast) var(--ease-out); }
+.iface details.sigd[open] summary .sig.one { block-size: 0; opacity: 0; }
+.iface details.sigd::details-content { block-size: 0; overflow: clip; opacity: 0; transition: block-size var(--t-move) var(--ease), opacity var(--t-move) var(--ease-out), content-visibility var(--t-move) allow-discrete; }
+.iface details.sigd[open]::details-content { block-size: auto; opacity: 1; }
+.iface { interpolate-size: allow-keywords; }
+@media (prefers-reduced-motion: reduce) { .iface details.sigd::details-content, .iface details.sigd summary .sig.one, .iface .cue, .iface .cue .arrow { transition: none; } }
+
+/* Inferred links: the extractor found them by a rule, not a statement that names the other file. Dashed where a line is drawn,
+   and a list names the rule under the name. */
+.stage svg.links path.inferred { stroke-dasharray: 3 3; }
+.nb .c.how { white-space: normal; }
+.rw .found { color: var(--ink3); font-size: 12.5px; }
+.rw .row.paths .found { margin-top: 8px; line-height: 24px; }
+.rw .names { margin: 8px 0 0; padding: 0; list-style: none; }
+.rw .names li { display: grid; grid-template-columns: 288px minmax(0, 1fr); height: 24px; align-items: start; }
+.rw .names .name { font-size: 13.5px; line-height: 24px; color: var(--ink2); min-width: 0; padding-right: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rw .names li.unnamed .name, .rw .grp.unnamed .name { color: var(--ink3); }
+.rw .names .kind, .rw .grp .kind, .rw .plist .kind { font-size: 12.5px; line-height: 24px; color: var(--ink3); white-space: nowrap; }
+.rw .names .more-row { display: block; }
+.rw .grp { margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--rule); }
+.rw .row.paths > button.link + .grp { margin-top: 8px; padding-top: 0; border-top: 0; }
+.rw .grp .top { display: flex; height: 24px; align-items: start; justify-content: space-between; gap: 16px; }
+.rw .grp .name { font-size: 13.5px; line-height: 24px; font-weight: 550; color: var(--ink); }
+.rw .grp .list { margin: 0; padding: 0; list-style: none; }
+.rw .grp .list li, .rw .plist .p { font: 12.5px/16px var(--mono); padding: 4px 0; overflow-wrap: anywhere; }
+.rw .grp .list li { color: var(--ink3); }
+.rw .count { margin-top: 8px; font-size: 13.5px; line-height: 24px; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.rw .plist { margin: 8px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 32px; align-items: start; }
+.rw .plist li { display: contents; }
+.rw .plist .p { color: var(--ink2); }
+
+/* Signatures, opened: one field to a line, indented 2 characters per level, with each doc comment as a sentence above its field. */
+.iface .sig.tree { cursor: pointer; padding: 4px 0 0; line-height: 16px; }
+.iface .sig.tree .ln { padding-left: calc(var(--in) * 2ch); white-space: pre-wrap; text-indent: -2ch; margin-left: 2ch; color: var(--ink2); }
+.iface .sig.tree .doc { padding-left: calc(var(--in) * 2ch); margin: 8px 0 0; font: 12.5px/20px var(--sans); color: var(--ink3); max-width: 60ch; }
+
+/* What the Map leaves out, on the repository page. It reads like the Since section: a 13 px heading on a 24 px line, then a
+   16 px line of column headings, then a 24 px line per part with its reason and, in right-aligned columns of figures, its files
+   and size. Languages come first, 8 px above the folders. */
+/* Its heading starts 48 px below the last package's text, whose row keeps 10 px of padding below it. */
+.notshown { margin-top: 38px; }
+.notshown h2 { margin: 0; font-size: 13px; line-height: 24px; font-weight: 600; color: var(--ink2); letter-spacing: 0.01em; }
+.notshown .rows { display: grid; grid-template-columns: minmax(0, max-content) max-content auto auto; justify-content: start; column-gap: 24px; margin-top: 8px; font-size: 14px; line-height: 24px; color: var(--ink2); }
+.notshown .head, .notshown .part { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; }
+.notshown .head { font-size: 12.5px; line-height: 16px; font-weight: 500; color: var(--ink3); margin-bottom: 8px; }
+.notshown .head .num { font-weight: 500; }
+.notshown .part.after-languages { margin-top: 8px; }
+.notshown .why { font-size: 12.5px; line-height: 16px; color: var(--ink3); white-space: nowrap; }
+.notshown .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.notshown .mono { font-family: var(--mono); font-size: 13px; }
+.notshown .nm .mono { line-height: 1; }
+.notshown .num { font-size: 12.5px; line-height: 16px; color: var(--ink3); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.notshown > button.more { margin-top: 8px; }

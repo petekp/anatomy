@@ -1,0 +1,96 @@
+{
+  "name": "anatomy",
+  "title": "anatomy",
+  "tagline": "A map of how a codebase fits together, for engineers who direct coding agents.",
+  "note": "This Map shows anatomy's own code.",
+  "url": "https://github.com/petekp/anatomy",
+  "include": [
+    "adapters/typescript/",
+    "tools/",
+    "prototypes/map-inbox/"
+  ],
+  "exclude": [
+    "/prototypes/map-inbox/data/"
+  ],
+  "packages": {
+    "adapters/typescript": {
+      "role": "cli"
+    },
+    "tools": {
+      "role": "cli"
+    },
+    "prototypes/map-inbox": {
+      "role": "app"
+    }
+  },
+  "systems": {
+    "store:files": {
+      "kind": "store",
+      "name": "Files on this machine",
+      "location": "On the user's machine",
+      "files": true
+    },
+    "ext:git": {
+      "kind": "external",
+      "name": "Git",
+      "location": "Outside system",
+      "programs": [
+        "git"
+      ]
+    },
+    "ext:shiki": {
+      "kind": "external",
+      "name": "Shiki",
+      "location": "Library",
+      "imports": [
+        "shiki",
+        "shiki/*"
+      ]
+    },
+    "ext:tailwind": {
+      "kind": "external",
+      "name": "Tailwind CSS",
+      "location": "Library",
+      "imports": [
+        "tailwindcss"
+      ]
+    }
+  },
+  "entries": {
+    "adapters/typescript/adapter.mjs": "Run as its own program by anatomy build, from a config's adapter.command, and by tools/check.mjs, from its --adapter option.",
+    "adapters/typescript/derive-config.mjs": "Run with node to write a first config folder for a repository.",
+    "prototypes/map-inbox/load-data.js": "Loaded by map.html with a script tag, to load a repository's data.",
+    "prototypes/map-inbox/map.js": "Loaded by map.html as a module script.",
+    "prototypes/map-inbox/tools/check-contrast.mjs": "Run by npm run check:contrast, from package.json.",
+    "prototypes/map-inbox/tools/fade.mjs": "Run by npm run fade, from package.json.",
+    "prototypes/map-inbox/tools/highlight.mjs": "Run by npm run highlight, from package.json.",
+    "prototypes/map-inbox/tools/since.mjs": "Run with node to write data/inbox-since.js.",
+    "tools/anatomy/anatomy.mjs": "Run with node as anatomy build or anatomy serve.",
+    "tools/check.mjs": "Run with node to check an adapter or a codebase document."
+  },
+  "notVisible": [
+    "anatomy build starts the adapter as its own program, from adapter.command in config.json, and tools/check.mjs from its --adapter option. So no link runs from tools to adapters/typescript.",
+    "The adapter loads the TypeScript compiler with import() from a path it builds at run time, inside node_modules/typescript. So no link reaches the TypeScript package.",
+    "map.html loads a repository's data and signature colors, and Inbox's changes, with script tags that set globals. So no link joins the Map to the files that anatomy build, highlight.mjs and since.mjs write."
+  ],
+  "adapter": {
+    "command": [
+      "node",
+      "adapters/typescript/adapter.mjs",
+      "--repo",
+      "{repo}",
+      "--commit",
+      "{commit}",
+      "--config",
+      "{config}",
+      "--out",
+      "{out}"
+    ],
+    "settings": {
+      "extensions": [
+        ".js",
+        ".mjs"
+      ]
+    }
+  }
+}

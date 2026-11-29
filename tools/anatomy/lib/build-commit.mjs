@@ -1,0 +1,46 @@
+// Runs the config's adapter on one commit and builds the codebase document from its output.
+import { execFileSync } from 'node:child_process'
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+import { build } from './build.mjs'
+import { gitCommit } from './git.mjs'
+
+/* The folder that holds tools/ and adapters/. An adapter command runs from here. */
+export const ANATOMY_ROOT = fileURLToPath(new URL('../../../', import.meta.url))
+
+export function readConfigFolder(folder) {
+  const config = JSON.parse(readFileSync(join(folder, 'config.json'), 'utf8'))
+  const descPath = join(folder, 'descriptions.json')
+  const descriptions = existsSync(descPath) ? JSON.parse(readFileSync(descPath, 'utf8')) : {}
+  return { config, descriptions }
+}
+
+/* Runs adapter.command with {repo}, {commit}, {config} and {out} replaced, and no shell. Returns the adapter document. */
+export function runAdapter({ repo, commit, configFolder, config, out }) {
+  const command = config.adapter?.command
+  if (!Array.isArray(command) || !command.length || !command.every(a => typeof a === 'string')) throw new Error('config.json needs adapter.command, a list of strings.')
+  const values = { repo, commit, config: configFolder, out }
+  const argv = command.map(a => a.replace(/\{(repo|commit|config|out)\}/g, (_, k) => values[k]))
+  execFileSync(argv[0], argv.slice(1), { cwd: ANATOMY_ROOT, stdio: ['ignore', 'inherit', 'inherit'] })
+  return JSON.parse(readFileSync(out, 'utf8'))
+}
+
+/* The codebase document for one commit. adapterOut keeps the adapter document at that path. features: false leaves out
+   the features, as for an older commit that lacks files a feature names. */
+export function buildCommit({ repo, commit, configFolder, adapterOut, features = true }) {
+  const repoPath = resolve(repo)
+  const folder = resolve(configFolder)
+  const { config, descriptions } = readConfigFolder(folder)
+  const git = gitCommit(repoPath, commit)
+  const temp = adapterOut ? null : mkdtempSync(join(tmpdir(), 'anatomy-'))
+  try {
+    const out = adapterOut ? resolve(adapterOut) : join(temp, 'adapter.json')
+    const adapterDoc = runAdapter({ repo: repoPath, commit: git.commit, configFolder: folder, config, out })
+    return { doc: build({ adapterDoc, config, descriptions: features ? descriptions : { ...descriptions, features: [] }, git }), adapterDoc }
+  } finally {
+    if (temp) rmSync(temp, { recursive: true, force: true })
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "map-inbox",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "highlight": "node tools/highlight.mjs",
+    "fade": "node tools/fade.mjs",
+    "check:contrast": "node tools/check-contrast.mjs"
+  },
+  "devDependencies": {
+    "shiki": "4.6.0",
+    "tailwindcss": "4.3.5",
+    "tw-fade": "0.10.0"
+  }
+}

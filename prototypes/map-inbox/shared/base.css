@@ -1,0 +1,131 @@
+/* One palette, one type system and the transitions every page shares. */
+@property --s { syntax: '<number>'; inherits: true; initial-value: 1; }
+/* The page follows the system's light or dark setting. Each color names its light value, then its dark one. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fafaf8, #1b1b19);
+  --paper: light-dark(#ffffff, #232321);
+  --ink: light-dark(#141413, #ecebe6);
+  --ink2: light-dark(#45443f, #c6c4bc);
+  --ink3: light-dark(#6b6962, #9c9a92);
+  --ink4: light-dark(#75736e, #8b8983);
+  --rule: light-dark(#e7e5df, #2f2e2b);
+  --wash: light-dark(#f0eee8, #282725);
+  --warn: light-dark(#a8401a, #e88a62);
+  --hover: light-dark(rgba(0, 0, 0, 0.028), rgba(255, 255, 255, 0.04));
+  --press: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.07));
+  --seg-hover: light-dark(rgba(0, 0, 0, 0.035), rgba(255, 255, 255, 0.05));
+  --button-press: light-dark(#e8e6df, #2f2e2b);
+  /* A folder band shows the page through its region: about the page's color in both schemes. */
+  --band: light-dark(rgba(255, 255, 255, 0.5), rgba(27, 27, 25, 0.8));
+  --shadow-near: light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.4));
+  --shadow-far: light-dark(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.45));
+  --knob: light-dark(#fff, #efeee9);
+  --knob-on: light-dark(#fff, #1b1b19);
+  --knob-shadow: light-dark(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.5));
+  /* Signature token colors: 4.5:1 or more on the page and on the wash in both schemes. */
+  --tk-type: light-dark(oklch(0.46 0.05 280), oklch(0.74 0.06 280));
+  --tk-string: light-dark(oklch(0.47 0.06 115), oklch(0.75 0.07 115));
+  --tk-literal: light-dark(oklch(0.48 0.07 350), oklch(0.74 0.08 350));
+  /* What changed since a baseline commit: green for added, red for removed and amber for changed, as in a code diff.
+     The tints sit behind added and removed parts of a signature. */
+  --chg-add: light-dark(oklch(0.50 0.13 145), oklch(0.78 0.14 145));
+  --chg-remove: light-dark(oklch(0.52 0.17 25), oklch(0.75 0.13 25));
+  --chg-change: light-dark(oklch(0.52 0.13 60), oklch(0.80 0.11 60));
+  --chg-add-tint: light-dark(oklch(0.95 0.04 145), oklch(0.30 0.05 145));
+  --chg-remove-tint: light-dark(oklch(0.94 0.025 25), oklch(0.30 0.05 25));
+  --sans: system-ui, -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif;
+  --serif: ui-serif, "New York", "Iowan Old Style", Charter, Georgia, serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.3, 0, 0.2, 1);
+  --t-fast: 140ms;
+  --t-move: 320ms;
+  --t-zoom: 460ms;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--ink); }
+body { margin: 0; font: 15px/1.5 var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+button { font: inherit; color: inherit; }
+a { color: inherit; text-decoration: none; }
+.mono { font-family: var(--mono); }
+button.link { border: 0; background: none; padding: 0; margin: 0; cursor: pointer; text-align: inherit; }
+button.link:hover, a.link:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 3px; }
+[hidden] { display: none !important; }
+
+/* A mark stands on its label's baseline, then moves down so its center sits at the middle of the label's capitals, rounded to
+   whole device pixels on a 2x screen. The cap height is the mark's own font's, so a mark whose label is set in another font takes that font. */
+.mark { display: inline-block; flex: none; vertical-align: baseline; overflow: visible; transform: translateY(round(nearest, calc(50% - 0.5cap), 0.5px)); }
+
+/* The canvas's top bar. The columns view has its own header, in header.css. */
+.bar { display: flex; align-items: baseline; gap: 24px; padding: 16px 32px 0; font-size: 13px; line-height: 16px; color: var(--ink3); }
+.bar .grow { flex: 1; min-width: 0; }
+.bar .title { font-weight: 700; color: var(--ink); font-size: 14px; letter-spacing: -0.01em; }
+.bar button.link { color: var(--ink2); }
+.bar kbd { font: 11.5px var(--mono); color: var(--ink3); border: 1px solid var(--rule); border-radius: 4px; padding: 0 4px; }
+.bar > :not(.grow) { flex-shrink: 0; }
+
+/* Search, opened with "/". It fades and settles in, and fades out before it is removed. */
+.search { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; padding-top: 15vh;
+  background: var(--bg); opacity: 0; transition: opacity 180ms var(--ease-out); }
+.search.open { opacity: 1; }
+.search .panel { width: min(580px, 90vw); transform: translateY(-8px); transition: transform 260ms var(--ease); }
+.search.open .panel { transform: none; }
+.search input { width: 100%; font: 600 22px/1.3 var(--sans); letter-spacing: -0.01em; padding: 10px 0; border: 0; border-bottom: 2px solid var(--ink); background: transparent; outline: none; color: var(--ink); }
+.search input::-webkit-search-cancel-button { display: none; }
+.search input::placeholder { color: var(--ink4); font-weight: 500; }
+.search .results { display: grid; margin-top: 14px; }
+.search ol { grid-area: 1 / 1; list-style: none; margin: 0; padding: 0; animation: fade-in 140ms var(--ease-out) both; }
+.search ol.leaving { animation: fade-out 90ms linear both; pointer-events: none; }
+.search li button { display: flex; align-items: baseline; gap: 10px; width: 100%; border: 0; background: none; padding: 7px 8px; margin: 0 -8px; width: calc(100% + 16px); text-align: left; cursor: pointer; border-radius: 5px; }
+.search li button .t { font-weight: 600; font-size: 15px; }
+.search li button .t.mono { font-weight: 500; font-size: 14px; }
+.search li button:has(> .t.mono) .mark { font: 14px var(--mono); }
+.search li button.on, .search li button:hover { background: var(--wash); }
+.search li small { margin-left: auto; color: var(--ink3); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.search .none { color: var(--ink3); font-size: 13.5px; padding: 7px 0; }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+
+/* View transitions. Everything that changes moves or fades; nothing jumps. */
+::view-transition-group(*) { animation-duration: var(--t-move); animation-timing-function: var(--ease); }
+/* Text that stays on screen moves and cross-fades. Text that leaves fades out first; text that arrives fades in after. */
+::view-transition-old(*), ::view-transition-new(*) { animation-duration: 200ms; }
+::view-transition-old(*):only-child { animation: 120ms linear both fade-out; }
+::view-transition-new(*):only-child { animation: 200ms 130ms linear both fade-in; }
+::view-transition-old(root) { animation: 120ms linear both fade-out; }
+::view-transition-new(root) { animation: 220ms 110ms linear both fade-in; }
+::view-transition-old(links) { animation: 90ms linear both fade-out; }
+::view-transition-new(links) { animation: 200ms calc(var(--t-move) - 40ms) linear both fade-in; }
+html[data-vt^="zoom"]::view-transition-group(*) { animation-duration: var(--t-zoom); }
+html[data-vt^="zoom"]::view-transition-new(links) { animation-delay: calc(var(--t-zoom) - 60ms); }
+
+/* Canvas to columns: the canvas grows past the reader and fades, the chosen article becomes the focus,
+   and the neighbours slide out from it. Columns to canvas runs the same motion backwards. */
+html[data-vt="zoom-in"]::view-transition-old(canvas) { animation: var(--t-zoom) var(--ease) both zoom-away, 200ms 200ms linear both fade-out; transform-origin: var(--ox) var(--oy); }
+html[data-vt="zoom-out"]::view-transition-new(canvas) { animation: var(--t-zoom) var(--ease) both zoom-back, 120ms linear both fade-in; transform-origin: var(--ox) var(--oy); }
+/* The new page fades in over the old one, which stays opaque until the new one covers it, so no frame shows neither. */
+html[data-vt^="zoom"]::view-transition-old(root) { animation: 80ms 280ms linear both fade-out; }
+html[data-vt^="zoom"]::view-transition-new(root) { animation: 240ms 40ms linear both fade-in; }
+html[data-vt="zoom-in"]::view-transition-new(*.nb-left) { animation: 300ms 140ms var(--ease) both from-right; }
+html[data-vt="zoom-in"]::view-transition-new(*.nb-right) { animation: 300ms 140ms var(--ease) both from-left; }
+html[data-vt="zoom-out"]::view-transition-old(*.nb-left) { animation: 260ms 40ms var(--ease-out) both to-right; }
+html[data-vt="zoom-out"]::view-transition-old(*.nb-right) { animation: 260ms 40ms var(--ease-out) both to-left; }
+html[data-vt="zoom-in"]::view-transition-new(*.inner) { animation: 300ms 160ms var(--ease) both rise; }
+html[data-vt="zoom-out"]::view-transition-old(*.inner) { animation: 240ms 60ms var(--ease-out) both fade-out; }
+html[data-vt="zoom-in"]::view-transition-new(focus-body) { animation: 340ms 180ms var(--ease) both rise; }
+html[data-vt="zoom-out"]::view-transition-old(focus-body) { animation: 240ms 60ms var(--ease-out) both fade-out; }
+/* The travelling title stays above the canvas, which comes later in the pseudo-element tree. */
+::view-transition-group(focus-title), ::view-transition-group(focus-mark) { z-index: 10; }
+@keyframes zoom-away { to { transform: scale(1.7); } }
+@keyframes zoom-back { from { transform: scale(1.7); } }
+@keyframes from-right { from { transform: translateX(28px); opacity: 0; } }
+@keyframes from-left { from { transform: translateX(-28px); opacity: 0; } }
+@keyframes to-right { to { transform: translateX(28px); opacity: 0; } }
+@keyframes to-left { to { transform: translateX(-28px); opacity: 0; } }
+@keyframes rise { from { transform: translateY(10px); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-delay: 0s !important; }
+}

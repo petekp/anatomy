@@ -1,0 +1,306 @@
+{
+  "by": "agent",
+  "note": "Written by Claude (Opus) on 2026-11-28 from the code at the extracted commit. Not reviewed by the repository's owner.",
+  "repo": {
+    "intro": "anatomy draws a map of a codebase at one commit: its packages, modules and files, and the links between them and to outside systems.",
+    "summary": "An adapter reads the code through Git and writes an adapter document: the files, their exports and the links it found. anatomy build turns that into a codebase document, adding the descriptions an agent wrote and the Git history. The Map draws the result in a browser."
+  },
+  "titles": {
+    "adapters/typescript": "TypeScript adapter",
+    "tools": "anatomy build and the checker",
+    "prototypes/map-inbox": "The Map",
+    "adapters/typescript/(top level)": "Adapter commands",
+    "adapters/typescript/lib": "Reading the code",
+    "prototypes/map-inbox/(top level)": "Canvas layout",
+    "prototypes/map-inbox/shared": "Page modules",
+    "prototypes/map-inbox/tools": "The Map's tools",
+    "tools/(top level)": "The checker",
+    "tools/anatomy": "The anatomy command",
+    "tools/anatomy/lib": "Build steps"
+  },
+  "nodes": {
+    "adapters/typescript": "Reads a TypeScript or JavaScript repository at one commit with the TypeScript compiler. It writes the adapter document: files, exports, links and what it could not see. anatomy build and the checker run it as its own program, so nothing on the Map uses it.",
+    "tools": "anatomy build turns an adapter document into the codebase document the Map draws. anatomy serve serves the Map, and the checker tests both documents.",
+    "prototypes/map-inbox": "The Map: a page that draws a codebase document as a canvas of packages and a columns view of one node, with the scripts that build its data.",
+    "adapters/typescript/(top level)": "The adapter's two commands. adapter.mjs writes the adapter document, and derive-config.mjs writes a first config folder.",
+    "adapters/typescript/lib": "Reads the commit through Git, parses it with the TypeScript compiler, works out the paths and programs the code builds, and finds the links.",
+    "prototypes/map-inbox/(top level)": "map.js, which lays out the canvas and starts the page.",
+    "prototypes/map-inbox/shared": "The page's modules: the model of the data, state and routing, the canvas, the columns view, marks, hover links and updates in place.",
+    "prototypes/map-inbox/tools": "Scripts that build the page's signature colors, changes since a baseline and edge fades, and check its colors.",
+    "tools/(top level)": "The checker, which tests a codebase or adapter document against the schema and the repository.",
+    "tools/anatomy": "The anatomy command, with build and serve.",
+    "tools/anatomy/lib": "The build's steps: running the adapter, reading Git, grouping files, listing what the Map leaves out, and the local web server.",
+    "adapters/typescript/adapter.mjs": "Reads the command line and writes the adapter document for one commit.",
+    "adapters/typescript/derive-config.mjs": "Works out a config.json for a repository that has none: its scope, packages and their roles, from the repository's own files at one commit.",
+    "adapters/typescript/lib/build-outputs.mjs": "Finds which source file each bundle an esbuild script writes comes from, so a dynamic import of the bundle links to its source.",
+    "adapters/typescript/lib/document.mjs": "Builds the adapter document from the scan and the link rules.",
+    "adapters/typescript/lib/evidence.mjs": "Finds the line in a file where a link shows, and sorts lists by code unit.",
+    "adapters/typescript/lib/git-source.mjs": "Reads one commit's files through git rev-parse, git ls-tree and git show.",
+    "adapters/typescript/lib/import-rules.mjs": "Reads each tsconfig.json's paths and each workspace package's name and exports, so imports resolve as the repository's own tools resolve them.",
+    "adapters/typescript/lib/jsonc.mjs": "Reads JSON with comments and trailing commas, as tsconfig.json allows.",
+    "adapters/typescript/lib/links.mjs": "Finds links the code shows without an import: shared paths, tool calls, hook events, event streams, subcommands and build entry files.",
+    "adapters/typescript/lib/read-commit.mjs": "Reads one commit with the TypeScript compiler and returns its adapter document.",
+    "adapters/typescript/lib/resolve.mjs": "Works out the text an expression builds, such as a path or a program name, writing each part the code does not fix as <name>.",
+    "adapters/typescript/lib/scan.mjs": "Parses each file in scope and records its imports, its exports with their types, and its calls to programs, files and other outside systems.",
+    "adapters/typescript/lib/scope.mjs": "The file endings the adapter reads, and what it leaves out when a config sets no scope, such as tests.",
+    "adapters/typescript/lib/settings.mjs": "Reads config.json and checks the adapter's settings in it.",
+    "prototypes/map-inbox/map.js": "Places each package as a region with its modules on a fixed grid, and starts the page.",
+    "prototypes/map-inbox/shared/canvas.js": "The canvas: cards at fixed positions, a camera that pans and zooms, and the links drawn when a card is hovered.",
+    "prototypes/map-inbox/shared/columns.js": "Draws the columns view: what the node in focus depends on, the node itself with its exports, and what depends on it.",
+    "prototypes/map-inbox/shared/core.js": "Holds the page's state and routing, works out what each view shows, and runs search and the transitions between the canvas and the columns view.",
+    "prototypes/map-inbox/shared/dom.js": "Builds HTML and SVG elements for the other modules.",
+    "prototypes/map-inbox/shared/header.js": "Draws the columns view's header: the way back to the canvas, the trail, Options, Search and the tabs.",
+    "prototypes/map-inbox/shared/links.js": "Draws what a hovered card uses and what uses it, in the gaps between cards and regions.",
+    "prototypes/map-inbox/shared/marks.js": "Gives every node a small mark whose hue names its package, and works out the colors of regions, bands and links.",
+    "prototypes/map-inbox/shared/model.js": "Reads the codebase document into the model the page draws, rolling links up from files to modules and packages.",
+    "prototypes/map-inbox/shared/morph.js": "Updates the columns view in place. An element that stays keeps its node, one that moves slides, and the rest fade in or out.",
+    "prototypes/map-inbox/shared/nodes.js": "Builds the page's model from the codebase document that map.html loads, and holds the names and short descriptions the page uses for its nodes.",
+    "prototypes/map-inbox/shared/since.js": "Shows what changed since a baseline commit, on the repository page and each module page, when the data has it.",
+    "prototypes/map-inbox/tools/check-contrast.mjs": "Checks that every text color on the Map meets 4.5:1, and marks and lines 3:1, against each surface in light and dark.",
+    "prototypes/map-inbox/tools/fade.mjs": "Writes shared/fade.css, the edge fades of the scrolling row, with Tailwind CSS and tw-fade.",
+    "prototypes/map-inbox/tools/highlight.mjs": "Writes data/<repo>-highlight.js: for each word of each export's signature, the kind of token Shiki finds.",
+    "prototypes/map-inbox/tools/since.mjs": "Writes what changed in a repository's shape between a baseline commit and the commit the Map draws, as a script the Map loads.",
+    "tools/anatomy/anatomy.mjs": "Reads the command line for anatomy build and anatomy serve, and writes the codebase document and its script.",
+    "tools/anatomy/lib/build-commit.mjs": "Reads the config folder, runs the config's adapter on one commit, and builds the codebase document from its output.",
+    "tools/anatomy/lib/build.mjs": "Builds the codebase document from the adapter document, the config folder and Git.",
+    "tools/anatomy/lib/git.mjs": "Reads a commit's tree, date, file sizes and texts, each file's recent history, and the origin remote's address, from Git.",
+    "tools/anatomy/lib/layout.mjs": "Groups the files into packages and modules, and splits a large folder by file-name prefix.",
+    "tools/anatomy/lib/not-shown.mjs": "Lists what the Map leaves out, with sizes: code no adapter read, tests, and folders outside the scope.",
+    "tools/anatomy/lib/order.mjs": "Compares strings by code unit, so every list sorts the same on every machine.",
+    "tools/anatomy/lib/serve.mjs": "Serves the Map's folder over HTTP on this machine, so a browser can load its modules.",
+    "tools/check.mjs": "Checks a codebase or adapter document against the schema and the repository. It also reruns an adapter to check that it writes the same bytes each time.",
+    "store:files": "What anatomy's commands read and write on this machine: config folders, documents, the Map's data and temporary folders.",
+    "ext:git": "Git, which the adapter, anatomy build and the checker run to read a commit without touching the working files.",
+    "ext:shiki": "The syntax highlighter that highlight.mjs runs to color the signatures of exports.",
+    "ext:tailwind": "Tailwind CSS, which fade.mjs runs to build the edge fades in shared/fade.css."
+  },
+  "pathNames": [
+    {
+      "name": "Config folders",
+      "paths": [
+        "<folder>/config.json",
+        "<folder>/descriptions.json",
+        "<args.config>/config.json",
+        "<args.out>/config.json"
+      ]
+    },
+    {
+      "name": "Files named on the command line",
+      "paths": [
+        "<args.out>",
+        "<args.js>",
+        "<args.data>",
+        "<args.summary>",
+        "<args['baseline-data']>"
+      ]
+    },
+    {
+      "name": "The Map's data",
+      "paths": [
+        "data/<process.argv[2]>-highlight.js or data/inbox-highlight.js",
+        "data/<process.argv[2]>.json or data/inbox.json"
+      ]
+    },
+    {
+      "name": "The Map's page files",
+      "paths": [
+        "/shared",
+        "/shared/*",
+        "shared/fade.css",
+        "<normalize()>"
+      ]
+    },
+    {
+      "name": "Temporary folders for adapter runs",
+      "paths": [
+        "<tmpdir()>/anatomy-",
+        "<tmpdir()>/anatomy-check-",
+        "<mkdtempSync()>",
+        "<mkdtempSync()>/*"
+      ]
+    },
+    {
+      "name": "Installed packages",
+      "paths": [
+        "<new URL('../node_modules/typescript'*",
+        "<require.resolve()>"
+      ]
+    },
+    {
+      "name": "package.json files, read from the commit through Git",
+      "paths": [
+        "<p>/package.json or <p>"
+      ]
+    },
+    {
+      "name": "anatomy's schema",
+      "paths": [
+        "docs/anatomy.schema.json"
+      ]
+    }
+  ],
+  "pathsPassedIn": [
+    "<out>"
+  ],
+  "features": [
+    {
+      "id": "feature:build",
+      "name": "Build a codebase document",
+      "summary": "anatomy build runs the config's adapter as its own program on one commit. It adds the config, the descriptions and Git history to what the adapter writes, and writes the document the Map draws.",
+      "steps": [
+        [
+          "tools/anatomy/anatomy.mjs",
+          "tools/anatomy/lib/build-commit.mjs"
+        ],
+        [
+          "tools/anatomy/lib/build-commit.mjs",
+          "store:files"
+        ],
+        [
+          "tools/anatomy/lib/build-commit.mjs",
+          "tools/anatomy/lib/git.mjs"
+        ],
+        [
+          "tools/anatomy/lib/git.mjs",
+          "ext:git"
+        ],
+        [
+          "tools/anatomy/lib/build-commit.mjs",
+          "tools/anatomy/lib/build.mjs"
+        ],
+        [
+          "tools/anatomy/lib/build.mjs",
+          "tools/anatomy/lib/layout.mjs"
+        ],
+        [
+          "tools/anatomy/lib/build.mjs",
+          "tools/anatomy/lib/not-shown.mjs"
+        ],
+        [
+          "tools/anatomy/anatomy.mjs",
+          "store:files"
+        ]
+      ]
+    },
+    {
+      "id": "feature:adapter",
+      "name": "Read a commit with the TypeScript adapter",
+      "summary": "The adapter reads its settings, reads the commit through Git, parses it with the TypeScript compiler, finds the links, and writes the adapter document.",
+      "steps": [
+        [
+          "adapters/typescript/adapter.mjs",
+          "adapters/typescript/lib/settings.mjs"
+        ],
+        [
+          "adapters/typescript/lib/settings.mjs",
+          "store:files"
+        ],
+        [
+          "adapters/typescript/adapter.mjs",
+          "adapters/typescript/lib/read-commit.mjs"
+        ],
+        [
+          "adapters/typescript/lib/read-commit.mjs",
+          "adapters/typescript/lib/git-source.mjs"
+        ],
+        [
+          "adapters/typescript/lib/git-source.mjs",
+          "ext:git"
+        ],
+        [
+          "adapters/typescript/lib/read-commit.mjs",
+          "adapters/typescript/lib/import-rules.mjs"
+        ],
+        [
+          "adapters/typescript/lib/read-commit.mjs",
+          "adapters/typescript/lib/scan.mjs"
+        ],
+        [
+          "adapters/typescript/lib/scan.mjs",
+          "adapters/typescript/lib/resolve.mjs"
+        ],
+        [
+          "adapters/typescript/lib/read-commit.mjs",
+          "adapters/typescript/lib/document.mjs"
+        ],
+        [
+          "adapters/typescript/lib/document.mjs",
+          "adapters/typescript/lib/links.mjs"
+        ],
+        [
+          "adapters/typescript/adapter.mjs",
+          "store:files"
+        ]
+      ]
+    },
+    {
+      "id": "feature:map",
+      "name": "Draw the Map in a browser",
+      "summary": "anatomy serve serves the Map's folder. map.html loads the data with script tags. map.js lays out the canvas, and a click on a card opens the columns view.",
+      "steps": [
+        [
+          "tools/anatomy/anatomy.mjs",
+          "tools/anatomy/lib/serve.mjs"
+        ],
+        [
+          "tools/anatomy/lib/serve.mjs",
+          "store:files"
+        ],
+        [
+          "prototypes/map-inbox/map.js",
+          "prototypes/map-inbox/shared/nodes.js"
+        ],
+        [
+          "prototypes/map-inbox/shared/nodes.js",
+          "prototypes/map-inbox/shared/model.js"
+        ],
+        [
+          "prototypes/map-inbox/map.js",
+          "prototypes/map-inbox/shared/canvas.js"
+        ],
+        [
+          "prototypes/map-inbox/shared/canvas.js",
+          "prototypes/map-inbox/shared/links.js"
+        ],
+        [
+          "prototypes/map-inbox/map.js",
+          "prototypes/map-inbox/shared/core.js"
+        ],
+        [
+          "prototypes/map-inbox/map.js",
+          "prototypes/map-inbox/shared/columns.js"
+        ],
+        [
+          "prototypes/map-inbox/shared/columns.js",
+          "prototypes/map-inbox/shared/header.js"
+        ],
+        [
+          "prototypes/map-inbox/shared/columns.js",
+          "prototypes/map-inbox/shared/morph.js"
+        ]
+      ]
+    },
+    {
+      "id": "feature:since",
+      "name": "Show what changed since a baseline commit",
+      "summary": "since.mjs compares Inbox's data with a baseline commit, which it builds with anatomy build or reads from a file. It adds sentences an agent wrote, and the repository and module pages show the changes.",
+      "steps": [
+        [
+          "prototypes/map-inbox/tools/since.mjs",
+          "tools/anatomy/lib/build-commit.mjs"
+        ],
+        [
+          "prototypes/map-inbox/tools/since.mjs",
+          "store:files"
+        ],
+        [
+          "prototypes/map-inbox/shared/columns.js",
+          "prototypes/map-inbox/shared/since.js"
+        ]
+      ]
+    }
+  ],
+  "notShown": {
+    "prototypes/map-inbox/data": "Data that anatomy build writes"
+  }
+}
