@@ -1,13 +1,12 @@
 import { readFileSync, writeFileSync } from 'node:fs'
+import { basename } from 'node:path'
 import { createHighlighterCore } from 'shiki/core'
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
 import typescript from 'shiki/langs/typescript.mjs'
 import githubLight from 'shiki/themes/github-light.mjs'
 
-/* Writes data/<repo>-highlight.js, for the repo named as the one argument (inbox by default): for each export's signature, one letter per word saying what kind of token it is.
-   The page splits a signature into words with the same WORD pattern and colors each shown word by its letter. */
-const REPO = process.argv[2] || 'inbox'
-const DATA = `data/${REPO}.json`, OUT = `data/${REPO}-highlight.js`
+import { scriptPathOf } from './locations.mjs'
+
 const WORD = /"(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)*'?|`(?:[^`\\]|\\.)*`?|[A-Za-z_$][\w$]*|\d[\w.]*/g
 const COMMENT = /\/\*[\s\S]*?(\*\/|$)|\/\/[^\n]*/g
 /* The signature is a type, so it is highlighted as the right side of a type alias. TypeScript's grammar reads both
@@ -45,14 +44,27 @@ function membersOnLines(s) {
   return out.join('')
 }
 
-const hl = await createHighlighterCore({ langs: [typescript], themes: [githubLight], engine: createJavaScriptRegexEngine() })
-const data = JSON.parse(readFileSync(DATA, 'utf8'))
-const out = {}
-const skipped = new Map()
-for (const node of data.nodes) for (const x of node.exports || []) {
-  if (!x.signature) continue
-  if (!READ_AS_TYPESCRIPT.has(node.language)) { skipped.set(node.language, (skipped.get(node.language) ?? 0) + 1); continue }
-  const words = x.signature.replace(COMMENT, m => ' '.repeat(m.length))
+/* Writes X-highlight.js beside the codebase document X.json: for each export's signature, one letter per word saying what
+   kind of token it is. The page splits a signature into words with the same WORD pattern and colors each shown word by
+   its letter. */
+export async function highlight(documentPath) {
+  const out = scriptPathOf(documentPath, '-highlight')
+  const hl = await createHighlighterCore({ langs: [typescript], themes: [githubLight], engine: createJavaScriptRegexEngine() })
+  const data = JSON.parse(readFileSync(documentPath, 'utf8'))
+  const letters = {}
+  const skipped = new Map()
+  for (const node of data.nodes) for (const x of node.exports || []) {
+    if (!x.signature) continue
+    if (!READ_AS_TYPESCRIPT.has(node.language)) { skipped.set(node.language, (skipped.get(node.language) ?? 0) + 1); continue }
+    letters[(x.from || node.id) + '#' + x.name] = signatureLetters(hl, x.signature)
+  }
+  const text = '/* Built by anatomy highlight from ' + basename(documentPath) + '. */\nwindow.SIGNATURE_WORDS = ' + JSON.stringify(letters) + ';\n'
+  writeFileSync(out, text)
+  return { out, signatures: Object.keys(letters).length, bytes: Buffer.byteLength(text), skipped: [...skipped] }
+}
+
+function signatureLetters(hl, signature) {
+  const words = signature.replace(COMMENT, m => ' '.repeat(m.length))
   const code = PREFIX + membersOnLines(words)
   const scopeAt = new Array(code.length).fill([])
   const lines = hl.codeToTokens(code, { lang: 'typescript', theme: 'github-light', includeExplanation: 'scopeName', tokenizeTimeLimit: 0 }).tokens
@@ -67,7 +79,5 @@ for (const node of data.nodes) for (const x of node.exports || []) {
   }
   let letters = ''
   for (const m of words.matchAll(WORD)) letters += letter(scopeAt[PREFIX.length + m.index] || [])
-  out[(x.from || node.id) + '#' + x.name] = letters
+  return letters
 }
-writeFileSync(OUT, '/* Built by npm run highlight from ' + DATA + '. */\nwindow.SIGNATURE_WORDS = ' + JSON.stringify(out) + ';\n')
-console.log(Object.keys(out).length + ' signatures, ' + readFileSync(OUT).length + ' bytes' + [...skipped].map(([l, n]) => ', ' + n + ' in ' + l + ' left plain').join(''))

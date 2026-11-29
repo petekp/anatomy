@@ -13,7 +13,7 @@
     "/prototypes/map-inbox/data/"
   ],
   "packages": {
-    "adapters/typescript": {
+    "adapters": {
       "role": "cli"
     },
     "tools": {
@@ -24,12 +24,6 @@
     }
   },
   "systems": {
-    "store:files": {
-      "kind": "store",
-      "name": "Files on this machine",
-      "location": "On the user's machine",
-      "files": true
-    },
     "ext:git": {
       "kind": "external",
       "name": "Git",
@@ -54,6 +48,21 @@
       "imports": [
         "tailwindcss"
       ]
+    },
+    "ext:typescript": {
+      "kind": "external",
+      "name": "TypeScript",
+      "location": "Library",
+      "imports": [
+        "typescript",
+        "typescript/*"
+      ]
+    },
+    "store:files": {
+      "kind": "store",
+      "name": "Files on this machine",
+      "location": "On the user's machine",
+      "files": true
     }
   },
   "entries": {
@@ -63,14 +72,12 @@
     "prototypes/map-inbox/map.js": "Loaded by map.html as a module script.",
     "prototypes/map-inbox/tools/check-contrast.mjs": "Run by npm run check:contrast, from package.json.",
     "prototypes/map-inbox/tools/fade.mjs": "Run by npm run fade, from package.json.",
-    "prototypes/map-inbox/tools/highlight.mjs": "Run by npm run highlight, from package.json.",
     "prototypes/map-inbox/tools/since.mjs": "Run with node to write data/inbox-since.js.",
-    "tools/anatomy/anatomy.mjs": "Run with node as anatomy build or anatomy serve.",
+    "tools/anatomy/anatomy.mjs": "Run as the anatomy command, from bin in package.json, or with node.",
     "tools/check.mjs": "Run with node to check an adapter or a codebase document."
   },
   "notVisible": [
     "anatomy build starts the adapter as its own program, from adapter.command in config.json, and tools/check.mjs from its --adapter option. So no link runs from tools to adapters/typescript.",
-    "The adapter loads the TypeScript compiler with import() from a path it builds at run time, inside node_modules/typescript. So no link reaches the TypeScript package.",
     "map.html loads a repository's data and signature colors, and Inbox's changes, with script tags that set globals. So no link joins the Map to the files that anatomy build, highlight.mjs and since.mjs write."
   ],
   "adapter": {

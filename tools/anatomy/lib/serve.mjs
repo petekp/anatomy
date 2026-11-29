@@ -1,5 +1,6 @@
 // Serves a folder over HTTP on this machine, so a browser can load the Map's ES modules. Browsers refuse module scripts
-// from file:// pages.
+// from file:// pages. route, when given, answers an address before the folder does: it returns { html }, { file } for a
+// file outside the folder, or null.
 import { createReadStream, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, join, normalize, sep } from 'node:path'
@@ -17,13 +18,16 @@ const TYPES = {
   '.woff2': 'font/woff2',
 }
 
-export function serve({ folder, port, onListening, onError }) {
+export function serve({ folder, port, route = () => null, onListening, onError }) {
   const root = normalize(folder + sep)
   const server = createServer((req, res) => {
     const path = pathOf(req.url)
     if (path === null) return send(res, 400, 'Bad request')
-    let target = normalize(join(root, path))
-    if (!target.startsWith(root)) return send(res, 403, 'Forbidden')
+    let answer
+    try { answer = route(path) } catch (err) { return send(res, 500, err.message) }
+    if (answer?.html !== undefined) { res.writeHead(200, { 'content-type': TYPES['.html'], 'cache-control': 'no-store' }); return res.end(answer.html) }
+    let target = answer?.file ?? normalize(join(root, path))
+    if (!answer?.file && !target.startsWith(root)) return send(res, 403, 'Forbidden')
     let stat = statOrNull(target)
     if (stat && stat.isDirectory()) { target = join(target, 'index.html'); stat = statOrNull(target) }
     if (!stat || !stat.isFile()) return send(res, 404, 'Not found')

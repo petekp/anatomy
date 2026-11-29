@@ -36,7 +36,7 @@ So an adapter follows these rules:
 
 ## The config folder
 
-The config folder holds two files that an agent writes and commits. anatomy keeps one folder per repository in `configs/`, such as `configs/inbox/`. For a repository with no config, the TypeScript adapter's `derive-config.mjs` writes a first `config.json` from the repository's own files.
+The config folder holds two files that an agent writes and commits with the repository's code. It is `.anatomy/` in the repository. anatomy also keeps the configs of the repositories it shows in `configs/`, such as `configs/inbox/`. For a repository with no config, `anatomy init` writes a first `config.json` from the repository's own files, with the TypeScript adapter's rules.
 
 `config.json` holds the agent's judgement about the repository. `$defs/config` in [the schema](anatomy.schema.json) defines it:
 
@@ -74,8 +74,27 @@ The config folder holds two files that an agent writes and commits. anatomy keep
 - `systems` defines every data store and outside system a link can name. Each has a `kind` (`store` or `external`), a `name` and a `location`. `imports` lists the library names that reach it, where a trailing `*` matches any rest. `programs` lists the programs that reach it. `files: true` marks the store that reads and writes of local files go to. The TypeScript adapter needs exactly one system with `files: true`, and stops when the config marks none or more than one.
 - `entries` names files that something loads in a way the code cannot show, each with its reason.
 - `notVisible` says, in sentences, what the code at the commit cannot show.
-- `adapter.command` is the program and its arguments. anatomy runs it with no shell, and puts the values in place of `{repo}`, `{commit}`, `{config}` and `{out}`. A config is code that anatomy runs, so anatomy asks before it runs the command in a repository the person did not write.
+- `adapter.command` is the program and its arguments. anatomy runs it with no shell, from its own installed folder, and puts the values in place of `{repo}`, `{commit}`, `{config}` and `{out}`. So `adapters/typescript/adapter.mjs` names the TypeScript adapter that ships with anatomy, and another adapter needs an absolute path. A config is code that anatomy runs, so anatomy asks before it runs the command in a repository the person did not write.
 - `adapter.settings` holds what the adapter needs to know about this repository that its language tool cannot find, such as import aliases, build tags or the target platform. The adapter's README documents each setting. A setting describes the repository. It never patches the adapter's result for one file.
+
+A small `descriptions.json` looks like this. Its keys are node ids from the codebase document, which `anatomy build` writes:
+
+```json
+{
+  "by": "agent",
+  "note": "Written by an agent from reading the code at one commit.",
+  "repo": { "intro": "One line on what the product is.", "summary": "A few sentences on how its parts fit together." },
+  "titles": { "src/(top level)": "Entry points" },
+  "nodes": {
+    "src": "The library's source.",
+    "src/(top level)": "The files each entry point exports from.",
+    "src/vanilla.ts": "Creates a store that holds state and notifies its listeners."
+  },
+  "features": [
+    { "id": "feature:create-store", "name": "Create a store", "summary": "A React hook made from a vanilla store.", "steps": [["src/react.ts", "src/vanilla.ts"]] }
+  ]
+}
+```
 
 `descriptions.json` holds text an agent wrote: `by` and `note`, `repo.intro` and `repo.summary`, `titles` and `nodes` (each keyed by node id), `features`, `pathNames` and `pathsPassedIn`, which name the paths the code reads and writes, and `notShown`, which says why the Map leaves out each folder, keyed by the folder's path. [Nodes](format.md#nodes) describes how anatomy matches them. Each feature is `{ "id", "name", "summary", "steps": [[from, to], …] }`. Its `id` starts with `feature:` and holds only lower-case letters, digits and hyphens, as in `feature:read-state`. The checker rejects any other id. anatomy merges this file on every build, so an adapter never reads it.
 ## Reading the code
@@ -154,23 +173,23 @@ Write one entry per statement, so a path the code builds and reads in two places
 
 ## Checking an adapter
 
-`tools/check.mjs` checks a document and the adapter that wrote it. It needs only Node, and it reads the repository through `git rev-parse`, `git ls-tree` and `git show`.
+`anatomy check` checks a document and the adapter that wrote it. It runs `tools/check.mjs`, which needs only Node, and it reads the repository through `git rev-parse`, `git ls-tree` and `git show`. Its options default as [the anatomy command](../tools/anatomy/README.md#where-it-reads-and-writes) says. In a clone of anatomy, `node tools/check.mjs` takes the same options with no defaults.
 
 To run an adapter and check what it writes:
 
 ```
-node tools/check.mjs --adapter '<command with {out}>' --repo <path> --config <folder>
+anatomy check --adapter '<command with {out}>' --repo <path> --config <folder>
 ```
 
-The command is a shell command line. Fill in the repository, commit and config yourself, and keep `{out}`. A command without `{out}` prints the document on standard output. `--runs` sets how many runs to compare, 2 by default. Each run gets another locale, time zone and temporary folder, so output that depends on them shows up as a difference.
+The command is a shell command line, run from the current folder. Fill in the repository, commit and config yourself, and keep `{out}`. A command without `{out}` prints the document on standard output. `--runs` sets how many runs to compare, 2 by default. Each run gets another locale, time zone and temporary folder, so output that depends on them shows up as a difference.
 
 To check a document already written:
 
 ```
-node tools/check.mjs --data <document.json> --repo <path> --config <folder>
+anatomy check --data <document.json> --repo <path> --config <folder>
 ```
 
-To check that committed data is what the adapter writes now, give both. The checker checks the fresh output on its own, then compares it with the data. Output in the same schema must match the data byte for byte. An adapter document must have the data's commit, files, links and items.
+To check that data is what the adapter writes now, give both. `anatomy check` with no `--adapter` gives both: the config's `adapter.command`, at the data's commit. The checker checks the fresh output on its own, then compares it with the data. Output in the same schema must match the data byte for byte. An adapter document must have the data's commit, files, links and items.
 
 The exit code is 0 when nothing failed, 1 when a check failed and 2 for a usage error.
 

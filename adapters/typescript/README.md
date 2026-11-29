@@ -6,7 +6,7 @@ This adapter reads TypeScript and JavaScript at one Git commit and writes an [ad
 node adapters/typescript/adapter.mjs --repo <path> --commit <rev> --config <folder> --out <file>
 ```
 
-Run `npm ci` in this folder once. It installs the pinned `typescript` package, TypeScript 7, which the adapter parses with. The adapter records its version in `adapter.tools`. It reads nothing from the repository's own `node_modules`.
+It parses with the `typescript` package, TypeScript 7, which anatomy's `package.json` pins. In a clone of anatomy, run `npm ci` at the root once. The adapter records its version in `adapter.tools`. It reads nothing from the repository's own `node_modules`.
 
 The adapter reads the commit with `git rev-parse`, `git ls-tree` and `git show`, so `source` is `git`. It never opens the repository's working files and writes only `--out`. Its compiler runs on a file system built from those reads.
 
@@ -86,10 +86,12 @@ The compiler that prints signatures gets only the written `aliases` as `paths`. 
 `derive-config.mjs` writes a first `config.json` for a repository that has none, from its files at one commit:
 
 ```
-node adapters/typescript/derive-config.mjs --repo <path> --commit <rev> --out <folder>
+anatomy init [--repo <path>] [--commit <rev>] [--config <folder>]
 ```
 
-- `name` is the repository's folder name in lower case, and `title` the name with a capital first letter.
+`anatomy init` runs `node adapters/typescript/derive-config.mjs --repo <path> --commit <rev> --out <folder>`, with the repository, `HEAD` and `.anatomy/` by default. It stops when the folder has a `config.json` already.
+
+- `name` is the repository's folder name in lower case, with each run of characters other than letters and digits as one `-`. `title` is the name with a capital first letter.
 - `include` is the folders each `tsconfig.json` covers. When there is no tsconfig, or one covers the root, it is each top-level folder that holds code. Code files at the root stay out of scope, because a package is a folder.
 - `exclude` leaves out tests, fixtures, mocks, evals, instruments, tools, scripts, examples and `dist` folders. `lib/scope.mjs` lists the patterns. `include` lists none of those folders either.
 - `generated` lists files whose first three lines say a script built, generated or wrote them. `generatedFrom` holds the file each names as its source.

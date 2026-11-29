@@ -1,16 +1,41 @@
-# anatomy build, anatomy serve and anatomy export
+# The anatomy command
 
-`anatomy build` runs a config's adapter on one commit and builds the [codebase document](../../docs/format.md#the-codebase-document) the Map draws, schema `anatomy.codebase/0.4`.
+`anatomy` sets anatomy up on a Git repository, builds the [codebase document](../../docs/format.md#the-codebase-document) the Map draws, and serves or exports the Map. The npm package `@petepetrash/anatomy` installs it, and `npx --yes @petepetrash/anatomy <command>` runs it without installing it. In a clone of this repository, run it as `node tools/anatomy/anatomy.mjs <command>` after `npm ci` at the root.
+
+`anatomy --help` lists the commands, and `anatomy <command> --help` gives each one's options.
+
+| Command | What it does |
+| --- | --- |
+| `init` | Writes a first `config.json` from the repository's files at one commit. It stops if `config.json` exists. |
+| `build` | Runs the config's adapter on one commit and writes the codebase document and the same data as a script. |
+| `check` | Checks the document against the schema, the config and the repository, and runs the adapter again to compare. |
+| `highlight` | Writes the signature colors beside the document. |
+| `serve` | Serves the Map of the document on this machine, at http://127.0.0.1:4173/. |
+| `export` | Writes a folder that shows the Map, for any static host. |
+| `docs` | Prints where the skill and the contract docs are in the installed package. |
+
+## Where it reads and writes
+
+Each command reads the repository through Git only and never opens its working files. `lib/locations.mjs` holds where everything else lives:
+
+- `--repo` defaults to the Git repository that holds the current folder, and `--commit` to `HEAD`.
+- `--config` defaults to `.anatomy/` in the repository. It holds `config.json` and, optionally, `descriptions.json`. Commit both with the code.
+- The document defaults to `.anatomy/data/<name>.json`, where `<name>` is `config.json`'s `name`. `build --out` and the other commands' `--data` name another file.
+- Beside a document `X.json`, `build` writes `X.js`, a script that sets `window.ANATOMY_DATA`. `highlight` writes `X-highlight.js`. The Map loads both with script tags.
+- When `build` writes the default document, it puts a `.gitignore` in `.anatomy/data/` that ignores the whole folder. So Git never lists the built data.
+
+anatomy finds its own files, the adapter, the Map and the docs, from where it is installed. It writes nothing inside its own package.
+
+## anatomy build
 
 ```
-node tools/anatomy/anatomy.mjs build --repo <path> --commit <rev> --config <folder> --out <document.json> [--js <document.js>] [--adapter-out <adapter.json>]
+anatomy build [--repo <path>] [--commit <rev>] [--config <folder>] [--out <file.json>] [--js <file.js>] [--adapter-out <file.json>]
 ```
 
-- `--config` is the config folder, such as `configs/inbox`. It holds `config.json` and, optionally, `descriptions.json`.
-- `--js` also writes the document as a script that sets `window.ANATOMY_DATA`, which the Map loads with a script tag.
+- `--js` defaults to the document's path with `.js` in place of `.json`.
 - `--adapter-out` keeps the adapter document. Without it, the adapter writes into a temporary folder that the build deletes.
 
-The build runs `adapter.command` from `config.json` with no shell, from the folder that holds `tools/` and `adapters/`. It puts the repository, the full commit id, the config folder and the output file in place of `{repo}`, `{commit}`, `{config}` and `{out}`.
+The build runs `adapter.command` from `config.json` with no shell, from the package's own folder, the one that holds `tools/` and `adapters/`. So `adapters/typescript/adapter.mjs` in a command names the TypeScript adapter that ships with anatomy. The build puts the repository, the full commit id, the config folder and the output file in place of `{repo}`, `{commit}`, `{config}` and `{out}`.
 
 It then merges three inputs:
 
@@ -22,6 +47,26 @@ The build reads the repository with `git rev-parse`, `git ls-tree`, `git show`, 
 
 Two builds with the same inputs write identical bytes. The inputs are the commit, the config folder, the adapter document and the `origin` address. Every list is sorted by code unit, never by locale, and no field holds the time of the run.
 
+## anatomy check
+
+`anatomy check` runs `tools/check.mjs` with the defaults above. With no `--adapter`, it also runs the config's `adapter.command` twice, at the commit the data was built from, and compares each run with the data. [Checking an adapter](../../docs/adapter.md#checking-an-adapter) lists what the checker confirms.
+
+## anatomy serve
+
+`anatomy serve` serves the Map of one document over HTTP on this machine, at http://127.0.0.1:4173/. The Map's scripts are ES modules, which browsers do not load from a page opened from disk. `--port <n>` picks another port. The page and the data scripts are read again on each request, so a rebuild shows on reload.
+
+In a clone of this repository, `node tools/anatomy/anatomy.mjs serve` with no options serves `prototypes/map-inbox/` itself, at http://127.0.0.1:4173/map.html. Add `?repo=<name>` to draw `data/<name>.js` there.
+
+## anatomy export
+
+```
+anatomy export [--repo <path>] [--config <folder>] [--data <file.json>] --out <folder>
+```
+
+`--out` is a new or empty folder. The folder holds `index.html`, `map.js`, `shared/` and the document's data scripts, and nothing else. `index.html` is `map.html` with the data scripts in place of `load-data.js`. Its title names the repository, and its description is the repository's `tagline`. The folder needs no build step and no server code. To preview it, serve it with any static server, such as `npx serve <folder>`.
+
+anatomy.pete.design shows anatomy's own Map. Vercel builds it with `node tools/anatomy/anatomy.mjs export --data prototypes/map-inbox/data/anatomy.json --out dist`, from `vercel.json`.
+
 `lib/` has these parts:
 
 - `build-commit.mjs` runs the adapter and the build for one commit. The Map's `tools/since.mjs` calls it for a baseline commit.
@@ -30,24 +75,7 @@ Two builds with the same inputs write identical bytes. The inputs are the commit
 - `layout.mjs` groups files into packages and modules, as [Nodes](../../docs/format.md#nodes) describes.
 - `not-shown.mjs` builds `repo.notShown`.
 - `order.mjs` holds the code-unit comparison.
+- `locations.mjs` says where a repository's config folder and built data live.
+- `highlight.mjs` writes the signature colors for `anatomy highlight`, with shiki.
 - `serve.mjs` serves a folder over HTTP for `anatomy serve`.
-- `export.mjs` writes the static folder for `anatomy export`.
-
-`anatomy serve` serves the Map in `prototypes/map-inbox/` over HTTP on this machine, at http://127.0.0.1:4173/map.html. The Map's scripts are ES modules, which browsers do not load from a page opened from disk. `--port <n>` picks another port.
-
-```
-node tools/anatomy/anatomy.mjs serve [--port <n>]
-```
-
-`anatomy export` writes a static folder that shows one repository's Map, for any static host, such as Vercel or GitHub Pages.
-
-```
-node tools/anatomy/anatomy.mjs export --data <name> --out <folder>
-```
-
-- `--data` names the repository's data in `prototypes/map-inbox/data/`, such as `anatomy` for `data/anatomy.js`. Build it with `anatomy build --js`, and its signature colors with `npm run highlight -- <name>`, first.
-- `--out` is a new or empty folder.
-
-The folder holds `index.html`, `map.js`, `shared/` and that repository's data scripts, and nothing else. `index.html` is `map.html` with the repository's data scripts in place of `load-data.js`, so it shows that Map with no `?repo=`. Its title names the repository, and its description is the repository's `tagline`. The folder needs no build step and no server code. To preview it, serve it with any static server, such as `npx serve <folder>`.
-
-To check a document it built, run `node tools/check.mjs --data <document.json> --repo <path> --config <folder>`.
+- `export.mjs` builds the Map's page for one document, and writes the static folder for `anatomy export`.

@@ -2,6 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "",
-  "buildCommand": "node tools/anatomy/anatomy.mjs export --data anatomy --out dist",
+  "buildCommand": "node tools/anatomy/anatomy.mjs export --data prototypes/map-inbox/data/anatomy.json --out dist",
   "outputDirectory": "dist"
 }

@@ -30,9 +30,9 @@ const SHELLS = new Set(['sh', 'bash', 'zsh'])
 const CONTENT_WRITES = /^(writeFile|appendFile|rename|copyFile|cp|createWriteStream|truncate|write|append|move|claim|copy)([A-Z_]|Sync|$)/
 
 
-export async function scanProgram({ typescriptDir, source, files, config, buildOutputs, rules }) {
-  const { API } = await import(`${typescriptDir}/dist/api/sync/api.js`)
-  const { SyntaxKind: K } = await import(`${typescriptDir}/dist/ast/index.js`)
+export async function scanProgram({ source, files, config, buildOutputs, rules }) {
+  const { API } = await import('typescript/unstable/sync')
+  const { SyntaxKind: K } = await import('typescript/unstable/ast')
   const literalKinds = new Set([K.StringLiteral, K.NoSubstitutionTemplateLiteral, K.TemplateHead, K.TemplateMiddle, K.TemplateTail, K.RegularExpressionLiteral, K.JsxText])
   const inScope = new Set(files)
   const repoFiles = new Set(source.files)

@@ -260,7 +260,7 @@ A step is backed when a link joins its two nodes in either direction. In Inbox a
 
 These fields were designed for TypeScript. Each says what changes for another language.
 
-- `exports[].signature` is TypeScript type text. Another language writes its own declaration text. The Map's highlighter, `prototypes/map-inbox/tools/highlight.mjs`, colors the signatures of `typescript` and `javascript` files and leaves other languages' plain. The since diff strips `//` and `/* */` comments only in languages that write comments that way, by each file's `language`.
+- `exports[].signature` is TypeScript type text. Another language writes its own declaration text. The Map's highlighter, `anatomy highlight`, colors the signatures of `typescript` and `javascript` files and leaves other languages' plain. The since diff strips `//` and `/* */` comments only in languages that write comments that way, by each file's `language`.
 - `exports[].kind` has TypeScript's five kinds, and a TypeScript `enum` is `type`. In Go, `func` is `function`, a named type is `type`, `const` is `const` and `var` is `value`. In Swift, `func` is `function`, `class` and `actor` are `class`, `struct`, `enum`, `protocol` and `typealias` are `type`, `let` is `const` and `var` is `value`.
 - `typeOnly` exists because TypeScript removes type-only imports. Go and Swift never set it.
 - `global` describes TypeScript declaration files. In Swift, every file in a module sees every other file's declarations without an import. The adapter links them through references, so it does not set `global`.

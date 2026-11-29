@@ -1,0 +1,34 @@
+{
+  "name": "@petepetrash/anatomy",
+  "version": "0.1.0",
+  "description": "A map of how a codebase fits together, for engineers who direct coding agents.",
+  "license": "MIT",
+  "homepage": "https://anatomy.pete.design",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/petekp/anatomy.git"
+  },
+  "type": "module",
+  "bin": {
+    "anatomy": "tools/anatomy/anatomy.mjs"
+  },
+  "files": [
+    "tools/anatomy/",
+    "tools/check.mjs",
+    "adapters/typescript/adapter.mjs",
+    "adapters/typescript/derive-config.mjs",
+    "adapters/typescript/lib/",
+    "adapters/typescript/README.md",
+    "docs/",
+    "prototypes/map-inbox/map.html",
+    "prototypes/map-inbox/map.js",
+    "prototypes/map-inbox/shared/"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "shiki": "4.6.0",
+    "typescript": "7.0.2"
+  }
+}

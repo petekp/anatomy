@@ -35,7 +35,9 @@ const source = gitSource(repo, args.commit)
 const rules = importRules(source)
 for (const line of rules.notRead) console.error(`Not read: ${line}`)
 
-const name = basename(repo).toLowerCase()
+/* The schema allows lower-case letters, digits and hyphens in a name, starting with a letter or digit. */
+const name = basename(repo).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+if (!name) { console.error(`The folder name ${basename(repo)} has no letter or digit to name the config by.`); process.exit(1) }
 const roots = rules.includedRoots()
 /* include holds path prefixes, and the empty prefix is not allowed, so the whole repository is written as its top-level
    folders that hold code. Code files at the root stay out of scope, because a package is a folder. */

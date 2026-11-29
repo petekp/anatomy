@@ -1,6 +1,5 @@
 // Reads one commit with the TypeScript compiler and returns its adapter document.
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
+import { createRequire } from 'node:module'
 
 import { buildOutputs } from './build-outputs.mjs'
 import { adapterDocument } from './document.mjs'
@@ -13,7 +12,7 @@ import { viewOf } from './settings.mjs'
 
 /* Change it whenever a change to the adapter can change its output. */
 export const VERSION = '0.2.0'
-const TYPESCRIPT_DIR = fileURLToPath(new URL('../node_modules/typescript', import.meta.url))
+const TYPESCRIPT_VERSION = createRequire(import.meta.url)('typescript/package.json').version
 
 /** The files in the config's scope: under an include, outside every exclude, and not generated. */
 export const inScope = (config, path) =>
@@ -33,9 +32,9 @@ export async function readCommit({ repo, commit, config }) {
     else files.push(f)
   }
   const builds = buildOutputs(source, view.entrySources)
-  const scan = await scanProgram({ typescriptDir: TYPESCRIPT_DIR, source, files, config: view, buildOutputs: builds, rules })
+  const scan = await scanProgram({ source, files, config: view, buildOutputs: builds, rules })
   unseen.push(...scan.unseen)
-  const tools = { typescript: JSON.parse(readFileSync(`${TYPESCRIPT_DIR}/package.json`, 'utf8')).version }
+  const tools = { typescript: TYPESCRIPT_VERSION }
   return adapterDocument({ version: VERSION, tools, source, config: view, files, packages: packagesOf(source.files, files), scan, builds, unseen })
 }
 
