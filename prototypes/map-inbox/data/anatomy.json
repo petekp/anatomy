@@ -10,7 +10,7 @@
   "summaryBy": "agent",
   "remote": "https://github.com/petekp/anatomy.git",
   "url": "https://github.com/petekp/anatomy",
-  "commit": "0ca99175fe94d86a40449560c1ed9c4d967f27af",
+  "commit": "b89499b5505457dd14f792aa38fc3740f65525ff",
   "committedOn": "2026-11-29",
   "files": 42,
   "notShown": [
@@ -18,7 +18,7 @@
     "kind": "folder",
     "path": "prototypes/map-inbox/data",
     "files": 7,
-    "bytes": 3921443,
+    "bytes": 3921474,
     "reason": "Data that anatomy build writes",
     "reasonBy": "agent"
    }
@@ -202,7 +202,7 @@
    "exports": [],
    "git": {
     "lastChanged": "2026-11-29",
-    "commitsIn90Days": 1
+    "commitsIn90Days": 2
    },
    "entry": true,
    "entryReason": "Run with node to write a first config folder for a repository."
@@ -586,7 +586,7 @@
    ],
    "git": {
     "lastChanged": "2026-11-29",
-    "commitsIn90Days": 1
+    "commitsIn90Days": 2
    }
   },
   {
