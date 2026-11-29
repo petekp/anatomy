@@ -40,7 +40,7 @@ const roots = rules.includedRoots()
 /* include holds path prefixes, and the empty prefix is not allowed, so the whole repository is written as its top-level
    folders that hold code. Code files at the root stay out of scope, because a package is a folder. */
 const topFolders = () => [...new Set(source.files.filter(f => f.includes('/') && CODE_EXTENSIONS.some(e => f.endsWith(e)) && !matches(DEFAULT_EXCLUDE, f)).map(f => f.split('/')[0] + '/'))].sort(byCodeUnit)
-const include = roots.includes('') || !roots.length ? topFolders() : roots.filter(a => !roots.some(b => b !== a && b.endsWith('/') && a.startsWith(b))).sort(byCodeUnit)
+const include = roots.includes('') || !roots.length ? topFolders() : roots.filter(a => !matches(DEFAULT_EXCLUDE, a) && !roots.some(b => b !== a && b.endsWith('/') && a.startsWith(b))).sort(byCodeUnit)
 if (!include.length) { console.error('No code file in the commit sits in a folder, so the config would have nothing in scope.'); process.exit(1) }
 const config = { name, title: name.charAt(0).toUpperCase() + name.slice(1), include, exclude: DEFAULT_EXCLUDE }
 
