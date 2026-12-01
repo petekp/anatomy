@@ -100,9 +100,7 @@
       "paths": [
         "<folder>/config.json",
         "<folder>/descriptions.json",
-        "<args.config>/config.json",
         "<args.out>/config.json",
-        "<args.config>/descriptions.json",
         "<values.config>/config.json or <values.repo>/.anatomy/config.json or 1 more",
         "<values.repo>/.anatomy/config.json or <execFileSync('git', ['rev-parse', '--sh…>/.anatomy/config.json"
       ]
@@ -123,7 +121,7 @@
         "<documentPath.slice()>-highlight.js",
         "<documentPath>",
         "<documentPath.slice()>.js",
-        "<values.config>/data/<JSON.parse(readFileSync(path, 'utf8')).…>.json or <values.repo>/.anatomy/data/<JSON.parse(readFileSync(path, 'utf8')).…>.json or 2 more",
+        "<values.config>/data/<readJsonFile(path).name>.json or <values.repo>/.anatomy/data/<readJsonFile(path).name>.json or 2 more",
         "<data>",
         "<new URL('../../../', import.meta.url)>/prototypes/map-inbox/data",
         "<dirname(documentPath)>",
@@ -181,7 +179,8 @@
     }
   ],
   "pathsPassedIn": [
-    "<out>"
+    "<out>",
+    "<path>"
   ],
   "features": [
     {
