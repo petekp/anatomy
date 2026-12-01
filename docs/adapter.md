@@ -70,7 +70,7 @@ The config folder holds two files that an agent writes and commits with the repo
 - `include` lists path prefixes. A file is in scope when its path starts with one of them.
 - `exclude` lists text. A file is out of scope when `/` followed by its path contains any of it, such as `/dist/`, `.test.` or `_test.go`. So `/tools/` also matches a `tools` folder at the root.
 - `generated` lists files a script builds. They are out of scope. When the adapter knows which files one is built from, it links the generated file's importers to those files. Such a link has `via: generated` and is not `inferred`: the importer's statement names the generated file, and the config names its sources. Its evidence is the import line.
-- `packages` gives a package its `role`, and an optional `title`. Each key must be a package the codebase document has: a folder the adapter reports, or a top-level folder, as [Nodes](format.md#nodes) says.
+- `packages` gives a package its `role`, and an optional `title`. Each key must be a package the codebase document has: a folder the adapter reports, a top-level folder, or `.` for files at the root, as [Nodes](codebase-document.md#nodes) says.
 - `systems` defines every data store and outside system a link can name. Each has a `kind` (`store` or `external`), a `name` and a `location`. `imports` lists the library names that reach it, where a trailing `*` matches any rest. `programs` lists the programs that reach it. `files: true` marks the store that reads and writes of local files go to. The TypeScript adapter needs exactly one system with `files: true`, and stops when the config marks none or more than one.
 - `entries` names files that something loads in a way the code cannot show, each with its reason.
 - `notVisible` says, in sentences, what the code at the commit cannot show.
@@ -96,7 +96,7 @@ A small `descriptions.json` looks like this. Its keys are node ids from the code
 }
 ```
 
-`descriptions.json` holds text an agent wrote: `by` and `note`, `repo.intro` and `repo.summary`, `titles` and `nodes` (each keyed by node id), `features`, `pathNames` and `pathsPassedIn`, which name the paths the code reads and writes, and `notShown`, which says why the Map leaves out each folder, keyed by the folder's path. [Nodes](format.md#nodes) describes how anatomy matches them. Each feature is `{ "id", "name", "summary", "steps": [[from, to], …] }`. Its `id` starts with `feature:` and holds only lower-case letters, digits and hyphens, as in `feature:read-state`. The checker rejects any other id. anatomy merges this file on every build, so an adapter never reads it.
+`descriptions.json` holds text an agent wrote: `by` and `note`, `repo.intro` and `repo.summary`, `titles` and `nodes` (each keyed by node id), `features`, `pathNames` and `pathsPassedIn`, which name the paths the code reads and writes, and `notShown`, which says why the Map leaves out each folder, keyed by the folder's path. [Nodes](codebase-document.md#nodes) describes how anatomy matches them. Each feature is `{ "id", "name", "summary", "steps": [[from, to], …] }`. Its `id` starts with `feature:` and holds only lower-case letters, digits and hyphens, as in `feature:read-state`. The checker rejects any other id. anatomy merges this file on every build, so an adapter never reads it.
 ## Reading the code
 
 An adapter reads the commit in one of three ways, and names the way in `source`.
@@ -129,7 +129,7 @@ The adapter reads each file in scope that is code in its language. Some files in
 
 Files in scope that are not code, such as JSON or Markdown, are neither read nor reported. The checker lists them by extension, so a person can confirm that none is code.
 
-A repository can hold several packages, such as several `go.mod` files. The adapter may run its tool once per package or once for the whole repository. Either way, it merges the results into one document, joining links as [Links](format.md#links) says.
+A repository can hold several packages, such as several `go.mod` files. The adapter may run its tool once per package or once for the whole repository. Either way, it merges the results into one document, joining links as [Links](links.md) says.
 
 ## Where links come from
 
@@ -189,7 +189,7 @@ To check a document already written:
 anatomy check --data <document.json> --repo <path> --config <folder>
 ```
 
-To check that data is what the adapter writes now, give both. `anatomy check` with no `--adapter` gives both: the config's `adapter.command`, at the data's commit. The checker checks the fresh output on its own, then compares it with the data. Output in the same schema must match the data byte for byte. An adapter document must have the data's commit, files, links and items.
+To check that data is what the adapter writes now, give both. `anatomy check` with no `--adapter` gives both: the config's `adapter.command`, at the data's commit. The checker checks the fresh output on its own, then compares it with the data. Output in the same schema must match the data byte for byte. For a codebase document, the checker runs `anatomy build` on the fresh output, with `--repo` and `--config`, and the result must match the data byte for byte. Only `repo.remote` is left out, because it comes from the clone, not the commit. A failure names the first field that differs.
 
 The exit code is 0 when nothing failed, 1 when a check failed and 2 for a usage error.
 
@@ -206,7 +206,8 @@ The checker confirms these things:
 - With `--config`, each `pathNames` and `pathsPassedIn` entry in `descriptions.json` matches a path in links to the files store. The check fails on each entry that matches none and lists it. `anatomy build` does not fail on such an entry, so `tools/since.mjs` can still build an older commit.
 - In a codebase document, the counts, `undescribed` and the feature step flags match the nodes and links.
 - Every run of the adapter writes the same bytes.
+- With `--data` and a fresh run, the data is what the adapter and `anatomy build` write now.
 
 An evidence line shows that a link the adapter wrote is real. Nothing in a single document shows a link the adapter missed, and a rerun misses it again. To catch missed links, compare the adapter with a second source, such as the language server's "find references" on a sample of files.
 
-The checker does not recompute `git.lastChanged` and `git.commitsIn90Days`, and it does not read descriptions for sense.
+Without a fresh run, the checker does not recompute `git.lastChanged` and `git.commitsIn90Days`. It never reads descriptions for sense.

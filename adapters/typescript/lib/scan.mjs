@@ -2,9 +2,10 @@
 // its imports, its exports with their types, and its calls into outside systems and stores.
 // The compiler reads every file through a virtual file system backed by one Git commit.
 
-import { candidatesOf } from './import-rules.mjs'
+import { importCall } from './call-imports.mjs'
+import { resolveImport } from './import-target.mjs'
 import { evidenceIn, lineIndex, lineWith, skipTrivia } from './evidence.mjs'
-import { display, holesIn, isConstant, looksLikePath, makeResolver, repoPathOf } from './resolve.mjs'
+import { display, holesIn, isConstant, looksLikePath, makeResolver } from './resolve.mjs'
 
 const VIRTUAL_ROOT = '/anatomy-virtual/repo'
 const CONFIG_NAME = `${VIRTUAL_ROOT}/anatomy.tsconfig.json`
@@ -156,8 +157,8 @@ function scanFile(ctx, file, sf) {
 
   /* ---------- imports ---------- */
   function addImport(spec, items, opts, node) {
-    const target = resolve(ctx, file, spec, () => at(node))
-    const evidence = itemEvidence(node, items, spec)
+    const target = resolveImport(ctx, file, spec, () => at(node))
+    const evidence = opts.evidence ?? itemEvidence(node, items, spec)
     if (target.kind === 'file') out.imports.push({ to: target.path, items, typeOnly: !!opts.typeOnly, reexport: !!opts.reexport, dynamic: !!opts.dynamic, evidence })
     else if (target.kind === 'system') out.calls.push({ kind: 'import', to: target.system, items, typeOnly: !!opts.typeOnly, via: opts.dynamic ? 'dynamic import' : opts.typeOnly ? 'type import' : 'import', evidence })
   }
@@ -186,11 +187,14 @@ function scanFile(ctx, file, sf) {
         }
       }
       addImport(spec, items, { typeOnly: allTypes }, st)
+    } else if (st.kind === K.ImportEqualsDeclaration && st.moduleReference.kind === K.ExternalModuleReference && literal(st.moduleReference.expression) !== null) {
+      const spec = literal(st.moduleReference.expression)
+      addImport(spec, ['*'], { typeOnly: !!st.isTypeOnly, evidence: [ev(st, [spec])] }, st)
     } else if (st.kind === K.ExportDeclaration && st.moduleSpecifier) {
       const spec = st.moduleSpecifier.text
       const items = st.exportClause && st.exportClause.kind === K.NamedExports ? [...st.exportClause.elements].map(el => (el.propertyName ?? el.name).text) : ['*']
       addImport(spec, items, { typeOnly: !!st.isTypeOnly, reexport: true }, st)
-      const target = resolve(ctx, file, spec, () => at(st))
+      const target = resolveImport(ctx, file, spec, () => at(st))
       if (st.exportClause && st.exportClause.kind === K.NamedExports)
         for (const el of st.exportClause.elements) out.exports.push({ name: el.name.text, kind: st.isTypeOnly || el.isTypeOnly ? 'type' : 'value', from: target.kind === 'file' ? target.path : undefined })
     }
@@ -459,10 +463,7 @@ function scanFile(ctx, file, sf) {
           if (name !== null) out.calls.push({ kind: 'event', from: ev.system, items: [name], via: ev.via ?? 'event handler', evidence: [evidenceOf(n, [name, n.expression.name.text])] })
         }
       }
-      if (n.expression.kind === K.ImportKeyword) {
-        if (literal(args[0]) !== null) addImport(literal(args[0]), [], { dynamic: true }, n)
-        else if (args[0]) dynamicImport(args[0], n)
-      }
+      importCall(n, { K, ctx, out, ev, unseen, literal, addImport, pathCandidates })
       if (callee) {
         const last = callee.split('.').pop()
         let handled = false
@@ -560,17 +561,6 @@ function scanFile(ctx, file, sf) {
     if (typeNode) out.typedValues.push(...new Set(flat(src(typeNode)).match(/\b[A-Z]\w*\b/g) ?? []))
     n.forEachChild(visit)
   }
-  /* import(url) with a URL the code builds: the file it names, when a build writes that file from a source file in scope. */
-  function dynamicImport(arg, call) {
-    for (const v of ctx.resolver.resolve(arg)) {
-      const path = repoPathOf(v)
-      const built = path ? ctx.buildOutputs.byOutput.get(path) : undefined
-      const target = path && (built ?? (ctx.inScope.has(path) ? path : null))
-      const evidence = [ev(call, pathCandidates([v], display(v))), built ? ctx.buildOutputs.lineOf.get(path) : null].filter(Boolean)
-      if (target) out.imports.push({ to: target, items: [], typeOnly: false, reexport: false, dynamic: true, inferred: true, url: display(v), evidence })
-      else unseen('value-not-fixed', call, `import ${display(v)}`)
-    }
-  }
   sf.forEachChild(visit)
   /* A declaration file with no top-level import or export is a script, not a module. Its declarations are global,
      so no file imports it. */
@@ -582,49 +572,4 @@ function scanFile(ctx, file, sf) {
 
 function cleanType(s) {
   return s.replace(/import\("[^"]*"\)\./g, '')
-}
-
-/* A config's aliases name paths in the repo: a workspace package's name, or a path alias. A key that ends in "/" stands for
-   every path under it. A config with no aliases follows the repo's own rules instead: the paths and baseUrl of the tsconfig
-   that governs the importing file, then the workspace packages' names and exports. */
-function resolve(ctx, from, spec, lineAt) {
-  const aliases = ctx.config.aliases
-  if (aliases) {
-    const alias = Object.keys(aliases).sort((a, b) => b.length - a.length).find(k => spec === k || (k.endsWith('/') && spec.startsWith(k)))
-    if (alias) return resolvePath(ctx, from, [], aliases[alias] + spec.slice(alias.length), spec, lineAt)
-    const subpathOfAlias = Object.keys(aliases).some(k => !k.endsWith('/') && spec.startsWith(`${k}/`))
-    if (subpathOfAlias) {
-      ctx.unseen.push({ kind: 'target-not-found', path: from, line: lineAt(), detail: spec })
-      return { kind: 'unresolved' }
-    }
-  }
-  const systems = ctx.config.systems?.imports ?? {}
-  if (!spec.startsWith('.') && !spec.startsWith('/')) {
-    const hit = Object.keys(systems).sort((a, b) => b.length - a.length).find(k => spec === k || spec.startsWith(`${k}/`) || (k.endsWith('*') && spec.startsWith(k.slice(0, -1))))
-    if (hit) return { kind: 'system', system: systems[hit] }
-    const own = aliases ? null : ctx.rules.resolve(from, spec)
-    return own === null ? { kind: 'library', name: spec } : resolvePath(ctx, from, [], own, spec, lineAt)
-  }
-  return resolvePath(ctx, from, from.split('/').slice(0, -1), spec, spec, lineAt)
-}
-
-function resolvePath(ctx, from, base, path, spec, lineAt) {
-  for (const part of path.split('/')) {
-    if (part === '.' || part === '') continue
-    if (part === '..') base.pop()
-    else base.push(part)
-  }
-  const candidates = candidatesOf(base.join('/'))
-  for (const c of candidates) {
-    if (ctx.inScope.has(c)) return { kind: 'file', path: c }
-    if (ctx.config.generated?.[c]) return { kind: 'file', path: c }
-  }
-  for (const c of candidates) {
-    if (ctx.repoFiles.has(c)) {
-      ctx.unseen.push({ kind: 'target-out-of-scope', path: from, line: lineAt(), detail: c })
-      return { kind: 'excluded', path: c }
-    }
-  }
-  ctx.unseen.push({ kind: 'target-not-found', path: from, line: lineAt(), detail: spec })
-  return { kind: 'unresolved' }
 }

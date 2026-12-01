@@ -155,13 +155,12 @@
       "url": "https://github.com/sindresorhus/execa",
       "commit": "6f856d55bd3ea8b3f240a7fc4502d2ac50697eec",
       "shape": "Plain JavaScript, ES modules in lib/ with relative imports that end in .js. Its only tsconfig.json covers index.d.ts at the root.",
-      "expect": "fail",
-      "failsAt": "check",
-      "knownFailure": "anatomy init reads the scope from tsconfig.json's files, which names only index.d.ts, so lib/ is left out. anatomy build then makes index.d.ts a package with a module whose path is empty, which anatomy check rejects against the schema.",
+      "expect": "pass",
       "pass": {
         "minFiles": 100,
         "maxUnseen": {
-          "target-not-found": 0
+          "target-not-found": 0,
+          "target-out-of-scope": 0
         },
         "links": [
           {
@@ -182,9 +181,7 @@
       "url": "https://github.com/chalk/chalk",
       "commit": "72110019e147683f60e13fa0ff5c14a0c27cd9fe",
       "shape": "Plain JavaScript, ES modules in source/, which import vendored code through package.json's imports field, as '#ansi-styles'.",
-      "expect": "fail",
-      "failsAt": "map",
-      "knownFailure": "The TypeScript adapter does not read package.json's imports field, so import supportsColor from '#supports-color' and import ansiStyles from '#ansi-styles' draw no link. source/index.js reaches ansi-styles only through a separate relative re-export.",
+      "expect": "pass",
       "pass": {
         "minFiles": 4,
         "links": [
@@ -206,9 +203,7 @@
       "url": "https://github.com/expressjs/express",
       "commit": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
       "shape": "Plain JavaScript in CommonJS: lib/ files load each other with require().",
-      "expect": "fail",
-      "failsAt": "map",
-      "knownFailure": "The TypeScript adapter does not read require() calls, so a CommonJS repository gets a Map with files and no links between them. Nothing goes in unseen either, so the Map looks complete.",
+      "expect": "pass",
       "pass": {
         "minFiles": 6,
         "links": [
@@ -221,6 +216,16 @@
             "from": "lib/express.js",
             "to": "lib/request.js",
             "shows": "require('./request')"
+          },
+          {
+            "from": "lib/application.js",
+            "to": "lib/view.js",
+            "shows": "require('./view')"
+          },
+          {
+            "from": "lib/application.js",
+            "to": "lib/utils.js",
+            "shows": "require('./utils').methods, a property read from the required module"
           }
         ]
       }
@@ -230,11 +235,12 @@
       "url": "https://github.com/changesets/changesets",
       "commit": "e7b07117723c9c24568a48a35638aa582958315e",
       "shape": "A pnpm workspace of about 20 packages that import each other by name. Each package's exports names only build output in dist/, which Git does not hold.",
-      "expect": "fail",
-      "failsAt": "check",
-      "knownFailure": "A default import of a workspace package, as import color from \"@changesets/color\", gets evidence text that names neither its item, default, nor the target file, so anatomy check rejects it. Also, an import of a workspace package whose exports name only build output in dist/, which Git does not hold, draws no link and goes in unseen as target-not-found.",
+      "expect": "pass",
       "pass": {
         "minFiles": 60,
+        "maxUnseen": {
+          "target-not-found": 0
+        },
         "links": [
           {
             "from": "packages/assemble-release-plan/src/index.ts",

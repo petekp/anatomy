@@ -11,8 +11,10 @@ const RESOLVE_EXTENSIONS = ['.ts', '.tsx', '.d.ts', '.mts', '.js', '.mjs', '/ind
 /* TypeScript leaves these out of every include unless the config's exclude says otherwise. */
 const DEFAULT_EXCLUDE = ['node_modules', 'bower_components', 'jspm_packages']
 
-/* TypeScript's pairs of an output extension an import names and the source extensions that compile to it. */
-const SOURCE_FOR_OUTPUT = [['.js', ['.ts', '.tsx']], ['.mjs', ['.mts']], ['.cjs', ['.cts']], ['.jsx', ['.tsx']]]
+/* TypeScript's pairs of an output extension an import names and the source and declaration extensions that stand for it. */
+const SOURCE_FOR_OUTPUT = [['.js', ['.ts', '.tsx', '.d.ts']], ['.mjs', ['.mts', '.d.mts']], ['.cjs', ['.cts', '.d.cts']], ['.jsx', ['.tsx']]]
+/* The extensions a build writes, longest first, so a path's stem can be tried with the source extensions. */
+const OUTPUT_EXTENSIONS = ['.d.mts', '.d.cts', '.d.ts', '.mjs', '.cjs', '.jsx', '.js']
 
 export function candidatesOf(raw) {
   const out = [raw]
@@ -86,16 +88,74 @@ export function importRules(source) {
       const targets = exportTargets(pkg.exports, sub ? `.${sub}` : '.')
       if (targets === null) return { missing: true }
       for (const t of targets) { const hit = exists(join(dir, t)); if (hit) return { path: hit } }
-      return targets.length ? { missing: true, path: join(dir, targets[0]) } : { missing: true }
+      const built = sourceOfOutput(m, targets, sub)
+      if (built) return { path: built }
+      return targets.length ? { missing: true, path: join(dir, targets[0]), reason: unbuiltReason(m, targets) } : { missing: true }
     }
     if (sub) return { path: exists(join(dir, sub)) ?? join(dir, sub), missing: !exists(join(dir, sub)) }
-    for (const field of ['types', 'typings', 'module', 'main']) {
-      if (typeof pkg[field] !== 'string') continue
-      const hit = exists(join(dir, pkg[field]))
+    const fields = ['types', 'typings', 'module', 'main'].map(f => pkg[f]).filter(f => typeof f === 'string')
+    for (const field of fields) {
+      const hit = exists(join(dir, field))
       if (hit) return { path: hit }
     }
+    const built = sourceOfOutput(m, fields, sub)
+    if (built) return { path: built }
     const index = exists(join(dir, 'index'))
-    return index ? { path: index } : { missing: true }
+    if (index) return { path: index }
+    return fields.length ? { missing: true, reason: unbuiltReason(m, fields) } : { missing: true }
+  }
+  /* The source file a package's build output is built from, when the package shows it plainly: its source field, its
+     types field when that names a file Git holds, the same path under src/ for output in a folder Git does not hold,
+     or src/index for the package's root. */
+  function sourceOfOutput(m, targets, sub) {
+    const { pkg, dir } = m
+    const unbuilt = targets.filter(t => !dirs.has(dirOf(join(dir, t))))
+    if (!unbuilt.length) return null
+    if (!sub) for (const field of ['source', 'types', 'typings']) {
+      const hit = typeof pkg[field] === 'string' ? exists(join(dir, pkg[field])) : null
+      if (hit) return hit
+    }
+    for (const t of unbuilt) {
+      const [top, ...rest] = normalize(t).split('/')
+      if (!rest.length || top === 'src') continue
+      const stem = rest.join('/')
+      const ext = OUTPUT_EXTENSIONS.find(e => stem.endsWith(e))
+      const hit = exists(join(dir, `src/${ext ? stem.slice(0, -ext.length) : stem}`))
+      if (hit) return hit
+    }
+    return sub ? null : exists(join(dir, 'src/index'))
+  }
+  const unbuiltReason = (m, targets) =>
+    `package ${m.name} names ${targets.map(t => join(m.dir, t)).join(' or ')}, which the commit does not hold, and nothing in the package shows the source it is built from`
+
+  /* The nearest package.json above a file, which sets the imports field for it, as Node's package scope does. */
+  const packageFiles = new Set(source.files.filter(f => (f === 'package.json' || f.endsWith('/package.json')) && !f.includes('node_modules/')))
+  const packageJsons = new Map()
+  function packageScope(from) {
+    const parts = from.split('/')
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const d = parts.slice(0, i).join('/')
+      const path = d ? `${d}/package.json` : 'package.json'
+      if (!packageFiles.has(path)) continue
+      if (!packageJsons.has(path)) packageJsons.set(path, readJson(path))
+      return { dir: d, pkg: packageJsons.get(path) }
+    }
+    return null
+  }
+  /* An import through package.json's imports field, as '#supports-color'. A target may be a path in the package or another import name. */
+  function viaImportsField(from, spec, seen = new Set()) {
+    const scope = packageScope(from)
+    const imports = scope?.pkg?.imports
+    if (!imports || typeof imports !== 'object' || seen.has(spec)) return { missing: `${spec}: no package.json above ${from} lists it in imports` }
+    seen.add(spec)
+    const targets = conditionalTargets(imports, spec)
+    if (targets === null) return { missing: `${spec}: the imports field of ${scope.dir ? `${scope.dir}/` : ''}package.json does not list it` }
+    for (const t of targets) {
+      if (t.startsWith('./')) { const hit = exists(join(scope.dir, t)); if (hit) return { path: hit } }
+      else if (t.startsWith('#')) { const r = viaImportsField(from, t, seen); if (r.path) return r }
+      else return resolve(from, t) ?? { library: t }
+    }
+    return { missing: `${spec}: the imports field names ${targets.join(' or ')}, which the commit does not hold` }
   }
 
   /* ---------- tsconfig files ---------- */
@@ -193,25 +253,29 @@ export function importRules(source) {
     return targets.length && dirs.has(dirOf(targets[0])) ? { path: targets[0], missing: true } : null
   }
 
-  /* The repo path a bare import names, or null for an outside package. */
+  /* What a bare import names: { path } for a repo path, { missing } with the reason when the repository's own rules
+     name code the commit does not hold, { library } for a # import whose target is an outside package, or null for an
+     outside package. */
   function resolve(from, spec) {
+    if (spec.startsWith('#')) return viaImportsField(from, spec)
     const c = governing(from)
     const p = viaPaths(c, spec)
-    if (p) return p.path ?? null
-    if (c?.baseUrl) { const hit = exists(join(c.baseUrl, spec)); if (hit) return hit }
+    if (p) return p.path ? { path: p.path } : null
+    if (c?.baseUrl) { const hit = exists(join(c.baseUrl, spec)); if (hit) return { path: hit } }
     const parts = spec.split('/')
     const name = spec.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0]
     const m = member(name, from)
     if (!m) return null
     const e = packageEntry(m, spec.slice(name.length))
-    return e.path ?? join(m.dir, spec.slice(name.length) || 'index')
+    if (e.reason) return { missing: `${spec}: ${e.reason}` }
+    return { path: e.path ?? join(m.dir, spec.slice(name.length) || 'index') }
   }
 
-  /* Folders and files the tsconfigs include, for a first scope: each pattern cut at its first ** or folder wildcard. */
+  /* Folders and files the tsconfigs include, for a first scope: each pattern cut at its first ** or folder wildcard. A
+     tsconfig that lists only files names entry points, not where the code is, so it adds nothing. */
   function includedRoots() {
     const out = new Set()
     for (const c of configs.values()) {
-      if (c.files && !c.include) for (const f of c.files) if (fileSet.has(f)) out.add(f)
       const include = c.include ?? (c.files ? [] : [c.dir === '' ? '**/*' : `${c.dir}/**/*`])
       for (const pattern of include) for (const r of expandRoot(pattern)) out.add(r)
     }
@@ -244,6 +308,11 @@ const ACTIVE_CONDITIONS = ['types', 'import', 'node', 'default']
 
 function exportTargets(exp, sub) {
   const map = typeof exp === 'string' || Array.isArray(exp) || !Object.keys(exp).some(k => k.startsWith('.')) ? { '.': exp } : exp
+  return conditionalTargets(map, sub)
+}
+
+/* The targets a map of subpaths or import names, as in exports or imports, gives a key, matching * patterns. */
+function conditionalTargets(map, sub) {
   let value = map[sub]
   let star = null
   if (value === undefined) {
