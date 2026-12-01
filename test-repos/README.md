@@ -29,7 +29,7 @@ npm_config_cache=.scratch/npm-cache npx --yes -p node@22 node test-repos/run.mjs
 npm run check-package
 ```
 
-It runs `npm pack`, installs the tarball into a new temporary folder, and runs the installed `anatomy` from there. It runs `--version`, `--help`, each command's `--help` and `docs`, and checks that each path `docs` prints exists. It writes a small Git repository of three TypeScript files, and runs `init`, `build`, `check` and `highlight` in it. Then it runs `export` and `serve`, and follows the Map's page through every script, stylesheet and import, in the exported folder and from the server. It prints one line per step and exits with 0 when every step passes, and 1 otherwise. It deletes the temporary folder, unless `--keep` is given.
+It runs `npm pack` and fails when the packed file list holds a path under any `node_modules/` folder or a file Git does not track. It installs the tarball into a new temporary folder, and runs the installed `anatomy` from there. It runs `--version`, `--help`, each command's `--help` and `docs`, and checks that each path `docs` prints exists. It writes a small Git repository of three TypeScript files, and runs `init`, `build`, `check` and `highlight` in it. Then it runs `export` and `serve`, and follows the Map's page through every script, stylesheet and import, in the exported folder and from the server. It prints one line per step and exits with 0 when every step passes, and 1 otherwise. It deletes the temporary folder, unless `--keep` is given.
 
 The install takes its packages from npm's cache when it can, so it needs the network only on a machine that has not installed them.
 
