@@ -49,7 +49,7 @@ Two builds with the same inputs write identical bytes. The inputs are the commit
 
 ## anatomy check
 
-`anatomy check` runs `tools/check.mjs` with the defaults above. With no `--adapter`, it also runs the config's `adapter.command` twice, at the commit the data was built from. It runs the build on that output and compares the result with the data byte for byte. The adapter runs under the same Node as anatomy when `adapter.command` starts with `node`. [Checking an adapter](../../docs/adapter.md#checking-an-adapter) lists what the checker confirms.
+`anatomy check` runs `tools/check.mjs`, which imports its other parts from `tools/check-*.mjs`, with the defaults above. With no `--adapter`, it also runs the config's `adapter.command` twice, at the commit the data was built from. It runs the build on that output and compares the result with the data byte for byte. The adapter runs under the same Node as anatomy when `adapter.command` starts with `node`. [Checking an adapter](../../docs/adapter.md#checking-an-adapter) lists what the checker confirms.
 
 ## anatomy serve
 
@@ -75,6 +75,7 @@ anatomy.pete.design shows anatomy's own Map. Vercel builds it with `node tools/a
 - `layout.mjs` groups files into packages and modules, as [Nodes](../../docs/codebase-document.md#nodes) describes.
 - `not-shown.mjs` builds `repo.notShown`.
 - `order.mjs` holds the code-unit comparison.
+- `path-pattern.mjs` turns a `pathNames` or `pathsPassedIn` entry into a pattern. The build and the checker both match paths with it.
 - `locations.mjs` says where a repository's config folder and built data live.
 - `highlight.mjs` writes the signature colors for `anatomy highlight`, with shiki.
 - `serve.mjs` serves a folder over HTTP for `anatomy serve`.

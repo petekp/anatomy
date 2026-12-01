@@ -203,7 +203,7 @@ The checker confirms these things:
 - Lists are sorted, with no repeats, and every link's ends exist and point the way its kind says.
 - Every link's kind is in `scanned`, and every system it names is in the config.
 - With `--config`, every file read is in scope, and every package the config names holds files the adapter read. Files in scope that were neither read nor reported are counted by extension.
-- With `--config`, each `pathNames` and `pathsPassedIn` entry in `descriptions.json` matches a path in links to the files store. The check fails on each entry that matches none and lists it. `anatomy build` does not fail on such an entry, so `tools/since.mjs` can still build an older commit.
+- With `--config`, each `pathNames` and `pathsPassedIn` entry in `descriptions.json` matches a path in links to the files store. The check fails on each entry that matches none and lists it. `anatomy build` does not fail on such an entry, so `prototypes/map-inbox/tools/since.mjs` can still build an older commit.
 - In a codebase document, the counts, `undescribed` and the feature step flags match the nodes and links.
 - Every run of the adapter writes the same bytes.
 - With `--data` and a fresh run, the data is what the adapter and `anatomy build` write now.
