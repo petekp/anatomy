@@ -83,9 +83,20 @@ function builtDocument(config) {
 /* Each part of a repository's pass that the codebase document does not meet, as a sentence. */
 function unmet(pass, doc) {
   const out = []
-  const linked = new Set(doc.links.map(l => l.from + '\n' + l.to))
   if (doc.repo.files < pass.minFiles) out.push(`The Map has ${doc.repo.files} file${doc.repo.files === 1 ? '' : 's'}, fewer than ${pass.minFiles}.`)
-  for (const l of pass.links ?? []) if (!linked.has(l.from + '\n' + l.to)) out.push(`No link from ${l.from} to ${l.to}. Expected from ${l.shows}.`)
+  const linked = new Set(doc.links.map(l => l.from + '\n' + l.to))
+  const exportsOf = path => new Set((doc.nodes.find(n => n.id === path)?.exports ?? []).map(x => x.name))
+  for (const l of pass.links ?? []) {
+    const link = doc.links.find(e => e.from === l.from && e.to === l.to)
+    if (!link) { out.push(`No link from ${l.from} to ${l.to}. Expected from ${l.shows}.`); continue }
+    const missing = (l.items ?? []).filter(i => !link.items.includes(i) || !exportsOf(l.to).has(i))
+    if (missing.length) out.push(`The link from ${l.from} to ${l.to} lacks the item${missing.length === 1 ? '' : 's'} ${missing.join(', ')}, or ${l.to} does not export ${missing.length === 1 ? 'it' : 'them'}. Expected from ${l.shows}.`)
+  }
+  for (const e of pass.exports ?? []) {
+    const have = exportsOf(e.file)
+    const missing = e.names.filter(n => !have.has(n))
+    if (missing.length) out.push(`${e.file} lists no export named ${missing.join(', ')}. Expected from ${e.shows}.`)
+  }
   for (const l of pass.noLinks ?? []) if (linked.has(l.from + '\n' + l.to)) out.push(`A link from ${l.from} to ${l.to}, which means ${l.shows}.`)
   for (const [kind, max] of Object.entries(pass.maxUnseen ?? {})) {
     const n = doc.extraction.unseen.filter(u => u.kind === kind).length
