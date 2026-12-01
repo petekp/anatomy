@@ -172,6 +172,16 @@
             "from": "lib/methods/main-async.js",
             "to": "lib/ipc/methods.js",
             "shows": "a relative import, '../ipc/methods.js'"
+          },
+          {
+            "from": "index.js",
+            "to": "lib/methods/create.js",
+            "shows": "a relative import, './lib/methods/create.js', from a code file at the repository root"
+          },
+          {
+            "from": "index.js",
+            "to": "lib/ipc/methods.js",
+            "shows": "a relative import, './lib/ipc/methods.js', from a code file at the repository root"
           }
         ]
       }
