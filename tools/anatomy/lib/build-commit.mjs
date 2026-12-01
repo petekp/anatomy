@@ -6,15 +6,20 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { build } from './build.mjs'
+import { checkConfigShape, checkDescriptionsShape, readJsonFile } from './config-shape.mjs'
 import { gitCommit } from './git.mjs'
 
 /* The folder that holds tools/ and adapters/. An adapter command runs from here. */
 export const ANATOMY_ROOT = fileURLToPath(new URL('../../../', import.meta.url))
 
+/* Both files, each checked for the shape of its fields. Throws an Error that names the file, the field and the shape it needs. */
 export function readConfigFolder(folder) {
-  const config = JSON.parse(readFileSync(join(folder, 'config.json'), 'utf8'))
+  const configPath = join(folder, 'config.json')
+  const config = readJsonFile(configPath)
+  checkConfigShape(config, configPath)
   const descPath = join(folder, 'descriptions.json')
-  const descriptions = existsSync(descPath) ? JSON.parse(readFileSync(descPath, 'utf8')) : {}
+  const descriptions = existsSync(descPath) ? readJsonFile(descPath) : {}
+  checkDescriptionsShape(descriptions, descPath)
   return { config, descriptions }
 }
 

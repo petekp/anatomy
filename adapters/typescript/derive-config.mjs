@@ -73,7 +73,8 @@ config.adapter = {
 }
 mkdirSync(args.out, { recursive: true })
 writeFileSync(join(args.out, 'config.json'), JSON.stringify(config, null, 2) + '\n')
-console.log(`${name} @ ${source.commit.slice(0, 8)}: ${config.include.length} included paths, ${Object.keys(config.packages).length} package roles, ${config.generated.length} generated files, ${entries.entrySources.length} entry sources.`)
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`
+console.log(`${name} @ ${source.commit.slice(0, 8)}: ${plural(config.include.length, 'included path', 'included paths')}, ${plural(Object.keys(config.packages).length, 'package role', 'package roles')}, ${plural(config.generated.length, 'generated file', 'generated files')}, ${plural(entries.entrySources.length, 'entry source', 'entry sources')}.`)
 
 /* Files whose header names the script that writes them, each with the file it is built from when the header names one. */
 function generatedFiles(paths) {

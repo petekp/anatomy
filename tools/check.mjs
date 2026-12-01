@@ -20,18 +20,20 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
+import { readConfigFolder } from './anatomy/lib/build-commit.mjs'
+import { are, counted } from './anatomy/lib/count.mjs'
 import { packageOfFile } from './anatomy/lib/layout.mjs'
 import { checkEvidence } from './check-evidence.mjs'
 import { compareWithData, firstDifference } from './check-fresh-build.mjs'
 import { gitReader, splitLines } from './check-git.mjs'
+import { dirOf, firstUnsorted, isSystem, linkKey, listed, setDiff, shownKey, unseenKey } from './check-lists.mjs'
 import { checkPathNames } from './check-path-names.mjs'
+import { validate as validateIn } from './check-schema.mjs'
 import { inScope } from './check-scope.mjs'
 
 const USAGE = "Usage: node tools/check.mjs --data <file.json> [--repo <path>] [--config <folder>] | --adapter '<command>' [--data <file.json>] [--repo <path>] [--config <folder>] [--runs <n>]"
 const SCHEMA_PATH = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'anatomy.schema.json')
 const ADAPTER = 'anatomy.adapter/0.2'
-const SHOWN = 12
-const SEP = '\x00'
 /* Each run of an adapter gets a different locale, time zone and temporary folder, so output that depends on them differs. */
 const RUN_ENVIRONMENTS = [
   { LANG: 'en_US.UTF-8', LC_ALL: 'en_US.UTF-8', TZ: 'UTC' },
@@ -49,80 +51,18 @@ if (!Number.isInteger(runs) || runs < 2) { console.error('--runs must be a whole
 const schema = JSON.parse(readFileSync(SCHEMA_PATH, 'utf8'))
 const results = []
 function report(status, check, detail = [], note = '') { results.push({ status, check, detail, note }) }
+const validate = (s, v, at, errors) => validateIn(schema, s, v, at, errors)
 const outcome = (problems, warnOnly = false) => (problems.length ? (warnOnly ? 'warn' : 'fail') : 'pass')
-
-/* ---------- JSON Schema: the keywords docs/anatomy.schema.json uses ---------- */
-
-function resolveRef(ref) {
-  if (!ref.startsWith('#')) throw new Error('Only references inside the schema are supported: ' + ref)
-  return ref.slice(2).split('/').filter(Boolean).reduce((node, key) => node[key.replaceAll('~1', '/').replaceAll('~0', '~')], schema)
-}
-function typeOf(v) { return v === null ? 'null' : Array.isArray(v) ? 'array' : Number.isInteger(v) ? 'integer' : typeof v }
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
-function validate(s, v, at, errors) {
-  if (s === true) return
-  if (s === false) { errors.push(at + ': no value is allowed here'); return }
-  if (s.$ref) validate(resolveRef(s.$ref), v, at, errors)
-  if (s.type) {
-    const t = typeOf(v)
-    const types = [].concat(s.type)
-    if (!types.includes(t) && !(t === 'integer' && types.includes('number'))) { errors.push(at + ': expected ' + types.join(' or ') + ', found ' + t); return }
-  }
-  if ('const' in s && !same(s.const, v)) errors.push(at + ': must be ' + JSON.stringify(s.const))
-  if (s.enum && !s.enum.some(e => same(e, v))) errors.push(at + ': must be one of ' + s.enum.map(e => JSON.stringify(e)).join(', ') + ', found ' + JSON.stringify(v))
-  if (typeof v === 'string') {
-    if (s.minLength !== undefined && [...v].length < s.minLength) errors.push(at + ': must not be empty')
-    if (s.pattern && !new RegExp(s.pattern, 'u').test(v)) errors.push(at + ': ' + JSON.stringify(v) + ' does not match ' + s.pattern)
-  }
-  if (typeof v === 'number' && s.minimum !== undefined && v < s.minimum) errors.push(at + ': must be at least ' + s.minimum)
-  if (Array.isArray(v)) {
-    if (s.minItems !== undefined && v.length < s.minItems) errors.push(at + ': needs at least ' + s.minItems + ' item(s)')
-    if (s.maxItems !== undefined && v.length > s.maxItems) errors.push(at + ': holds more than ' + s.maxItems + ' items')
-    if (s.uniqueItems && new Set(v.map(x => JSON.stringify(x))).size !== v.length) errors.push(at + ': items repeat')
-    if (s.items) v.forEach((x, i) => validate(s.items, x, at + '/' + i, errors))
-  }
-  if (typeOf(v) === 'object') {
-    for (const k of s.required ?? []) if (!(k in v)) errors.push(at + ': missing ' + k)
-    for (const [k, x] of Object.entries(v)) {
-      if (s.properties && k in s.properties) validate(s.properties[k], x, at + '/' + k, errors)
-      else if (s.additionalProperties === false) errors.push(at + ': unknown field ' + k)
-      else if (typeof s.additionalProperties === 'object') validate(s.additionalProperties, x, at + '/' + k, errors)
-    }
-  }
-  for (const sub of s.allOf ?? []) validate(sub, v, at, errors)
-  if (s.anyOf && !s.anyOf.some(sub => { const e = []; validate(sub, v, at, e); return !e.length })) errors.push(at + ': matches none of the allowed forms')
-  if (s.if) {
-    const e = []
-    validate(s.if, v, at, e)
-    if (!e.length && s.then) validate(s.then, v, at, errors)
-    if (e.length && s.else) validate(s.else, v, at, errors)
-  }
-}
 
 /* ---------- the repository, through Git ---------- */
 
 /* ---------- checks for one document ---------- */
 
-const byCodeUnit = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
-/* The index of the first item not after the one before it, so a repeat counts too, or -1. */
-function firstUnsorted(list, key) {
-  for (let i = 1; i < list.length; i++) if (byCodeUnit(key(list[i - 1]), key(list[i])) >= 0) return i
-  return -1
-}
-const isSystem = id => /^(ext|store):/.test(id)
-const linkKey = e => [e.from, e.to, e.kind, e.via, e.typeOnly ? 't' : ''].join(SEP)
-const unseenKey = x => [x.kind, x.path ?? '', String(x.line ?? 0).padStart(9, '0'), x.detail].join(SEP)
-const shownKey = k => k.split(SEP).filter(Boolean).join(' > ')
-function listed(items) { return items.slice(0, SHOWN).concat(items.length > SHOWN ? ['and ' + (items.length - SHOWN) + ' more'] : []) }
-function setDiff(a, b) { const B = new Set(b); return [...new Set(a)].filter(x => !B.has(x)) }
-const dirOf = path => path.split('/').slice(0, -1).join('/') || '.'
 
 function loadConfig(folder) {
-  const config = JSON.parse(readFileSync(join(folder, 'config.json'), 'utf8'))
+  const { config, descriptions } = readConfigFolder(folder)
   const systems = new Map()
   for (const [id, s] of Object.entries(config.systems ?? {})) systems.set(id, { imports: [], programs: [], ...s })
-  const descPath = join(folder, 'descriptions.json')
-  const descriptions = existsSync(descPath) ? JSON.parse(readFileSync(descPath, 'utf8')) : {}
   return { config, systems, descriptions }
 }
 function checkConfig(cfg, label) {
@@ -150,7 +90,7 @@ function checkDocument(doc, label, options) {
   const outOfOrder = firstUnsorted(links, linkKey)
   report(outcome(outOfOrder < 0 ? [] : [1]), label + ': links are sorted by from, to, kind, via and typeOnly, in code-unit order', outOfOrder < 0 ? [] : ['first out of order: link ' + outOfOrder + ', ' + links[outOfOrder].from + ' > ' + links[outOfOrder].to])
   const unsortedItems = links.filter(e => firstUnsorted(e.items, x => x) >= 0)
-  report(outcome(unsortedItems), label + ': each link\'s items are sorted in code-unit order (' + unsortedItems.length + ' links are not)', listed(unsortedItems.map(e => e.from + ' > ' + e.to)))
+  report(outcome(unsortedItems), label + ': each link\'s items are sorted in code-unit order (' + counted(unsortedItems.length, 'link') + ' ' + are(unsortedItems.length) + ' not)', listed(unsortedItems.map(e => e.from + ' > ' + e.to)))
   const badDirection = links.flatMap(e => {
     if (e.from === e.to) return [e.from + ' links to itself']
     if (e.kind === 'event') return isSystem(e.from) && !isSystem(e.to) ? [] : [e.from + ' > ' + e.to + ': an event goes from a system to a file']
@@ -171,7 +111,7 @@ function checkDocument(doc, label, options) {
   const tree = git.files(commit)
   const files = kind === 'adapter' ? doc.files.map(f => f.path) : doc.nodes.filter(n => n.kind === 'file').map(n => n.path)
   const missing = files.filter(p => !tree.has(p))
-  report(outcome(missing), label + ': every file is a regular file in the commit (' + files.length + ' files)', listed(missing))
+  report(outcome(missing), label + ': every file is a regular file in the commit (' + counted(files.length, 'file') + ')', listed(missing))
 
   if (kind === 'codebase') {
     const day = git.committedOn(commit)
@@ -192,13 +132,13 @@ function checkDocument(doc, label, options) {
       const reported = new Set([...files, ...doc.unseen.filter(u => u.path).map(u => u.path)])
       const silent = [...tree].filter(p => inScope(options.config.config, p) && !reported.has(p))
       const byExtension = Object.entries(silent.reduce((m, p) => { const x = p.includes('.') ? p.slice(p.lastIndexOf('.')) : '(none)'; m[x] = (m[x] ?? 0) + 1; return m }, {})).sort((a, b) => b[1] - a[1])
-      report(outcome(silent, true), label + ': ' + silent.length + ' files in scope are neither read nor named in unseen', byExtension.map(([x, c]) => x + ': ' + c), silent.length ? 'Confirm that none of them is code.' : '')
+      report(outcome(silent, true), label + ': files in scope that are neither read nor named in unseen (' + silent.length + ')', byExtension.map(([x, c]) => x + ': ' + c), silent.length ? 'Confirm that none of them is code.' : '')
     }
   }
 
   checkEvidence({ links, label, commit, git, systems: options.config?.systems, report, outcome, listed, firstUnsorted, isSystem })
   const without = links.length - links.filter(e => e.evidence).length
-  if (without) report(kind === 'adapter' ? 'fail' : 'warn', label + ': ' + without + ' of ' + links.length + ' links carry no evidence, so their lines were not confirmed')
+  if (without) report(kind === 'adapter' ? 'fail' : 'warn', label + ': ' + without + ' of ' + counted(links.length, 'link') + ' ' + (without === 1 ? 'carries no evidence, so its lines were' : 'carry no evidence, so their lines were') + ' not confirmed')
 }
 
 function checkCodebase(doc, label) {
@@ -216,11 +156,11 @@ function checkCodebase(doc, label) {
     if (isLanguage(p) && !isLanguage(before)) return [p.name + ': a language after another kind of part']
     return isLanguage(p) === isLanguage(before) && p.bytes > before.bytes ? [(p.name ?? p.path) + ': more bytes than the part before it'] : []
   })
-  report(outcome(misordered), label + ': repo.notShown puts languages first, each group largest first (' + parts.length + ' parts)', listed(misordered))
+  report(outcome(misordered), label + ': repo.notShown puts languages first, each group largest first (' + counted(parts.length, 'part') + ')', listed(misordered))
   const byId = new Map()
   const repeated = []
   for (const n of doc.nodes) { if (byId.has(n.id)) repeated.push(n.id); byId.set(n.id, n) }
-  report(outcome(repeated), label + ': each node id appears once (' + doc.nodes.length + ' nodes)', listed(repeated))
+  report(outcome(repeated), label + ': each node id appears once (' + counted(doc.nodes.length, 'node') + ')', listed(repeated))
 
   const parentKind = { file: 'module', module: 'package' }
   const badParents = doc.nodes.flatMap(n => {
@@ -236,10 +176,10 @@ function checkCodebase(doc, label) {
 
   const leaf = id => ['file', 'store', 'external'].includes(byId.get(id)?.kind)
   const badEnds = doc.links.flatMap(e => [e.from, e.to].filter(x => !leaf(x)).map(x => e.from + ' > ' + e.to + ': ' + x + (byId.has(x) ? ' is a ' + byId.get(x).kind : ' is not a node')))
-  report(outcome(badEnds), label + ': each link joins two files, data stores or outside systems (' + doc.links.length + ' links)', listed(badEnds))
+  report(outcome(badEnds), label + ': each link joins two files, data stores or outside systems (' + counted(doc.links.length, 'link') + ')', listed(badEnds))
 
   const badSteps = doc.features.flatMap(c => c.steps.flatMap(s => [s.from, s.to].filter(x => !byId.has(x)).map(x => c.id + ': ' + x + ' is not a node')))
-  report(outcome(badSteps), label + ': each feature step names two nodes (' + doc.features.reduce((a, c) => a + c.steps.length, 0) + ' steps)', listed(badSteps))
+  report(outcome(badSteps), label + ': each feature step names two nodes (' + counted(doc.features.reduce((a, c) => a + c.steps.length, 0), 'step') + ')', listed(badSteps))
 
   checkPathNames({ doc, options, label, report, outcome, listed })
 
@@ -254,7 +194,7 @@ function checkCodebase(doc, label) {
   })
   const order = (doc.repo.notShown ?? []).map(p => p.kind === 'language')
   if (order.some((isLanguage, i) => isLanguage && i && !order[i - 1])) partErrors.push('a language part comes after another kind of part')
-  if (doc.repo.notShown) report(outcome(partErrors), label + ': repo.notShown lists languages first, each folder part at the shallowest level with no file on the Map, and each files part in a folder that holds some (' + doc.repo.notShown.length + ' parts)', listed(partErrors))
+  if (doc.repo.notShown) report(outcome(partErrors), label + ': repo.notShown lists languages first, each folder part at the shallowest level with no file on the Map, and each files part in a folder that holds some (' + counted(doc.repo.notShown.length, 'part') + ')', listed(partErrors))
 
   const repoErrors = []
   if (/^[a-z]+:\/\/[^/@]*@/i.test(doc.repo.remote)) repoErrors.push('repo.remote holds credentials')
@@ -276,7 +216,7 @@ function checkCodebase(doc, label) {
   report(outcome(countErrors), label + ': the counts match the nodes and links', countErrors)
 
   const unsortedExports = doc.nodes.filter(n => n.exports && firstUnsorted(n.exports, x => x.name) >= 0).map(n => n.id)
-  report(outcome(unsortedExports), label + ': each file\'s exports are sorted by name, each name once (' + unsortedExports.length + ' files are not)', listed(unsortedExports))
+  report(outcome(unsortedExports), label + ': each file\'s exports are sorted by name, each name once (' + counted(unsortedExports.length, 'file') + ' ' + are(unsortedExports.length) + ' not)', listed(unsortedExports))
 
   const undescribed = doc.nodes.filter(n => !n.summary).map(n => n.id)
   const listGap = [...setDiff(undescribed, doc.extraction.undescribed).map(x => x + ' has no summary but is not listed'), ...setDiff(doc.extraction.undescribed, undescribed).map(x => x + ' is listed but has a summary')]
@@ -311,7 +251,7 @@ function checkAdapter(doc, label, options) {
   }
   const files = new Set(doc.files.map(f => f.path))
   const badEnds = doc.links.flatMap(e => [e.from, e.to].filter(x => !files.has(x) && !isSystem(x)).map(x => e.from + ' > ' + e.to + ': ' + x + ' is not a file the adapter read'))
-  report(outcome(badEnds), label + ': each link joins files the adapter read or systems (' + doc.links.length + ' links)', listed(badEnds))
+  report(outcome(badEnds), label + ': each link joins files the adapter read or systems (' + counted(doc.links.length, 'link') + ')', listed(badEnds))
   const unscanned = [...new Set(doc.links.map(e => e.kind).filter(k => !doc.scanned.includes(k)))]
   report(outcome(unscanned), label + ': each link\'s kind is one the adapter says it scans', unscanned.map(k => k + ' is not in scanned'))
   const exportOrder = doc.files.filter(f => firstUnsorted(f.exports, x => x.name) >= 0).map(f => f.path)
@@ -357,13 +297,20 @@ function runAdapter(command) {
   const hashes = outputs.map(b => createHash('sha256').update(b).digest('hex'))
   const odd = hashes.findIndex(h => h !== hashes[0])
   const where = RUN_ENVIRONMENTS.slice(0, runs).map(e => e.LANG + ' ' + e.TZ).join(', ')
-  report(odd < 0 ? 'pass' : 'fail', 'the adapter writes the same bytes on each of ' + runs + ' runs, under ' + where + ' (' + outputs[0].length + ' bytes, sha256 ' + hashes[0].slice(0, 12) + ')',
+  report(odd < 0 ? 'pass' : 'fail', 'the adapter writes the same bytes on each of ' + runs + ' runs, under ' + where + ' (' + counted(outputs[0].length, 'byte') + ', sha256 ' + hashes[0].slice(0, 12) + ')',
     odd < 0 ? [] : ['run ' + (odd + 1) + ' differs from run 1: ' + firstDifference(outputs[0], outputs[odd])])
   return outputs[0]
 }
 /* ---------- main ---------- */
 
-const options = { git: args.repo ? gitReader(resolve(args.repo)) : null, config: args.config ? loadConfig(resolve(args.config)) : null }
+let config = null
+try {
+  config = args.config ? loadConfig(resolve(args.config)) : null
+} catch (err) {
+  console.error(err.message)
+  process.exit(1)
+}
+const options = { git: args.repo ? gitReader(resolve(args.repo)) : null, config }
 if (options.config) checkConfig(options.config, relative(process.cwd(), resolve(args.config)) || '.')
 let data = null, dataBytes = null
 if (args.data) {
@@ -385,5 +332,5 @@ for (const r of results) {
   for (const d of r.detail) console.log('        ' + d)
 }
 const failed = results.filter(r => r.status === 'fail').length
-console.log((failed ? failed + ' check(s) failed' : 'No check failed') + ', ' + results.filter(r => r.status === 'pass').length + ' passed, ' + results.filter(r => r.status === 'warn').length + ' notes.')
+console.log((failed ? counted(failed, 'check') + ' failed' : 'No check failed') + ', ' + results.filter(r => r.status === 'pass').length + ' passed, ' + counted(results.filter(r => r.status === 'warn').length, 'note') + '.')
 process.exit(failed ? 1 : 0)

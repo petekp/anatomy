@@ -2,6 +2,7 @@
 // codebase document must match, byte for byte, what anatomy build makes of the fresh output.
 import { buildDocument, documentText } from './anatomy/lib/build-commit.mjs'
 import { ADAPTER_SCHEMA, SCHEMA } from './anatomy/lib/build.mjs'
+import { counted } from './anatomy/lib/count.mjs'
 
 const SHOWN_CHARS = 80
 
@@ -35,7 +36,7 @@ export function compareWithData({ fresh, dataBytes, data, repo, configFolder, re
   }
   const bytes = Buffer.from(documentText(built))
   const same = Buffer.compare(bytes, dataBytes) === 0
-  report(same ? 'pass' : 'fail', "anatomy build on the fresh output gives the data's bytes (" + bytes.length + ' bytes)', same ? [] : [firstFieldDifference(data, built) ?? firstDifference(dataBytes, bytes)])
+  report(same ? 'pass' : 'fail', "anatomy build on the fresh output gives the data's bytes (" + counted(bytes.length, 'byte') + ')', same ? [] : [firstFieldDifference(data, built) ?? firstDifference(dataBytes, bytes)])
 }
 
 /* The first field, in the document's order, where the data and the build differ. */
@@ -51,7 +52,7 @@ function firstFieldDifference(data, built, at = '') {
       const d = firstFieldDifference(data[i], built[i], at + '[' + i + ']' + nameOf(data[i]))
       if (d) return d
     }
-    return data.length === built.length ? null : at + ': the data has ' + data.length + ' entries, the build has ' + built.length
+    return data.length === built.length ? null : at + ': the data has ' + counted(data.length, 'entry', 'entries') + ', the build has ' + built.length
   }
   const dataKeys = Object.keys(data), builtKeys = Object.keys(built)
   for (let i = 0; i < Math.max(dataKeys.length, builtKeys.length); i++) {

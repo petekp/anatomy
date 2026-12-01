@@ -10,6 +10,9 @@ on:
       - 'test-repos/**'
       - 'package.json'
       - 'package-lock.json'
+      - 'prototypes/map-inbox/map.html'
+      - 'prototypes/map-inbox/map.js'
+      - 'prototypes/map-inbox/shared/**'
       - '.github/workflows/test-repos.yml'
 
 permissions:

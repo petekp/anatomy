@@ -3,6 +3,7 @@
 import { posix } from 'node:path'
 
 import { parseJsonc } from '../adapters/typescript/lib/jsonc.mjs'
+import { counted } from './anatomy/lib/count.mjs'
 import { splitLines } from './check-git.mjs'
 
 const SEP = '\x00'
@@ -34,11 +35,11 @@ export function checkEvidence({ links, label, commit, git, systems, report, outc
       const text = git.text(commit, x.path)
       if (text === null) { failures.push(where + ': the file is not UTF-8'); continue }
       const all = splitLines(text)
-      if (x.line > all.length) { failures.push(where + ': the file has ' + all.length + ' lines'); continue }
+      if (x.line > all.length) { failures.push(where + ': the file has ' + counted(all.length, 'line')); continue }
       if (!all[x.line - 1].includes(x.text)) failures.push(where + ': the line does not contain ' + JSON.stringify(x.text))
     }
   }
-  if (withEvidence.length) report(outcome(failures), label + ': each evidence line holds its text at the commit and names the link (' + lines + ' lines for ' + withEvidence.length + ' links)', listed(failures))
+  if (withEvidence.length) report(outcome(failures), label + ': each evidence line holds its text at the commit and names the link (' + counted(lines, 'line') + ' for ' + counted(withEvidence.length, 'link') + ')', listed(failures))
 }
 
 /* The names JavaScript code can import a file by other than its path: the name in the nearest package.json above it that

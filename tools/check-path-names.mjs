@@ -1,4 +1,5 @@
 // The checks on the path names in descriptions.json: each path in links to a files store has one name, and each entry matches a path.
+import { counted } from './anatomy/lib/count.mjs'
 import { pathPattern } from './anatomy/lib/path-pattern.mjs'
 
 export function checkPathNames({ doc, options, label, report, outcome, listed }) {
@@ -27,6 +28,6 @@ export function checkPathNames({ doc, options, label, report, outcome, listed })
       ...(descriptions.pathsPassedIn ?? []).map(p => ({ where: 'pathsPassedIn', pattern: p })),
     ]
     const stale = entries.filter(({ pattern }) => ![...paths].some(p => pathPattern(pattern).test(p))).map(({ where, pattern }) => where + ': ' + pattern + ' matches no path in links to the files store')
-    report(outcome(stale), label + ': each pathNames and pathsPassedIn entry in descriptions.json matches a path in links to the files store (' + entries.length + ' entries)', listed(stale))
+    report(outcome(stale), label + ': each pathNames and pathsPassedIn entry in descriptions.json matches a path in links to the files store (' + counted(entries.length, 'entry', 'entries') + ')', listed(stale))
   }
 }
