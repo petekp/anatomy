@@ -1,3 +1,5 @@
+import { counted } from './anatomy/lib/count.mjs'
+
 // A JSON Schema validator for the keywords docs/anatomy.schema.json uses. validate checks a value against schema s, in
 // which a $ref is resolved inside the root schema, and pushes one message for each place the value does not match.
 
@@ -24,8 +26,8 @@ export function validate(root, s, v, at, errors) {
   }
   if (typeof v === 'number' && s.minimum !== undefined && v < s.minimum) errors.push(at + ': must be at least ' + s.minimum)
   if (Array.isArray(v)) {
-    if (s.minItems !== undefined && v.length < s.minItems) errors.push(at + ': needs at least ' + s.minItems + ' item(s)')
-    if (s.maxItems !== undefined && v.length > s.maxItems) errors.push(at + ': holds more than ' + s.maxItems + ' items')
+    if (s.minItems !== undefined && v.length < s.minItems) errors.push(at + ': needs at least ' + counted(s.minItems, 'item'))
+    if (s.maxItems !== undefined && v.length > s.maxItems) errors.push(at + ': holds more than ' + counted(s.maxItems, 'item'))
     if (s.uniqueItems && new Set(v.map(x => JSON.stringify(x))).size !== v.length) errors.push(at + ': items repeat')
     if (s.items) v.forEach((x, i) => validate(root, s.items, x, at + '/' + i, errors))
   }
