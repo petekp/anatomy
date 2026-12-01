@@ -269,7 +269,7 @@ function serveCommand(values) {
 function exportCommand(values) {
   const out = resolve(values.out)
   const { files } = exportMap({ mapFolder: MAP_FOLDER, documentPath: documentOf(values), out })
-  console.log(`Wrote ${files.join(', ')} to ${shown(out)}. Open index.html through any static server.`)
+  console.log(`Wrote ${files.join(', ')} to ${values.out}. Open index.html through any static server.`)
 }
 
 function docs() {
