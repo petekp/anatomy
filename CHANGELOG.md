@@ -2,17 +2,17 @@
 
 ## 0.2.0
 
-**anatomy now reads CommonJS, code at the repository root and more import styles, so Maps of JavaScript projects show many more files and links. After updating, check your `include` entries and run `anatomy build` again before `anatomy check`.**
+anatomy now reads CommonJS, code at the repository root and more import styles. So Maps of JavaScript projects show many more files and links. After updating, check your `include` entries, then run `anatomy build` again before `anatomy check`.
 
 ### Highlights
 
-- **An `include` entry matches a whole file or folder name.** An entry names a file, which matches only that file, or a folder, which matches every path under it. An entry that is only part of a name no longer matches: `src/fo` matched `src/foo.ts` in 0.1.0, and now matches nothing. Write the full folder or file name.
-- **Config fields of the wrong shape stop `build` and `check` with a named error.** A field in `.anatomy/config.json` or `.anatomy/descriptions.json` of the wrong shape stops both commands with one line that names the file, the field and the shape it needs, as in `.anatomy/config.json: include must be a list of strings, found "src/".` Before, such a field could crash them with a raw `TypeError`. A file that is not valid JSON is named too.
-- **CommonJS links and exports.** `require('./x')` and `import x = require('./x')` now draw links. A CommonJS file lists its exports, from `module.exports` and `exports.name`, and a link's items name the ones it takes.
-- **Code at the repository root.** `anatomy init` now puts code files at the root in scope. A project whose code is only a root `index.js` gets a Map, where 0.1.0 stopped with "No code file in the commit sits in a folder".
-- **More imports resolve.** Imports through `package.json` `imports` (`#name`), imports of `.d.ts` files, and imports of a workspace package whose `exports` point at unbuilt `dist/` output now reach the right file.
-- **`check` rebuilds and compares.** `anatomy check` builds the data again from a fresh run of the adapter, and fails when it differs from your data. It names the first field that differs. Data built by 0.1.0 fails this check, so run `anatomy build` again after updating.
-- **`check` fails on stale path names.** Each `pathNames` or `pathsPassedIn` entry in `.anatomy/descriptions.json` that matches no path in the data now fails `anatomy check`, which lists it. Remove or fix those entries.
+- An `include` entry now matches only a whole file or folder name. An entry that names a file matches only that file. An entry that names a folder matches every path under it. An entry that is only part of a name no longer matches: `src/fo` matched `src/foo.ts` in 0.1.0, and now matches nothing. Write the full folder or file name.
+- A config field of the wrong shape now stops `build` and `check` with an error that names it. This covers `.anatomy/config.json` and `.anatomy/descriptions.json`. The error is one line with the file, the field and the shape it needs, as in `.anatomy/config.json: include must be a list of strings, found "src/".` Before, such a field could crash them with a raw `TypeError`. A file that is not valid JSON is named too.
+- anatomy now draws links for CommonJS and lists CommonJS exports. `require('./x')` and `import x = require('./x')` each draw a link. A CommonJS file lists its exports from `module.exports` and `exports.name`, and a link's items name the ones it takes.
+- `anatomy init` now puts code files at the repository root in scope. A project whose code is only a root `index.js` gets a Map. 0.1.0 stopped on such a project with "No code file in the commit sits in a folder".
+- More imports now reach the right file. These include imports through the `package.json` `imports` field, such as `#name`, and imports of `.d.ts` files. They also include imports of a workspace package whose `exports` point at unbuilt `dist/` output.
+- `anatomy check` now builds the data again and compares it with yours. It runs the adapter afresh, builds from that run, and fails when the result differs from your data. It names the first field that differs. Data built by 0.1.0 fails this check, so run `anatomy build` again after updating.
+- `anatomy check` now fails on path names that match no path. Each `pathNames` or `pathsPassedIn` entry in `.anatomy/descriptions.json` that matches no path in the data fails the check, which lists it. Remove or fix those entries.
 
 ### Also
 
