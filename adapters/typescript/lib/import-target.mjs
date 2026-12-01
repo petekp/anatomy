@@ -18,11 +18,12 @@ export function resolveImport(ctx, from, spec, lineAt) {
     }
   }
   const systems = ctx.config.systems?.imports ?? {}
+  const systemOf = name => systems[Object.keys(systems).sort((a, b) => b.length - a.length).find(k => name === k || name.startsWith(`${k}/`) || (k.endsWith('*') && name.startsWith(k.slice(0, -1))))]
   if (!spec.startsWith('.') && !spec.startsWith('/')) {
-    const hit = Object.keys(systems).sort((a, b) => b.length - a.length).find(k => spec === k || spec.startsWith(`${k}/`) || (k.endsWith('*') && spec.startsWith(k.slice(0, -1))))
-    if (hit) return { kind: 'system', system: systems[hit] }
+    if (systemOf(spec)) return { kind: 'system', system: systemOf(spec) }
     const own = aliases ? null : ctx.rules.resolve(from, spec)
     if (own === null) return { kind: 'library', name: spec }
+    if (own.library) return systemOf(own.library) ? { kind: 'system', system: systemOf(own.library) } : { kind: 'library', name: own.library }
     if (own.missing) {
       ctx.unseen.push({ kind: 'target-not-found', path: from, line: lineAt(), detail: own.missing })
       return { kind: 'unresolved' }

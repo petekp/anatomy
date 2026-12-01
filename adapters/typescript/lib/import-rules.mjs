@@ -153,7 +153,7 @@ export function importRules(source) {
     for (const t of targets) {
       if (t.startsWith('./')) { const hit = exists(join(scope.dir, t)); if (hit) return { path: hit } }
       else if (t.startsWith('#')) { const r = viaImportsField(from, t, seen); if (r.path) return r }
-      else return resolve(from, t)
+      else return resolve(from, t) ?? { library: t }
     }
     return { missing: `${spec}: the imports field names ${targets.join(' or ')}, which the commit does not hold` }
   }
@@ -254,7 +254,8 @@ export function importRules(source) {
   }
 
   /* What a bare import names: { path } for a repo path, { missing } with the reason when the repository's own rules
-     name code the commit does not hold, or null for an outside package. */
+     name code the commit does not hold, { library } for a # import whose target is an outside package, or null for an
+     outside package. */
   function resolve(from, spec) {
     if (spec.startsWith('#')) return viaImportsField(from, spec)
     const c = governing(from)
