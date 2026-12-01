@@ -24,6 +24,7 @@ export function runAdapter({ repo, commit, configFolder, config, out }) {
   if (!Array.isArray(command) || !command.length || !command.every(a => typeof a === 'string')) throw new Error('config.json needs adapter.command, a list of strings.')
   const values = { repo, commit, config: configFolder, out }
   const argv = command.map(a => a.replace(/\{(repo|commit|config|out)\}/g, (_, k) => values[k]))
+  if (argv[0] === 'node') argv[0] = process.execPath
   execFileSync(argv[0], argv.slice(1), { cwd: ANATOMY_ROOT, stdio: ['ignore', 'inherit', 'inherit'] })
   return JSON.parse(readFileSync(out, 'utf8'))
 }

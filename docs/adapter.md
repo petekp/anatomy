@@ -74,7 +74,7 @@ The config folder holds two files that an agent writes and commits with the repo
 - `systems` defines every data store and outside system a link can name. Each has a `kind` (`store` or `external`), a `name` and a `location`. `imports` lists the library names that reach it, where a trailing `*` matches any rest. `programs` lists the programs that reach it. `files: true` marks the store that reads and writes of local files go to. The TypeScript adapter needs exactly one system with `files: true`, and stops when the config marks none or more than one.
 - `entries` names files that something loads in a way the code cannot show, each with its reason.
 - `notVisible` says, in sentences, what the code at the commit cannot show.
-- `adapter.command` is the program and its arguments. anatomy runs it with no shell, from its own installed folder, and puts the values in place of `{repo}`, `{commit}`, `{config}` and `{out}`. So `adapters/typescript/adapter.mjs` names the TypeScript adapter that ships with anatomy, and another adapter needs an absolute path. A config is code that anatomy runs, so anatomy asks before it runs the command in a repository the person did not write.
+- `adapter.command` is the program and its arguments. anatomy runs it with no shell, from its own installed folder, and puts the values in place of `{repo}`, `{commit}`, `{config}` and `{out}`. When the program is `node`, anatomy runs the Node that runs anatomy, not the first `node` on `PATH`. So `adapters/typescript/adapter.mjs` names the TypeScript adapter that ships with anatomy, and another adapter needs an absolute path. A config is code that anatomy runs, so anatomy asks before it runs the command in a repository the person did not write.
 - `adapter.settings` holds what the adapter needs to know about this repository that its language tool cannot find, such as import aliases, build tags or the target platform. The adapter's README documents each setting. A setting describes the repository. It never patches the adapter's result for one file.
 
 A small `descriptions.json` looks like this. Its keys are node ids from the codebase document, which `anatomy build` writes:
@@ -203,6 +203,7 @@ The checker confirms these things:
 - Lists are sorted, with no repeats, and every link's ends exist and point the way its kind says.
 - Every link's kind is in `scanned`, and every system it names is in the config.
 - With `--config`, every file read is in scope, and every package the config names holds files the adapter read. Files in scope that were neither read nor reported are counted by extension.
+- With `--config`, each `pathNames` and `pathsPassedIn` entry in `descriptions.json` matches a path in links to the files store. The check fails on each entry that matches none and lists it. `anatomy build` does not fail on such an entry, so `tools/since.mjs` can still build an older commit.
 - In a codebase document, the counts, `undescribed` and the feature step flags match the nodes and links.
 - Every run of the adapter writes the same bytes.
 
