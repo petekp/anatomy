@@ -20,6 +20,7 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
+import { readConfigFolder } from './anatomy/lib/build-commit.mjs'
 import { packageOfFile } from './anatomy/lib/layout.mjs'
 import { checkEvidence } from './check-evidence.mjs'
 import { compareWithData, firstDifference } from './check-fresh-build.mjs'
@@ -118,11 +119,9 @@ function setDiff(a, b) { const B = new Set(b); return [...new Set(a)].filter(x =
 const dirOf = path => path.split('/').slice(0, -1).join('/') || '.'
 
 function loadConfig(folder) {
-  const config = JSON.parse(readFileSync(join(folder, 'config.json'), 'utf8'))
+  const { config, descriptions } = readConfigFolder(folder)
   const systems = new Map()
   for (const [id, s] of Object.entries(config.systems ?? {})) systems.set(id, { imports: [], programs: [], ...s })
-  const descPath = join(folder, 'descriptions.json')
-  const descriptions = existsSync(descPath) ? JSON.parse(readFileSync(descPath, 'utf8')) : {}
   return { config, systems, descriptions }
 }
 function checkConfig(cfg, label) {
@@ -363,7 +362,14 @@ function runAdapter(command) {
 }
 /* ---------- main ---------- */
 
-const options = { git: args.repo ? gitReader(resolve(args.repo)) : null, config: args.config ? loadConfig(resolve(args.config)) : null }
+let config = null
+try {
+  config = args.config ? loadConfig(resolve(args.config)) : null
+} catch (err) {
+  console.error(err.message)
+  process.exit(1)
+}
+const options = { git: args.repo ? gitReader(resolve(args.repo)) : null, config }
 if (options.config) checkConfig(options.config, relative(process.cwd(), resolve(args.config)) || '.')
 let data = null, dataBytes = null
 if (args.data) {

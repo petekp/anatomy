@@ -8,6 +8,7 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
 import { ANATOMY_ROOT, buildCommit, documentText } from './lib/build-commit.mjs'
+import { readJsonFile } from './lib/config-shape.mjs'
 import { dataScripts, exportMap, mapPage } from './lib/export.mjs'
 import { CONFIG_FOLDER_DEFAULT, configFolderOf, documentPathOf, makeDataFolder, scriptPathOf } from './lib/locations.mjs'
 import { serve } from './lib/serve.mjs'
@@ -158,7 +159,7 @@ const configFolderFor = (values, repo) => (values.config !== undefined ? resolve
 function configNameOf(folder) {
   const path = join(folder, 'config.json')
   if (!existsSync(path)) throw new Error(`No config at ${shown(path)}. Run anatomy init first, or pass --config <folder>.`)
-  return JSON.parse(readFileSync(path, 'utf8')).name
+  return readJsonFile(path).name
 }
 
 function documentOf(values) {
