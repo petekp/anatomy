@@ -246,6 +246,11 @@
             "shows": "exports.<name> = …, statements at the top level of the file"
           },
           {
+            "file": "lib/application.js",
+            "names": ["handle", "init", "listen", "render", "set", "use"],
+            "shows": "var app = exports = module.exports = {}, then app.<name> = function … at the top level, so each name is set on module.exports. app.get is set in a loop, which this does not cover"
+          },
+          {
             "file": "lib/express.js",
             "names": ["Route", "Router", "application", "default", "json", "raw", "request", "response", "static", "text", "urlencoded"],
             "shows": "exports = module.exports = createApplication, which is the default, and exports.<name> = … for the rest"
