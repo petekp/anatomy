@@ -160,7 +160,7 @@
     {
       "name": "package.json files, read from the commit through Git",
       "paths": [
-        "<p>/package.json or <p>"
+        "<p>/package.json or <p> or 1 more"
       ]
     },
     {

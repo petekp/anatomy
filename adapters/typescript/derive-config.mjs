@@ -120,7 +120,8 @@ function roles(lay) {
   const out = {}
   for (const p of lay.packages) {
     const inPackage = lay.modules.filter(m => m.parent === p).flatMap(m => m.files)
-    const pkg = source.files.includes(`${p}/package.json`) ? readJson(`${p}/package.json`) : null
+    const manifest = p === '.' ? 'package.json' : `${p}/package.json`
+    const pkg = source.files.includes(manifest) ? readJson(manifest) : null
     let role = null
     if (inPackage.length && inPackage.every(f => f.endsWith('.d.ts'))) role = 'types'
     else if (pkg?.bin) role = 'cli'
