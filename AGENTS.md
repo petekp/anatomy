@@ -26,7 +26,7 @@ npm run test-repos
 ```
 
 - The first checks anatomy's own committed data against the schema and the repository. It also runs the adapter again on the data's commit and compares the links, their items and the files. It passes when its last line says "No check failed" and it exits with 0. It does not compare exports, evidence or what `anatomy build` adds, so it can pass while the data is out of date. Rebuild the data after any change to code on anatomy's own Map, as the next section says.
-- The second runs `init`, `build` and `check` on each repository in `test-repos/repos.json`, at a pinned commit, and compares each result with what the list expects. It exits with 0 when every repository gives its expected result. The first run clones them, and takes about two minutes. [test-repos/README.md](test-repos/README.md) says how to read and extend it.
+- The second runs `init`, `build` and `check` on each repository in `test-repos/repos.json`, at a pinned commit, and compares each result with what the list expects. It exits with 0 when every repository gives its expected result. The first run clones them, and takes about two minutes. It also runs in CI, under Node 22 and 26, on pull requests to `main` that touch `adapters/`, `tools/`, `docs/anatomy.schema.json`, `test-repos/`, `package.json` or `package-lock.json`. [test-repos/README.md](test-repos/README.md) says how to read and extend it.
 
 For a change to the Map page, [its README](prototypes/map-inbox/README.md) describes the design it must keep.
 

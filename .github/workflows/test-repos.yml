@@ -1,0 +1,33 @@
+name: test-repos
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'adapters/**'
+      - 'tools/**'
+      - 'docs/anatomy.schema.json'
+      - 'test-repos/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/test-repos.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test-repos:
+    name: test-repos (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 26]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run test-repos
