@@ -14,9 +14,12 @@ import { viewOf } from './settings.mjs'
 export const VERSION = '0.5.0'
 const TYPESCRIPT_VERSION = createRequire(import.meta.url)('typescript/package.json').version
 
+/** An include entry names a file, which matches only itself, or a folder, which matches every path under it. */
+export const isIncluded = (include, path) => include.some(p => path === p || path.startsWith(p.endsWith('/') ? p : p + '/'))
+
 /** The files in the config's scope: under an include, outside every exclude, and not generated. */
 export const inScope = (config, path) =>
-  config.include.some(p => path === p || path.startsWith(p)) && !matches(config.exclude ?? [], path) && !(config.generated ?? []).includes(path)
+  isIncluded(config.include, path) && !matches(config.exclude ?? [], path) && !(config.generated ?? []).includes(path)
 
 export async function readCommit({ repo, commit, config }) {
   const view = viewOf(config)
