@@ -172,6 +172,16 @@
             "from": "lib/methods/main-async.js",
             "to": "lib/ipc/methods.js",
             "shows": "a relative import, '../ipc/methods.js'"
+          },
+          {
+            "from": "index.js",
+            "to": "lib/methods/create.js",
+            "shows": "a relative import, './lib/methods/create.js', from a code file at the repository root"
+          },
+          {
+            "from": "index.js",
+            "to": "lib/ipc/methods.js",
+            "shows": "a relative import, './lib/ipc/methods.js', from a code file at the repository root"
           }
         ]
       }
@@ -225,7 +235,25 @@
           {
             "from": "lib/application.js",
             "to": "lib/utils.js",
-            "shows": "require('./utils').methods, a property read from the required module"
+            "shows": "require('./utils').methods, a property read from the required module",
+            "items": ["methods", "compileETag"]
+          }
+        ],
+        "exports": [
+          {
+            "file": "lib/utils.js",
+            "names": ["compileETag", "compileQueryParser", "compileTrust", "etag", "methods", "normalizeType", "normalizeTypes", "setCharset", "wetag"],
+            "shows": "exports.<name> = …, statements at the top level of the file"
+          },
+          {
+            "file": "lib/application.js",
+            "names": ["handle", "init", "listen", "render", "set", "use"],
+            "shows": "var app = exports = module.exports = {}, then app.<name> = function … at the top level, so each name is set on module.exports. app.get is set in a loop, which this does not cover"
+          },
+          {
+            "file": "lib/express.js",
+            "names": ["Route", "Router", "application", "default", "json", "raw", "request", "response", "static", "text", "urlencoded"],
+            "shows": "exports = module.exports = createApplication, which is the default, and exports.<name> = … for the rest"
           }
         ]
       }

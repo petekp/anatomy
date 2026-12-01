@@ -85,6 +85,8 @@ The compiler that prints signatures gets only the written `aliases` as `paths`. 
 
 `exports` lists each exported name with its `kind` and its type as TypeScript prints it. An `enum` is `type`, and its signature lists its members. A signature written in the source, such as an interface's, is joined onto one line. Its `//` comments are dropped, because each one ends at a line break, and its `/* */` comments stay. An interface's signature starts at the `{` of its body. A declaration file with no top-level import or export is `global`, because its declarations need no import.
 
+A CommonJS file lists the names that its top-level statements set on the object `module.exports` holds when the file ends. `exports.x = …` and `module.exports.x = …` list `x`. A variable that holds that object, as in `var app = exports = module.exports = {}`, lists the names set on it, as in `app.get = …`. `module.exports = { a, b }` lists each key of the object literal, and a spread adds nothing. Any other `module.exports = …`, such as a function, a class or a name, lists `default`. A replacement drops what was set before it: `exports.a = 1` and then `module.exports = { b }` lists only `b`, and `exports.a = 1` after `module.exports = fn` lists nothing, because `exports` still holds the old object. `module.exports = module.exports || {}` lists nothing. A function or class the file declares and then assigns to `module.exports` holds the object too, so `f.x = …` lists `x`. A name set through an element access, as in `exports['a-b'] = …`, is not listed. A file with an `import` or `export` statement lists nothing from `module` or `exports`, and neither does a file that declares its own.
+
 ## A config for a new repository
 
 `derive-config.mjs` writes a first `config.json` for a repository that has none, from its files at one commit:
@@ -96,7 +98,7 @@ anatomy init [--repo <path>] [--commit <rev>] [--config <folder>]
 `anatomy init` runs `node adapters/typescript/derive-config.mjs --repo <path> --commit <rev> --out <folder>`, with the repository, `HEAD` and `.anatomy/` by default. It stops when the folder has a `config.json` already.
 
 - `name` is the repository's folder name in lower case, with each run of characters other than letters and digits as one `-`. `title` is the name with a capital first letter.
-- `include` is the folders each `tsconfig.json` covers. A tsconfig that lists only `files` adds nothing, because those files are entry points and not where the code is. When there is no tsconfig, or one covers the root, it is each top-level folder that holds code. Code files at the root stay out of scope, because a package is a folder.
+- `include` is the folders each `tsconfig.json` covers. A tsconfig that lists only `files` adds nothing, because those files are entry points and not where the code is. When there is no tsconfig, or one covers the root, it is each top-level folder that holds code, and each code file at the root, listed by its own path, except a tool's config such as `next.config.mjs`. Those files form the package `.`.
 - `exclude` leaves out tests, among them the type tests `tsd` runs from `test-d/` folders and `.test-d.` files, fixtures, mocks, evals, instruments, tools, scripts, examples and `dist` folders. `lib/scope.mjs` lists the patterns. `include` lists none of those folders either.
 - `generated` lists files whose first three lines say a script built, generated or wrote them. `generatedFrom` holds the file each names as its source.
 - `entrySources` comes from `node`, `bun` or `tsx` commands in each package's `scripts.build`, and from the hooks file of each Claude Code plugin. `installedFolders` holds each folder with a plugin manifest, such as `.claude-plugin/plugin.json`.
@@ -107,5 +109,5 @@ anatomy init [--repo <path>] [--commit <rev>] [--config <folder>]
 
 - Code in other languages, such as Python, Go, Swift or Shell. `anatomy build` counts it under `repo.notShown`.
 - Calls through a dependency passed in, such as `deps.store.save()`. Nothing names the file that implements it, so no link is drawn. Only a path handed to such an object's file operation is followed, as `injected fs path`.
-- CommonJS exports. A file that sets `module.exports` or `exports.x` lists no `exports`, though `require` calls link to it.
+- CommonJS exports set anywhere but a top-level statement, such as inside a function, a block or a loop (`app[method] = …`), or through `Object.assign` or `Object.defineProperty`.
 - An import of a subpath under a name `aliases` lists, such as `@munari/core/internal`, goes in `unseen` as `target-not-found`.

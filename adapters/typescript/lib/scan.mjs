@@ -3,20 +3,19 @@
 // The compiler reads every file through a virtual file system backed by one Git commit.
 
 import { importCall } from './call-imports.mjs'
+import { commonJsExports } from './commonjs-exports.mjs'
 import { resolveImport } from './import-target.mjs'
+import { FS_READS, FS_WRITES } from './node-file-calls.mjs'
 import { evidenceIn, lineIndex, lineWith, skipTrivia } from './evidence.mjs'
+import { typeText } from './type-text.mjs'
 import { display, holesIn, isConstant, looksLikePath, makeResolver } from './resolve.mjs'
 
 const VIRTUAL_ROOT = '/anatomy-virtual/repo'
 const CONFIG_NAME = `${VIRTUAL_ROOT}/anatomy.tsconfig.json`
-const FS_READS = new Set(['readFile', 'readFileSync', 'readdir', 'readdirSync', 'stat', 'statSync', 'lstat', 'lstatSync', 'existsSync', 'access', 'accessSync', 'watch', 'createReadStream', 'opendir', 'realpath', 'realpathSync'])
-const FS_WRITES = new Set(['writeFile', 'writeFileSync', 'appendFile', 'appendFileSync', 'rename', 'renameSync', 'mkdir', 'mkdirSync', 'rm', 'rmSync', 'unlink', 'unlinkSync', 'copyFile', 'copyFileSync', 'symlink', 'symlinkSync', 'chmod', 'chmodSync', 'utimes', 'utimesSync', 'createWriteStream', 'mkdtemp', 'mkdtempSync', 'rmdir', 'rmdirSync', 'truncate', 'cp', 'cpSync'])
 const FS_MODULES = new Set(['fs', 'fs/promises', 'node:fs', 'node:fs/promises'])
 const PROCESS_MODULES = new Set(['child_process', 'node:child_process'])
 /* child_process functions that take a shell command line, whose first word is the program. */
 const SHELL_CALLS = new Set(['exec', 'execSync'])
-/* TypeScript's typeToString shortens long types unless it is given this flag. */
-const NO_TRUNCATION = 1
 const PROCESS_CALLS = new Set(['spawn', 'spawnSync', 'execFile', 'execFileSync', 'exec', 'execSync', 'run'])
 const LABEL_MAX = 80
 /* The characters that end a "//" comment in TypeScript. */
@@ -228,6 +227,7 @@ function scanFile(ctx, file, sf) {
       }
     }
   }
+  for (const x of commonJsExports({ K, checker, statements: sf.statements, declared: localKinds })) (x.node ? typed : out.exports).push(x)
   if (typed.length) {
     const symbols = checker.getSymbolAtLocation(typed.map(t => t.node))
     symbols.forEach((sym, i) => {
@@ -235,7 +235,7 @@ function scanFile(ctx, file, sf) {
       let signature = ''
       if (sym) {
         const type = checker.getTypeOfSymbol(sym)
-        if (type) signature = cleanType(checker.typeToString(type, undefined, NO_TRUNCATION))
+        if (type) signature = typeText(checker, type)
       }
       out.exports.push({ name: t.name, kind: t.kind, signature })
     })
@@ -568,8 +568,4 @@ function scanFile(ctx, file, sf) {
     st.kind === K.ImportDeclaration || (st.kind === K.ImportEqualsDeclaration && st.moduleReference.kind === K.ExternalModuleReference) || st.kind === K.ExportDeclaration || st.kind === K.ExportAssignment || isExported(st)
   out.global = file.endsWith('.d.ts') && !sf.statements.some(isModuleStatement)
   return out
-}
-
-function cleanType(s) {
-  return s.replace(/import\("[^"]*"\)\./g, '')
 }

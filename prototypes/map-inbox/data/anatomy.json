@@ -10,15 +10,15 @@
   "summaryBy": "agent",
   "remote": "https://github.com/petekp/anatomy.git",
   "url": "https://github.com/petekp/anatomy",
-  "commit": "392a31e765b968530803735d64d0296cb1d7f391",
+  "commit": "bec70426c3bf0eead6c088bb5fa935ea8875814d",
   "committedOn": "2026-12-01",
-  "files": 50,
+  "files": 53,
   "notShown": [
    {
     "kind": "folder",
     "path": "prototypes/map-inbox/data",
     "files": 7,
-    "bytes": 3930744,
+    "bytes": 3940787,
     "reason": "Data that anatomy build writes",
     "reasonBy": "agent"
    },
@@ -26,7 +26,7 @@
     "kind": "folder",
     "path": "test-repos",
     "files": 1,
-    "bytes": 7225,
+    "bytes": 7987,
     "reason": "The test set of public repositories, run by npm run test-repos",
     "reasonBy": "agent"
    }
@@ -205,12 +205,12 @@
    "path": "adapters/typescript/derive-config.mjs",
    "summary": "Works out a config.json for a repository that has none: its scope, packages and their roles, from the repository's own files at one commit.",
    "summaryBy": "agent",
-   "lines": 131,
+   "lines": 138,
    "language": "javascript",
    "exports": [],
    "git": {
-    "lastChanged": "2026-11-29",
-    "commitsIn90Days": 3
+    "lastChanged": "2026-12-01",
+    "commitsIn90Days": 4
    },
    "entry": true,
    "entryReason": "Run with node to write a first config folder for a repository."
@@ -252,6 +252,28 @@
      "name": "importCall",
      "kind": "function",
      "signature": "(call: any, helpers: any) => void"
+    }
+   ],
+   "git": {
+    "lastChanged": "2026-12-01",
+    "commitsIn90Days": 2
+   }
+  },
+  {
+   "id": "adapters/typescript/lib/commonjs-exports.mjs",
+   "kind": "file",
+   "parent": "adapters/typescript/lib",
+   "name": "commonjs-exports.mjs",
+   "path": "adapters/typescript/lib/commonjs-exports.mjs",
+   "summary": "Lists the exports of a CommonJS file: the names its top-level statements set on module.exports and exports.",
+   "summaryBy": "agent",
+   "lines": 70,
+   "language": "javascript",
+   "exports": [
+    {
+     "name": "commonJsExports",
+     "kind": "function",
+     "signature": "({ K, checker, statements, declared }: { K: any; checker: any; declared: any; statements: any; }) => any[]"
     }
    ],
    "git": {
@@ -479,6 +501,33 @@
    }
   },
   {
+   "id": "adapters/typescript/lib/node-file-calls.mjs",
+   "kind": "file",
+   "parent": "adapters/typescript/lib",
+   "name": "node-file-calls.mjs",
+   "path": "adapters/typescript/lib/node-file-calls.mjs",
+   "summary": "The names of Node's file system functions that read and that write.",
+   "summaryBy": "agent",
+   "lines": 4,
+   "language": "javascript",
+   "exports": [
+    {
+     "name": "FS_READS",
+     "kind": "const",
+     "signature": "Set<string>"
+    },
+    {
+     "name": "FS_WRITES",
+     "kind": "const",
+     "signature": "Set<string>"
+    }
+   ],
+   "git": {
+    "lastChanged": "2026-12-01",
+    "commitsIn90Days": 1
+   }
+  },
+  {
    "id": "adapters/typescript/lib/read-commit.mjs",
    "kind": "file",
    "parent": "adapters/typescript/lib",
@@ -590,7 +639,7 @@
    "path": "adapters/typescript/lib/scan.mjs",
    "summary": "Parses each file in scope and records its imports, its exports with their types, and its calls to programs, files and other outside systems.",
    "summaryBy": "agent",
-   "lines": 575,
+   "lines": 571,
    "language": "javascript",
    "exports": [
     {
@@ -601,7 +650,7 @@
    ],
    "git": {
     "lastChanged": "2026-12-01",
-    "commitsIn90Days": 4
+    "commitsIn90Days": 5
    }
   },
   {
@@ -665,6 +714,38 @@
    ],
    "git": {
     "lastChanged": "2026-11-29",
+    "commitsIn90Days": 1
+   }
+  },
+  {
+   "id": "adapters/typescript/lib/type-text.mjs",
+   "kind": "file",
+   "parent": "adapters/typescript/lib",
+   "name": "type-text.mjs",
+   "path": "adapters/typescript/lib/type-text.mjs",
+   "summary": "Prints a type as TypeScript writes it, for the signature of an export.",
+   "summaryBy": "agent",
+   "lines": 10,
+   "language": "javascript",
+   "exports": [
+    {
+     "name": "NO_TRUNCATION",
+     "kind": "const",
+     "signature": "1"
+    },
+    {
+     "name": "cleanType",
+     "kind": "function",
+     "signature": "(s: any) => any"
+    },
+    {
+     "name": "typeText",
+     "kind": "function",
+     "signature": "(checker: any, type: any) => any"
+    }
+   ],
+   "git": {
+    "lastChanged": "2026-12-01",
     "commitsIn90Days": 1
    }
   },
@@ -2001,12 +2082,12 @@
    "evidence": [
     {
      "path": "adapters/typescript/derive-config.mjs",
-     "line": 81,
+     "line": 88,
      "text": "package.json"
     },
     {
      "path": "adapters/typescript/derive-config.mjs",
-     "line": 130,
+     "line": 137,
      "text": "source.read(path)"
     }
    ]
@@ -2023,12 +2104,12 @@
    "evidence": [
     {
      "path": "adapters/typescript/derive-config.mjs",
-     "line": 67,
+     "line": 74,
      "text": "args.out"
     },
     {
      "path": "adapters/typescript/derive-config.mjs",
-     "line": 68,
+     "line": 75,
      "text": "args.out"
     }
    ]
@@ -2090,6 +2171,22 @@
      "path": "adapters/typescript/lib/call-imports.mjs",
      "line": 3,
      "text": "repoPathOf"
+    }
+   ]
+  },
+  {
+   "from": "adapters/typescript/lib/commonjs-exports.mjs",
+   "to": "adapters/typescript/lib/type-text.mjs",
+   "kind": "import",
+   "via": "import",
+   "items": [
+    "typeText"
+   ],
+   "evidence": [
+    {
+     "path": "adapters/typescript/lib/commonjs-exports.mjs",
+     "line": 3,
+     "text": "typeText"
     }
    ]
   },
@@ -2467,6 +2564,22 @@
   },
   {
    "from": "adapters/typescript/lib/scan.mjs",
+   "to": "adapters/typescript/lib/commonjs-exports.mjs",
+   "kind": "import",
+   "via": "import",
+   "items": [
+    "commonJsExports"
+   ],
+   "evidence": [
+    {
+     "path": "adapters/typescript/lib/scan.mjs",
+     "line": 6,
+     "text": "commonJsExports"
+    }
+   ]
+  },
+  {
+   "from": "adapters/typescript/lib/scan.mjs",
    "to": "adapters/typescript/lib/evidence.mjs",
    "kind": "import",
    "via": "import",
@@ -2479,22 +2592,22 @@
    "evidence": [
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 7,
+     "line": 9,
      "text": "evidenceIn"
     },
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 7,
+     "line": 9,
      "text": "lineIndex"
     },
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 7,
+     "line": 9,
      "text": "lineWith"
     },
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 7,
+     "line": 9,
      "text": "skipTrivia"
     }
    ]
@@ -2510,8 +2623,30 @@
    "evidence": [
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 6,
+     "line": 7,
      "text": "resolveImport"
+    }
+   ]
+  },
+  {
+   "from": "adapters/typescript/lib/scan.mjs",
+   "to": "adapters/typescript/lib/node-file-calls.mjs",
+   "kind": "import",
+   "via": "import",
+   "items": [
+    "FS_READS",
+    "FS_WRITES"
+   ],
+   "evidence": [
+    {
+     "path": "adapters/typescript/lib/scan.mjs",
+     "line": 8,
+     "text": "FS_READS"
+    },
+    {
+     "path": "adapters/typescript/lib/scan.mjs",
+     "line": 8,
+     "text": "FS_WRITES"
     }
    ]
   },
@@ -2530,28 +2665,44 @@
    "evidence": [
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 8,
+     "line": 11,
      "text": "display"
     },
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 8,
+     "line": 11,
      "text": "holesIn"
     },
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 8,
+     "line": 11,
      "text": "isConstant"
     },
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 8,
+     "line": 11,
      "text": "looksLikePath"
     },
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 8,
+     "line": 11,
      "text": "makeResolver"
+    }
+   ]
+  },
+  {
+   "from": "adapters/typescript/lib/scan.mjs",
+   "to": "adapters/typescript/lib/type-text.mjs",
+   "kind": "import",
+   "via": "import",
+   "items": [
+    "typeText"
+   ],
+   "evidence": [
+    {
+     "path": "adapters/typescript/lib/scan.mjs",
+     "line": 10,
+     "text": "typeText"
     }
    ]
   },
@@ -2564,7 +2715,7 @@
    "evidence": [
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 35,
+     "line": 34,
      "text": "typescript/unstable/sync"
     }
    ]
@@ -4876,18 +5027,18 @@
   "counts": {
    "packages": 3,
    "modules": 8,
-   "files": 50,
-   "links": 125,
+   "files": 53,
+   "links": 129,
    "byKind": {
     "call": 4,
-    "import": 99,
+    "import": 103,
     "read": 12,
     "write": 10
    },
    "byVia": {
     "dynamic import": 2,
     "file api": 21,
-    "import": 96,
+    "import": 100,
     "injected fs path": 1,
     "program": 4,
     "reexport": 1
@@ -4913,7 +5064,7 @@
    {
     "kind": "value-not-fixed",
     "path": "adapters/typescript/derive-config.mjs",
-    "line": 67,
+    "line": 74,
     "detail": "path <args.out>"
    },
    {
