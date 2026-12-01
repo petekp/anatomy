@@ -49,7 +49,7 @@ To add descriptions and features, write `.anatomy/descriptions.json` as "4. Writ
 
 ### Work on anatomy itself
 
-Clone this repository and run `npm ci` at its root. It installs the pinned `typescript` and `shiki` packages. Run the command as `node tools/anatomy/anatomy.mjs`.
+Clone this repository and run `npm ci` at its root. It installs the pinned `typescript` and `shiki` packages. Run the command as `node tools/anatomy/anatomy.mjs`. [AGENTS.md](AGENTS.md) says how the repository is laid out, how to check a change and the rules for committing to it, for a person or a coding agent.
 
 ## Docs
 

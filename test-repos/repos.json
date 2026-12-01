@@ -1,0 +1,258 @@
+{
+  "repos": [
+    {
+      "name": "inbox",
+      "url": "https://github.com/petekp/inbox",
+      "commit": "4bfe162d35b28fdc98b854db614bf9cb5b94d834",
+      "shape": "TypeScript in several top-level folders, each with its own tsconfig.json, and a Claude Code plugin. No workspace.",
+      "expect": "pass",
+      "pass": {
+        "minFiles": 300,
+        "links": [
+          {
+            "from": "hooks/mod/claude.ts",
+            "to": "core/domain/conversation.ts",
+            "shows": "a relative import, '../../core/domain/conversation', with no extension"
+          },
+          {
+            "from": "hooks/mod/mod-command-log.ts",
+            "to": "core/runtime/command-store.ts",
+            "shows": "a relative import from hooks/ into core/"
+          }
+        ]
+      }
+    },
+    {
+      "name": "munari",
+      "url": "https://github.com/petekp/munari",
+      "commit": "ca2145eb83eceb8cd2fd73d39ee5689a6e55e984",
+      "shape": "An npm workspace (packages/* and apps/*) whose packages import each other by name, through exports that point at src/.",
+      "expect": "pass",
+      "pass": {
+        "minFiles": 300,
+        "links": [
+          {
+            "from": "packages/react/src/gpu/gpuEngine.ts",
+            "to": "packages/core/src/index.ts",
+            "shows": "an import of the workspace package '@munari/core', whose exports name ./src/index.ts"
+          },
+          {
+            "from": "apps/lab/src/App.tsx",
+            "to": "apps/lab/src/bareMode.ts",
+            "shows": "a relative import, './bareMode'"
+          }
+        ]
+      }
+    },
+    {
+      "name": "zustand",
+      "url": "https://github.com/pmndrs/zustand",
+      "commit": "5d66d53be80363b94491868b41325ea058fd16bb",
+      "shape": "One TypeScript package in src/, with relative imports that end in .ts.",
+      "expect": "pass",
+      "pass": {
+        "minFiles": 15,
+        "maxUnseen": {
+          "target-not-found": 0
+        },
+        "links": [
+          {
+            "from": "src/react.ts",
+            "to": "src/vanilla.ts",
+            "shows": "a relative import, './vanilla.ts'"
+          },
+          {
+            "from": "src/index.ts",
+            "to": "src/react.ts",
+            "shows": "a re-export, export * from './react.ts'"
+          },
+          {
+            "from": "src/middleware.ts",
+            "to": "src/middleware/persist.ts",
+            "shows": "a re-export from './middleware/persist.ts'"
+          }
+        ]
+      }
+    },
+    {
+      "name": "create-t3-turbo",
+      "url": "https://github.com/t3-oss/create-t3-turbo",
+      "commit": "8f945b7bb3bfb3ca8358d48b1ff0214079bc11ee",
+      "shape": "A pnpm workspace with three apps. Each app's tsconfig.json defines the same alias, ~/*, for its own src/ folder.",
+      "expect": "pass",
+      "pass": {
+        "minFiles": 50,
+        "links": [
+          {
+            "from": "apps/nextjs/src/app/layout.tsx",
+            "to": "apps/nextjs/src/env.ts",
+            "shows": "'~/env' through apps/nextjs/tsconfig.json's paths"
+          },
+          {
+            "from": "apps/tanstack-start/src/lib/url.ts",
+            "to": "apps/tanstack-start/src/env.ts",
+            "shows": "'~/env' through apps/tanstack-start/tsconfig.json's paths"
+          },
+          {
+            "from": "apps/expo/src/app/index.tsx",
+            "to": "apps/expo/src/utils/auth.ts",
+            "shows": "'~/utils/auth' through apps/expo/tsconfig.json's paths"
+          },
+          {
+            "from": "apps/nextjs/src/app/_components/posts.tsx",
+            "to": "packages/db/src/schema.ts",
+            "shows": "'@acme/db/schema', a workspace package's subpath export"
+          },
+          {
+            "from": "apps/nextjs/src/app/layout.tsx",
+            "to": "packages/ui/src/theme.tsx",
+            "shows": "'@acme/ui/theme', a workspace package's subpath export"
+          }
+        ],
+        "noLinks": [
+          {
+            "from": "apps/tanstack-start/src/lib/url.ts",
+            "to": "apps/nextjs/src/env.ts",
+            "shows": "'~/env' resolved with another app's alias"
+          },
+          {
+            "from": "apps/nextjs/src/app/layout.tsx",
+            "to": "apps/tanstack-start/src/env.ts",
+            "shows": "'~/env' resolved with another app's alias"
+          }
+        ]
+      }
+    },
+    {
+      "name": "taxonomy",
+      "url": "https://github.com/shadcn-ui/taxonomy",
+      "commit": "298a8857c7128a0d121e7f699dfd729f23b3966d",
+      "shape": "A Next.js app with one tsconfig.json at the root that maps the alias @/* to the root.",
+      "expect": "pass",
+      "pass": {
+        "minFiles": 100,
+        "links": [
+          {
+            "from": "app/(dashboard)/dashboard/page.tsx",
+            "to": "lib/session.ts",
+            "shows": "'@/lib/session' through the @/* alias"
+          },
+          {
+            "from": "app/(dashboard)/dashboard/page.tsx",
+            "to": "components/post-item.tsx",
+            "shows": "'@/components/post-item' through the @/* alias"
+          },
+          {
+            "from": "components/post-item.tsx",
+            "to": "components/ui/skeleton.tsx",
+            "shows": "'@/components/ui/skeleton' through the @/* alias"
+          }
+        ]
+      }
+    },
+    {
+      "name": "execa",
+      "url": "https://github.com/sindresorhus/execa",
+      "commit": "6f856d55bd3ea8b3f240a7fc4502d2ac50697eec",
+      "shape": "Plain JavaScript, ES modules in lib/ with relative imports that end in .js. Its only tsconfig.json covers index.d.ts at the root.",
+      "expect": "fail",
+      "failsAt": "check",
+      "knownFailure": "anatomy init reads the scope from tsconfig.json's files, which names only index.d.ts, so lib/ is left out. anatomy build then makes index.d.ts a package with a module whose path is empty, which anatomy check rejects against the schema.",
+      "pass": {
+        "minFiles": 100,
+        "maxUnseen": {
+          "target-not-found": 0
+        },
+        "links": [
+          {
+            "from": "lib/methods/main-async.js",
+            "to": "lib/arguments/command.js",
+            "shows": "a relative import, '../arguments/command.js'"
+          },
+          {
+            "from": "lib/methods/main-async.js",
+            "to": "lib/ipc/methods.js",
+            "shows": "a relative import, '../ipc/methods.js'"
+          }
+        ]
+      }
+    },
+    {
+      "name": "chalk",
+      "url": "https://github.com/chalk/chalk",
+      "commit": "72110019e147683f60e13fa0ff5c14a0c27cd9fe",
+      "shape": "Plain JavaScript, ES modules in source/, which import vendored code through package.json's imports field, as '#ansi-styles'.",
+      "expect": "fail",
+      "failsAt": "map",
+      "knownFailure": "The TypeScript adapter does not read package.json's imports field, so import supportsColor from '#supports-color' and import ansiStyles from '#ansi-styles' draw no link. source/index.js reaches ansi-styles only through a separate relative re-export.",
+      "pass": {
+        "minFiles": 4,
+        "links": [
+          {
+            "from": "source/index.js",
+            "to": "source/utilities.js",
+            "shows": "a relative import, './utilities.js'"
+          },
+          {
+            "from": "source/index.js",
+            "to": "source/vendor/supports-color/index.js",
+            "shows": "'#supports-color' through package.json's imports field, the only statement that loads it"
+          }
+        ]
+      }
+    },
+    {
+      "name": "express",
+      "url": "https://github.com/expressjs/express",
+      "commit": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+      "shape": "Plain JavaScript in CommonJS: lib/ files load each other with require().",
+      "expect": "fail",
+      "failsAt": "map",
+      "knownFailure": "The TypeScript adapter does not read require() calls, so a CommonJS repository gets a Map with files and no links between them. Nothing goes in unseen either, so the Map looks complete.",
+      "pass": {
+        "minFiles": 6,
+        "links": [
+          {
+            "from": "lib/express.js",
+            "to": "lib/application.js",
+            "shows": "require('./application')"
+          },
+          {
+            "from": "lib/express.js",
+            "to": "lib/request.js",
+            "shows": "require('./request')"
+          }
+        ]
+      }
+    },
+    {
+      "name": "changesets",
+      "url": "https://github.com/changesets/changesets",
+      "commit": "e7b07117723c9c24568a48a35638aa582958315e",
+      "shape": "A pnpm workspace of about 20 packages that import each other by name. Each package's exports names only build output in dist/, which Git does not hold.",
+      "expect": "fail",
+      "failsAt": "check",
+      "knownFailure": "A default import of a workspace package, as import color from \"@changesets/color\", gets evidence text that names neither its item, default, nor the target file, so anatomy check rejects it. Also, an import of a workspace package whose exports name only build output in dist/, which Git does not hold, draws no link and goes in unseen as target-not-found.",
+      "pass": {
+        "minFiles": 60,
+        "links": [
+          {
+            "from": "packages/assemble-release-plan/src/index.ts",
+            "to": "packages/assemble-release-plan/src/apply-links.ts",
+            "shows": "a relative import, './apply-links.ts'"
+          },
+          {
+            "from": "packages/apply-release-plan/src/index.ts",
+            "to": "packages/config/src/index.ts",
+            "shows": "'@changesets/config', a workspace package"
+          },
+          {
+            "from": "packages/assemble-release-plan/src/index.ts",
+            "to": "packages/errors/src/index.ts",
+            "shows": "'@changesets/errors', a workspace package"
+          }
+        ]
+      }
+    }
+  ]
+}
