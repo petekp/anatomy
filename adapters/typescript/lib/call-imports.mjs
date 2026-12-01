@@ -10,7 +10,20 @@ export function importCall(call, helpers) {
     if (literal(args[0]) !== null) addImport(literal(args[0]), [], { dynamic: true }, call)
     else if (args[0]) dynamicImport(args[0], call, helpers)
   }
-  if (call.expression.kind === K.Identifier && call.expression.text === 'require' && args.length === 1) requireCall(call, args[0], helpers)
+  const isRequire = call.expression.kind === K.Identifier && call.expression.text === 'require' && args.length === 1
+  if (isRequire && !declaredInFile(call.expression, helpers.ctx.checker)) requireCall(call, args[0], helpers)
+}
+
+function declaredInFile(id, checker) {
+  let file = id
+  while (file.parent) file = file.parent
+  let symbol = null
+  try {
+    symbol = checker.getSymbolAtLocation([id])[0] ?? null
+  } catch {
+    symbol = null
+  }
+  return (symbol?.declarations ?? []).some(d => d.path === file.fileName)
 }
 
 /* import(url) with a URL the code builds: the file it names, when a build writes that file from a source file in scope. */
