@@ -1,6 +1,6 @@
 {
   "name": "@petepetrash/anatomy",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A map of how a codebase fits together, for engineers who direct coding agents.",
   "license": "MIT",
   "homepage": "https://anatomy.pete.design",

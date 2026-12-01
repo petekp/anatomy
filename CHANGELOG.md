@@ -1,0 +1,46 @@
+# Changelog
+
+## 0.2.0
+
+**anatomy now reads CommonJS, code at the repository root and more import styles, so Maps of JavaScript projects show many more files and links. After updating, run `anatomy build` again before `anatomy check`.**
+
+### Highlights
+
+- **CommonJS links and exports.** `require('./x')` and `import x = require('./x')` now draw links. A CommonJS file lists its exports, from `module.exports` and `exports.name`, and a link's items name the ones it takes.
+- **Code at the repository root.** `anatomy init` now puts code files at the root in scope. A project whose code is only a root `index.js` gets a Map, where 0.1.0 stopped with "No code file in the commit sits in a folder".
+- **More imports resolve.** Imports through `package.json` `imports` (`#name`), imports of `.d.ts` files, and imports of a workspace package whose `exports` point at unbuilt `dist/` output now reach the right file.
+- **`check` rebuilds and compares.** `anatomy check` builds the data again from a fresh run of the adapter, and fails when it differs from your data. It names the first field that differs. Data built by 0.1.0 fails this check, so run `anatomy build` again after updating.
+- **`check` fails on stale path names.** Each `pathNames` or `pathsPassedIn` entry in `.anatomy/descriptions.json` that matches no path in the data now fails `anatomy check`, which lists it. Remove or fix those entries.
+
+### Also
+
+- `anatomy init` leaves out tsd type tests, in `test-d/` folders and `.test-d.` files.
+- `anatomy init` no longer takes its scope from a `tsconfig.json` that lists only `files`, which had left most of a project's code off the Map.
+- Files at the repository root now sit in a package `.`, titled "top level". Before, `anatomy build` wrote data the schema rejected for such a file.
+- `anatomy check` accepts evidence that names the other end by its package name, an `imports` key or a `tsconfig.json` `paths` key, as a default import's line does.
+- `anatomy docs` lists the two new pages of the data format, `docs/codebase-document.md` and `docs/links.md`.
+
+### Update
+
+In your repository, build the data again with this version and check it. `@latest` makes npx fetch 0.2.0 even when it has 0.1.0 cached.
+
+```
+npx --yes @petepetrash/anatomy@latest build
+npx --yes @petepetrash/anatomy@latest check
+```
+
+The config and data formats are unchanged: `anatomy.codebase/0.4` and `anatomy.adapter/0.2`.
+
+<details>
+<summary>Under the hood</summary>
+
+- The TypeScript adapter is at version 0.5.0. Its README lists the new rules.
+- A `#name` import whose target is a library counts as an import of that library, so it matches a system's `imports`.
+- A `require` call counts as CommonJS only when the file does not declare `require` itself.
+- An `imports` or `paths` key counts as evidence only when its target leads to the linked file, and `paths` follows `tsconfig.json` `extends`.
+- `anatomy check` runs the adapter under the Node that runs anatomy, not the first `node` on `PATH`.
+- `anatomy check` says where two differing strings first differ.
+- `docs/format.md` is split into `format.md`, `codebase-document.md` and `links.md`.
+- `npm run test-repos` first packs the npm package, installs it and runs every command from it, so a file missing from the package fails CI. It then runs anatomy on nine public repositories at pinned commits, on each pull request that touches code.
+
+</details>
