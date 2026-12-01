@@ -13,7 +13,7 @@ import { layout } from '../../tools/anatomy/lib/layout.mjs'
 import { byCodeUnit } from './lib/evidence.mjs'
 import { gitSource } from './lib/git-source.mjs'
 import { importRules, normalize } from './lib/import-rules.mjs'
-import { packagesOf } from './lib/read-commit.mjs'
+import { isIncluded, packagesOf } from './lib/read-commit.mjs'
 import { CODE_EXTENSIONS, DEFAULT_EXCLUDE, matches } from './lib/scope.mjs'
 
 const COMMAND = ['node', 'adapters/typescript/adapter.mjs', '--repo', '{repo}', '--commit', '{commit}', '--config', '{config}', '--out', '{out}']
@@ -39,7 +39,7 @@ for (const line of rules.notRead) console.error(`Not read: ${line}`)
 const name = basename(repo).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
 if (!name) { console.error(`The folder name ${basename(repo)} has no letter or digit to name the config by.`); process.exit(1) }
 const roots = rules.includedRoots()
-/* include holds path prefixes, and the empty prefix is not allowed, so the whole repository is written as its top-level
+/* include holds files and folders, and an empty entry is not allowed, so the whole repository is written as its top-level
    folders that hold code, and each code file at the root by its own path. */
 /* A root file that configures a tool, such as next.config.mjs or vitest.config.ts, holds no code of the project. */
 const TOOL_CONFIG = /\.config\.[cm]?[jt]s$/
@@ -53,7 +53,7 @@ const include = roots.includes('') || !roots.length ? topFolders() : roots.filte
 if (!include.length) { console.error('No code file in the commit sits in a folder, so the config would have nothing in scope.'); process.exit(1) }
 const config = { name, title: name.charAt(0).toUpperCase() + name.slice(1), include, exclude: DEFAULT_EXCLUDE }
 
-const scoped = source.files.filter(f => config.include.some(p => f === p || f.startsWith(p)) && CODE_EXTENSIONS.some(e => f.endsWith(e)) && !matches(config.exclude, f))
+const scoped = source.files.filter(f => isIncluded(config.include, f) && CODE_EXTENSIONS.some(e => f.endsWith(e)) && !matches(config.exclude, f))
 const generated = generatedFiles(scoped)
 const files = scoped.filter(f => !(f in generated))
 const generatedFrom = Object.fromEntries(Object.entries(generated).filter(([, from]) => from))
@@ -120,7 +120,8 @@ function roles(lay) {
   const out = {}
   for (const p of lay.packages) {
     const inPackage = lay.modules.filter(m => m.parent === p).flatMap(m => m.files)
-    const pkg = source.files.includes(`${p}/package.json`) ? readJson(`${p}/package.json`) : null
+    const manifest = p === '.' ? 'package.json' : `${p}/package.json`
+    const pkg = source.files.includes(manifest) ? readJson(manifest) : null
     let role = null
     if (inPackage.length && inPackage.every(f => f.endsWith('.d.ts'))) role = 'types'
     else if (pkg?.bin) role = 'cli'

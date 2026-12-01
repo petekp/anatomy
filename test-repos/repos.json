@@ -131,6 +131,9 @@
       "expect": "pass",
       "pass": {
         "minFiles": 100,
+        "roles": [
+          { "package": ".", "role": "app", "shows": "the dev script in package.json, which sits at the root beside middleware.ts" }
+        ],
         "links": [
           {
             "from": "app/(dashboard)/dashboard/page.tsx",

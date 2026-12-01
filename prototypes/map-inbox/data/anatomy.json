@@ -10,15 +10,15 @@
   "summaryBy": "agent",
   "remote": "https://github.com/petekp/anatomy.git",
   "url": "https://github.com/petekp/anatomy",
-  "commit": "bec70426c3bf0eead6c088bb5fa935ea8875814d",
+  "commit": "c355748eb2da09ff2ba6060cf6a1bc657f617b4f",
   "committedOn": "2026-12-01",
-  "files": 53,
+  "files": 54,
   "notShown": [
    {
     "kind": "folder",
     "path": "prototypes/map-inbox/data",
     "files": 7,
-    "bytes": 3940787,
+    "bytes": 3943885,
     "reason": "Data that anatomy build writes",
     "reasonBy": "agent"
    },
@@ -26,7 +26,7 @@
     "kind": "folder",
     "path": "test-repos",
     "files": 1,
-    "bytes": 7987,
+    "bytes": 9651,
     "reason": "The test set of public repositories, run by npm run test-repos",
     "reasonBy": "agent"
    }
@@ -205,12 +205,12 @@
    "path": "adapters/typescript/derive-config.mjs",
    "summary": "Works out a config.json for a repository that has none: its scope, packages and their roles, from the repository's own files at one commit.",
    "summaryBy": "agent",
-   "lines": 138,
+   "lines": 139,
    "language": "javascript",
    "exports": [],
    "git": {
     "lastChanged": "2026-12-01",
-    "commitsIn90Days": 4
+    "commitsIn90Days": 6
    },
    "entry": true,
    "entryReason": "Run with node to write a first config folder for a repository."
@@ -267,7 +267,7 @@
    "path": "adapters/typescript/lib/commonjs-exports.mjs",
    "summary": "Lists the exports of a CommonJS file: the names its top-level statements set on module.exports and exports.",
    "summaryBy": "agent",
-   "lines": 70,
+   "lines": 83,
    "language": "javascript",
    "exports": [
     {
@@ -278,7 +278,7 @@
    ],
    "git": {
     "lastChanged": "2026-12-01",
-    "commitsIn90Days": 2
+    "commitsIn90Days": 3
    }
   },
   {
@@ -535,7 +535,7 @@
    "path": "adapters/typescript/lib/read-commit.mjs",
    "summary": "Reads one commit with the TypeScript compiler and returns its adapter document.",
    "summaryBy": "agent",
-   "lines": 52,
+   "lines": 55,
    "language": "javascript",
    "exports": [
     {
@@ -547,6 +547,11 @@
      "name": "inScope",
      "kind": "function",
      "signature": "(config: any, path: any) => any"
+    },
+    {
+     "name": "isIncluded",
+     "kind": "function",
+     "signature": "(include: any, path: any) => any"
     },
     {
      "name": "packagesOf",
@@ -561,7 +566,7 @@
    ],
    "git": {
     "lastChanged": "2026-12-01",
-    "commitsIn90Days": 5
+    "commitsIn90Days": 6
    }
   },
   {
@@ -1716,6 +1721,28 @@
    }
   },
   {
+   "id": "tools/check-scope.mjs",
+   "kind": "file",
+   "parent": "tools/(top level)",
+   "name": "check-scope.mjs",
+   "path": "tools/check-scope.mjs",
+   "summary": "Says whether a path is in the config's scope: under an include entry, outside every exclude pattern, and not generated.",
+   "summaryBy": "agent",
+   "lines": 8,
+   "language": "javascript",
+   "exports": [
+    {
+     "name": "inScope",
+     "kind": "function",
+     "signature": "(config: any, path: any) => any"
+    }
+   ],
+   "git": {
+    "lastChanged": "2026-12-01",
+    "commitsIn90Days": 1
+   }
+  },
+  {
    "id": "tools/check.mjs",
    "kind": "file",
    "parent": "tools/(top level)",
@@ -1723,12 +1750,12 @@
    "path": "tools/check.mjs",
    "summary": "Checks a codebase or adapter document against the schema and the repository. It also reruns an adapter to check that it writes the same bytes each time.",
    "summaryBy": "agent",
-   "lines": 394,
+   "lines": 389,
    "language": "javascript",
    "exports": [],
    "git": {
     "lastChanged": "2026-12-01",
-    "commitsIn90Days": 5
+    "commitsIn90Days": 6
    },
    "entry": true,
    "entryReason": "Run with node to check an adapter or a codebase document."
@@ -1773,7 +1800,7 @@
     "<out>",
     "<out>/data",
     "<out>/index.html",
-    "<p>/package.json or <p>",
+    "<p>/package.json or <p> or 1 more",
     "<require.resolve()>",
     "<tmpdir()>/anatomy-",
     "<tmpdir()>/anatomy-check-",
@@ -1861,7 +1888,7 @@
      "name": "package.json files, read from the commit through Git",
      "by": "agent",
      "paths": [
-      "<p>/package.json or <p>"
+      "<p>/package.json or <p> or 1 more"
      ]
     },
     {
@@ -2032,9 +2059,15 @@
    "kind": "import",
    "via": "import",
    "items": [
+    "isIncluded",
     "packagesOf"
    ],
    "evidence": [
+    {
+     "path": "adapters/typescript/derive-config.mjs",
+     "line": 16,
+     "text": "isIncluded"
+    },
     {
      "path": "adapters/typescript/derive-config.mjs",
      "line": 16,
@@ -2076,7 +2109,7 @@
    "kind": "read",
    "via": "injected fs path",
    "items": [
-    "<p>/package.json or <p>"
+    "<p>/package.json or <p> or 1 more"
    ],
    "inferred": true,
    "evidence": [
@@ -2087,7 +2120,7 @@
     },
     {
      "path": "adapters/typescript/derive-config.mjs",
-     "line": 137,
+     "line": 138,
      "text": "source.read(path)"
     }
    ]
@@ -4664,42 +4697,42 @@
    "evidence": [
     {
      "path": "tools/check.mjs",
-     "line": 30,
+     "line": 31,
      "text": "docs"
     },
     {
      "path": "tools/check.mjs",
-     "line": 48,
+     "line": 49,
      "text": "readFileSync(SCHEMA_PATH, 'utf8')"
     },
     {
      "path": "tools/check.mjs",
-     "line": 120,
+     "line": 121,
      "text": "config.json"
     },
     {
      "path": "tools/check.mjs",
-     "line": 123,
+     "line": 124,
      "text": "descriptions.json"
     },
     {
      "path": "tools/check.mjs",
-     "line": 124,
+     "line": 125,
      "text": "existsSync(descPath)"
     },
     {
      "path": "tools/check.mjs",
-     "line": 338,
+     "line": 333,
      "text": "mkdtempSync"
     },
     {
      "path": "tools/check.mjs",
-     "line": 355,
+     "line": 350,
      "text": "existsSync(out)"
     },
     {
      "path": "tools/check.mjs",
-     "line": 375,
+     "line": 370,
      "text": "args.data"
     }
    ]
@@ -4717,22 +4750,22 @@
    "evidence": [
     {
      "path": "tools/check.mjs",
-     "line": 338,
+     "line": 333,
      "text": "mkdtempSync"
     },
     {
      "path": "tools/check.mjs",
-     "line": 338,
+     "line": 333,
      "text": "tmpdir()"
     },
     {
      "path": "tools/check.mjs",
-     "line": 344,
+     "line": 339,
      "text": "mkdirSync(temp)"
     },
     {
      "path": "tools/check.mjs",
-     "line": 360,
+     "line": 355,
      "text": "rmSync(dir, { recursive: true, force: true })"
     }
    ]
@@ -4826,6 +4859,22 @@
      "path": "tools/check.mjs",
      "line": 27,
      "text": "checkPathNames"
+    }
+   ]
+  },
+  {
+   "from": "tools/check.mjs",
+   "to": "tools/check-scope.mjs",
+   "kind": "import",
+   "via": "import",
+   "items": [
+    "inScope"
+   ],
+   "evidence": [
+    {
+     "path": "tools/check.mjs",
+     "line": 28,
+     "text": "inScope"
     }
    ]
   }
@@ -5027,18 +5076,18 @@
   "counts": {
    "packages": 3,
    "modules": 8,
-   "files": 53,
-   "links": 129,
+   "files": 54,
+   "links": 130,
    "byKind": {
     "call": 4,
-    "import": 103,
+    "import": 104,
     "read": 12,
     "write": 10
    },
    "byVia": {
     "dynamic import": 2,
     "file api": 21,
-    "import": 100,
+    "import": 101,
     "injected fs path": 1,
     "program": 4,
     "reexport": 1
@@ -5214,19 +5263,19 @@
    {
     "kind": "value-not-fixed",
     "path": "tools/check.mjs",
-    "line": 350,
+    "line": 345,
     "detail": "program <cmd>"
    },
    {
     "kind": "value-not-fixed",
     "path": "tools/check.mjs",
-    "line": 360,
+    "line": 355,
     "detail": "path <mkdtempSync()>"
    },
    {
     "kind": "value-not-fixed",
     "path": "tools/check.mjs",
-    "line": 375,
+    "line": 370,
     "detail": "path <args.data>"
    }
   ]

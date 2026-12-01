@@ -25,6 +25,7 @@ import { checkEvidence } from './check-evidence.mjs'
 import { compareWithData, firstDifference } from './check-fresh-build.mjs'
 import { gitReader, splitLines } from './check-git.mjs'
 import { checkPathNames } from './check-path-names.mjs'
+import { inScope } from './check-scope.mjs'
 
 const USAGE = "Usage: node tools/check.mjs --data <file.json> [--repo <path>] [--config <folder>] | --adapter '<command>' [--data <file.json>] [--repo <path>] [--config <folder>] [--runs <n>]"
 const SCHEMA_PATH = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'anatomy.schema.json')
@@ -124,12 +125,6 @@ function loadConfig(folder) {
   const descriptions = existsSync(descPath) ? JSON.parse(readFileSync(descPath, 'utf8')) : {}
   return { config, systems, descriptions }
 }
-/* An exclude pattern matches when "/" plus the path contains it, so "/dist/" also matches a dist folder at the root. */
-function inScope(config, path) {
-  return config.include.some(p => path === p || path.startsWith(p)) && !(config.exclude ?? []).some(p => ('/' + path).includes(p)) &&
-    !(config.generated ?? []).includes(path)
-}
-
 function checkConfig(cfg, label) {
   const errors = []
   validate({ $ref: '#/$defs/config' }, cfg.config, '', errors)

@@ -16,18 +16,26 @@ export function commonJsExports({ K, checker, statements, declared }) {
   const holds = new Map()
   if (!declared.has('exports')) holds.set('exports', 0)
   if (!declared.has('module')) holds.set('module.exports', 0)
+  const WRAPPERS = [K.ParenthesizedExpression, K.AsExpression, K.NonNullExpression, K.SatisfiesExpression, K.TypeAssertionExpression]
+  const unwrap = n => { while (WRAPPERS.includes(n.kind)) n = n.expression; return n }
+  const SETS = [K.EqualsToken, K.BarBarEqualsToken, K.QuestionQuestionEqualsToken, K.AmpersandAmpersandEqualsToken]
   const isFunction = v => v.kind === K.ArrowFunction || v.kind === K.FunctionExpression
   const kindOf = v => (isFunction(v) ? 'function' : v.kind === K.ClassExpression ? 'class' : v.kind === K.Identifier ? declared.get(v.text)?.kind ?? 'const' : 'const')
-  const holder = n => (n.kind === K.Identifier ? n.text : n.kind === K.PropertyAccessExpression && n.expression.kind === K.Identifier && n.expression.text === 'module' && n.name.text === 'exports' ? 'module.exports' : null)
-  const objectOf = n => {
+  const holder = node => {
+    const n = unwrap(node)
+    const parent = n.kind === K.PropertyAccessExpression ? unwrap(n.expression) : null
+    return n.kind === K.Identifier ? n.text : parent?.kind === K.Identifier && parent.text === 'module' && n.name.text === 'exports' ? 'module.exports' : null
+  }
+  const objectOf = node => {
+    const n = unwrap(node)
     const left = n.kind === K.BinaryExpression && (n.operatorToken.kind === K.BarBarToken || n.operatorToken.kind === K.QuestionQuestionToken) ? n.left : n
     return holds.get(holder(left))
   }
   const fresh = entries => objects.push(new Map(entries.map(e => [e.name, e]))) - 1
 
   for (const st of statements) {
-    if (st.kind === K.ExpressionStatement) assign(st.expression, null)
-    else if (st.kind === K.VariableStatement) for (const d of st.declarationList.declarations) if (d.name.kind === K.Identifier && d.initializer && !['exports', 'module'].includes(d.name.text)) assign(d.initializer, d.name.text)
+    if (st.kind === K.ExpressionStatement) assign(unwrap(st.expression), null)
+    else if (st.kind === K.VariableStatement) for (const d of st.declarationList.declarations) if (d.name.kind === K.Identifier && d.initializer && !['exports', 'module'].includes(d.name.text)) assign(unwrap(d.initializer), d.name.text)
   }
   return [...objects[holds.get('module.exports') ?? -1]?.values() ?? []]
 
@@ -36,7 +44,12 @@ export function commonJsExports({ K, checker, statements, declared }) {
   function assign(expression, declaredName) {
     const targets = []
     let value = expression
-    while (value.kind === K.BinaryExpression && value.operatorToken.kind === K.EqualsToken) { targets.push(value.left); value = value.right }
+    while (value.kind === K.BinaryExpression && SETS.includes(value.operatorToken.kind)) {
+      const left = unwrap(value.left)
+      if (value.operatorToken.kind !== K.EqualsToken && holder(left) !== null) return
+      targets.push(left)
+      value = unwrap(value.right)
+    }
     const heldObject = objectOf(value)
     const followable = heldObject !== undefined || value.kind === K.ObjectLiteralExpression
     if (!targets.length && !(declaredName && followable)) return

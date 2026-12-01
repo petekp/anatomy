@@ -76,6 +76,7 @@
     "tools/check-fresh-build.mjs": "Checks that the data matches what the adapter writes now: anatomy build on a fresh run must give the data's bytes, and a failure names the first field that differs.",
     "tools/check-git.mjs": "Reads the repository at a commit through Git for the checker, never its working files, and splits a file's text into lines.",
     "tools/check-path-names.mjs": "Checks that each path in links to the files store has one name, and that each pathNames and pathsPassedIn entry in descriptions.json matches a path.",
+    "tools/check-scope.mjs": "Says whether a path is in the config's scope: under an include entry, outside every exclude pattern, and not generated.",
     "tools/check.mjs": "Checks a codebase or adapter document against the schema and the repository. It also reruns an adapter to check that it writes the same bytes each time.",
     "store:files": "What anatomy's commands read and write on this machine: config folders, documents, the Map's data and temporary folders.",
     "ext:git": "Git, which the adapter, anatomy build and the checker run to read a commit without touching the working files.",
@@ -159,7 +160,7 @@
     {
       "name": "package.json files, read from the commit through Git",
       "paths": [
-        "<p>/package.json or <p>"
+        "<p>/package.json or <p> or 1 more"
       ]
     },
     {

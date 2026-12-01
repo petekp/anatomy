@@ -11,6 +11,7 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 const ANATOMY_ROOT = resolve(HERE, '..')
 const ANATOMY = join(ANATOMY_ROOT, 'tools', 'anatomy', 'anatomy.mjs')
 const DEFAULT_CACHE = join(ANATOMY_ROOT, '.scratch', 'test-repos')
+const REQUIREMENTS = ['minFiles', 'links', 'noLinks', 'exports', 'roles', 'maxUnseen']
 const USAGE = 'Usage: node test-repos/run.mjs [--cache <folder>] [--only <name,name>]'
 
 const { values: args } = parseArgs({ options: { cache: { type: 'string' }, only: { type: 'string' }, help: { type: 'boolean', short: 'h' } } })
@@ -83,21 +84,41 @@ function builtDocument(config) {
 /* Each part of a repository's pass that the codebase document does not meet, as a sentence. */
 function unmet(pass, doc) {
   const out = []
+  const unknownKeys = Object.keys(pass).filter(k => !REQUIREMENTS.includes(k))
+  if (unknownKeys.length) out.push(`pass has the unknown key ${unknownKeys.join(', ')}, which checks nothing. The keys are ${REQUIREMENTS.join(', ')}.`)
+  if (!Number.isInteger(pass.minFiles)) out.push('pass.minFiles is not a whole number, so the Map has no least size.')
   if (doc.repo.files < pass.minFiles) out.push(`The Map has ${doc.repo.files} file${doc.repo.files === 1 ? '' : 's'}, fewer than ${pass.minFiles}.`)
   const linked = new Set(doc.links.map(l => l.from + '\n' + l.to))
+  const files = new Set(doc.nodes.filter(n => n.kind === 'file').map(n => n.id))
+  const notFiles = (paths, shows) => [...new Set(paths)].filter(p => !files.has(p)).map(p => `${p} is not a file on the Map. Expected from ${shows}.`)
   const exportsOf = path => new Set((doc.nodes.find(n => n.id === path)?.exports ?? []).map(x => x.name))
   for (const l of pass.links ?? []) {
+    if (l.items?.length === 0) out.push(`The link from ${l.from} to ${l.to} lists no items, so its items check nothing. Remove items, or name them.`)
+    const absent = notFiles([l.from, l.to], l.shows)
+    if (absent.length) { out.push(...absent); continue }
     const link = doc.links.find(e => e.from === l.from && e.to === l.to)
     if (!link) { out.push(`No link from ${l.from} to ${l.to}. Expected from ${l.shows}.`); continue }
     const missing = (l.items ?? []).filter(i => !link.items.includes(i) || !exportsOf(l.to).has(i))
     if (missing.length) out.push(`The link from ${l.from} to ${l.to} lacks the item${missing.length === 1 ? '' : 's'} ${missing.join(', ')}, or ${l.to} does not export ${missing.length === 1 ? 'it' : 'them'}. Expected from ${l.shows}.`)
   }
   for (const e of pass.exports ?? []) {
+    if (!e.names?.length) { out.push(`The exports requirement for ${e.file} lists no names, so it checks nothing.`); continue }
+    const absent = notFiles([e.file], e.shows)
+    if (absent.length) { out.push(...absent); continue }
     const have = exportsOf(e.file)
     const missing = e.names.filter(n => !have.has(n))
     if (missing.length) out.push(`${e.file} lists no export named ${missing.join(', ')}. Expected from ${e.shows}.`)
   }
-  for (const l of pass.noLinks ?? []) if (linked.has(l.from + '\n' + l.to)) out.push(`A link from ${l.from} to ${l.to}, which means ${l.shows}.`)
+  for (const r of pass.roles ?? []) {
+    if (!r.package || !r.role) { out.push('A roles requirement needs a package and a role.'); continue }
+    const role = doc.nodes.find(n => n.kind === 'package' && n.id === r.package)?.role
+    if (role !== r.role) out.push(`The package ${r.package} has ${role === undefined ? 'no node' : 'the role ' + role}, not ${r.role}. Expected from ${r.shows}.`)
+  }
+  for (const l of pass.noLinks ?? []) {
+    const absent = notFiles([l.from, l.to], l.shows)
+    out.push(...absent)
+    if (!absent.length && linked.has(l.from + '\n' + l.to)) out.push(`A link from ${l.from} to ${l.to}, which means ${l.shows}.`)
+  }
   for (const [kind, max] of Object.entries(pass.maxUnseen ?? {})) {
     const n = doc.extraction.unseen.filter(u => u.kind === kind).length
     if (n > max) out.push(`${n} unseen entries of kind ${kind}, more than ${max}.`)

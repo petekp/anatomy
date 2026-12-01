@@ -67,7 +67,7 @@ The config folder holds two files that an agent writes and commits with the repo
 - `tagline` is optional: one short line on what the product is, which the Map's header shows beside `title`.
 - `note` is optional: a short sentence the header shows after the tagline. Use it to say something a visitor needs about this Map, such as that it shows the tool's own code.
 - `url` is optional: the repository's web page, such as `https://github.com/owner/repo`. The Map's header links to it. It holds no user name or password.
-- `include` lists path prefixes. A file is in scope when its path starts with one of them.
+- `include` lists files and folders. An entry that names a file matches only that file. An entry that names a folder matches every path under it, and may end in `/`.
 - `exclude` lists text. A file is out of scope when `/` followed by its path contains any of it, such as `/dist/`, `.test.` or `_test.go`. So `/tools/` also matches a `tools` folder at the root.
 - `generated` lists files a script builds. They are out of scope. When the adapter knows which files one is built from, it links the generated file's importers to those files. Such a link has `via: generated` and is not `inferred`: the importer's statement names the generated file, and the config names its sources. Its evidence is the import line.
 - `packages` gives a package its `role`, and an optional `title`. Each key must be a package the codebase document has: a folder the adapter reports, a top-level folder, or `.` for files at the root, as [Nodes](codebase-document.md#nodes) says.
