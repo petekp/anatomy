@@ -10,15 +10,15 @@
   "summaryBy": "agent",
   "remote": "https://github.com/petekp/anatomy.git",
   "url": "https://github.com/petekp/anatomy",
-  "commit": "a42926107acc246ffe8176d58eb3860108a6ef5c",
-  "committedOn": "2026-11-30",
-  "files": 44,
+  "commit": "392a31e765b968530803735d64d0296cb1d7f391",
+  "committedOn": "2026-12-01",
+  "files": 50,
   "notShown": [
    {
     "kind": "folder",
     "path": "prototypes/map-inbox/data",
     "files": 7,
-    "bytes": 3929491,
+    "bytes": 3930744,
     "reason": "Data that anatomy build writes",
     "reasonBy": "agent"
    },
@@ -238,6 +238,28 @@
    }
   },
   {
+   "id": "adapters/typescript/lib/call-imports.mjs",
+   "kind": "file",
+   "parent": "adapters/typescript/lib",
+   "name": "call-imports.mjs",
+   "path": "adapters/typescript/lib/call-imports.mjs",
+   "summary": "Records the imports a call makes while the program runs: import() of a name or of a URL the code builds, and CommonJS require().",
+   "summaryBy": "agent",
+   "lines": 64,
+   "language": "javascript",
+   "exports": [
+    {
+     "name": "importCall",
+     "kind": "function",
+     "signature": "(call: any, helpers: any) => void"
+    }
+   ],
+   "git": {
+    "lastChanged": "2026-12-01",
+    "commitsIn90Days": 2
+   }
+  },
+  {
    "id": "adapters/typescript/lib/document.mjs",
    "kind": "file",
    "parent": "adapters/typescript/lib",
@@ -341,7 +363,7 @@
    "path": "adapters/typescript/lib/import-rules.mjs",
    "summary": "Reads each tsconfig.json's paths and each workspace package's name and exports, so imports resolve as the repository's own tools resolve them.",
    "summaryBy": "agent",
-   "lines": 283,
+   "lines": 352,
    "language": "javascript",
    "exports": [
     {
@@ -361,8 +383,30 @@
     }
    ],
    "git": {
-    "lastChanged": "2026-11-29",
-    "commitsIn90Days": 1
+    "lastChanged": "2026-12-01",
+    "commitsIn90Days": 4
+   }
+  },
+  {
+   "id": "adapters/typescript/lib/import-target.mjs",
+   "kind": "file",
+   "parent": "adapters/typescript/lib",
+   "name": "import-target.mjs",
+   "path": "adapters/typescript/lib/import-target.mjs",
+   "summary": "Resolves an import's module name to a file in scope, a system or an outside library, or records in unseen why it names nothing the adapter can read.",
+   "summaryBy": "agent",
+   "lines": 55,
+   "language": "javascript",
+   "exports": [
+    {
+     "name": "resolveImport",
+     "kind": "function",
+     "signature": "(ctx: any, from: any, spec: any, lineAt: any) => { kind: string; system: any; name?: undefined; } | { system?: undefined; kind: string; name: any; } | { kind: string; path: any; } | { path?: undefined; kind: string; }"
+    }
+   ],
+   "git": {
+    "lastChanged": "2026-12-01",
+    "commitsIn90Days": 2
    }
   },
   {
@@ -448,7 +492,7 @@
     {
      "name": "VERSION",
      "kind": "const",
-     "signature": "\"0.2.0\""
+     "signature": "\"0.5.0\""
     },
     {
      "name": "inScope",
@@ -467,8 +511,8 @@
     }
    ],
    "git": {
-    "lastChanged": "2026-11-29",
-    "commitsIn90Days": 2
+    "lastChanged": "2026-12-01",
+    "commitsIn90Days": 5
    }
   },
   {
@@ -546,7 +590,7 @@
    "path": "adapters/typescript/lib/scan.mjs",
    "summary": "Parses each file in scope and records its imports, its exports with their types, and its calls to programs, files and other outside systems.",
    "summaryBy": "agent",
-   "lines": 630,
+   "lines": 575,
    "language": "javascript",
    "exports": [
     {
@@ -556,8 +600,8 @@
     }
    ],
    "git": {
-    "lastChanged": "2026-11-29",
-    "commitsIn90Days": 2
+    "lastChanged": "2026-12-01",
+    "commitsIn90Days": 4
    }
   },
   {
@@ -593,8 +637,8 @@
     }
    ],
    "git": {
-    "lastChanged": "2026-11-29",
-    "commitsIn90Days": 2
+    "lastChanged": "2026-12-01",
+    "commitsIn90Days": 3
    }
   },
   {
@@ -1165,12 +1209,12 @@
    "path": "tools/anatomy/anatomy.mjs",
    "summary": "Reads the anatomy command line, fills in each option's default from the repository and its config folder, and runs the command.",
    "summaryBy": "agent",
-   "lines": 279,
+   "lines": 281,
    "language": "javascript",
    "exports": [],
    "git": {
-    "lastChanged": "2026-11-30",
-    "commitsIn90Days": 3
+    "lastChanged": "2026-12-01",
+    "commitsIn90Days": 5
    },
    "entry": true,
    "entryReason": "Run as the anatomy command, from bin in package.json, or with node."
@@ -1183,7 +1227,7 @@
    "path": "tools/anatomy/lib/build-commit.mjs",
    "summary": "Reads the config folder, runs the config's adapter on one commit, and builds the codebase document from its output.",
    "summaryBy": "agent",
-   "lines": 47,
+   "lines": 57,
    "language": "javascript",
    "exports": [
     {
@@ -1197,6 +1241,16 @@
      "signature": "({ repo, commit, configFolder, adapterOut, features }: { adapterOut: any; commit: any; configFolder: any; features?: boolean | undefined; repo: any; }) => { doc: { schema: string; repo: { name: any; title: any; tagline?: any; note?: any; intro: any; summary: any; summaryBy?: string | undefined; remote: any; url?: any; commit: any; committedOn: any; files: any; notShown: any; }; descriptions: { by: any; note: any; }; nodes: ({ summary: any; summaryBy: string; id: any; kind: string; name: any; title: any; role: any; path: any; } | { summaryBy?: undefined; summary: string; id: any; kind: string; name: any; title: any; role: any; path: any; } | { summary: any; summaryBy: string; id: any; kind: string; parent: any; name: string; title: any; titleBy?: string | undefined; pathTitle?: string | undefined; path: any; folder: any; grouping: string; } | { summaryBy?: undefined; summary: string; id: any; kind: string; parent: any; name: string; title: any; titleBy?: string | undefined; pathTitle?: string | undefined; path: any; folder: any; grouping: string; } | { summary: any; summaryBy: string; id: any; kind: string; parent: any; name: any; path: any; } | { summaryBy?: undefined; summary: string; id: any; kind: string; parent: any; name: any; path: any; } | { summary: any; summaryBy: string; id: any; kind: any; name: any; title: any; location: any; } | { summaryBy?: undefined; summary: string; id: any; kind: any; name: any; title: any; location: any; })[]; links: any; features: any; extraction: { tool: string; adapter: any; source: any; scanned: any; languages: any; scope: { include: any; exclude: any; generated: any; }; counts: { packages: number; modules: number; files: any; links: any; byKind: { [k: string]: any; }; byVia: { [k: string]: any; }; }; undescribed: any[]; unbackedSteps: any; stepsBackedOnlyByTypeImports: any; stepsBackedOnlyInReverse: any; notVisible: any; pathsNotNamed: any[]; pathNamesUnused: any; unseen: any; }; }; adapterDoc: any; }"
     },
     {
+     "name": "buildDocument",
+     "kind": "function",
+     "signature": "({ repo, configFolder, adapterDoc }: { adapterDoc: any; configFolder: any; repo: any; }) => { schema: string; repo: { name: any; title: any; tagline?: any; note?: any; intro: any; summary: any; summaryBy?: string | undefined; remote: any; url?: any; commit: any; committedOn: any; files: any; notShown: any; }; descriptions: { by: any; note: any; }; nodes: ({ summary: any; summaryBy: string; id: any; kind: string; name: any; title: any; role: any; path: any; } | { summaryBy?: undefined; summary: string; id: any; kind: string; name: any; title: any; role: any; path: any; } | { summary: any; summaryBy: string; id: any; kind: string; parent: any; name: string; title: any; titleBy?: string | undefined; pathTitle?: string | undefined; path: any; folder: any; grouping: string; } | { summaryBy?: undefined; summary: string; id: any; kind: string; parent: any; name: string; title: any; titleBy?: string | undefined; pathTitle?: string | undefined; path: any; folder: any; grouping: string; } | { summary: any; summaryBy: string; id: any; kind: string; parent: any; name: any; path: any; } | { summaryBy?: undefined; summary: string; id: any; kind: string; parent: any; name: any; path: any; } | { summary: any; summaryBy: string; id: any; kind: any; name: any; title: any; location: any; } | { summaryBy?: undefined; summary: string; id: any; kind: any; name: any; title: any; location: any; })[]; links: any; features: any; extraction: { tool: string; adapter: any; source: any; scanned: any; languages: any; scope: { include: any; exclude: any; generated: any; }; counts: { packages: number; modules: number; files: any; links: any; byKind: { [k: string]: any; }; byVia: { [k: string]: any; }; }; undescribed: any[]; unbackedSteps: any; stepsBackedOnlyByTypeImports: any; stepsBackedOnlyInReverse: any; notVisible: any; pathsNotNamed: any[]; pathNamesUnused: any; unseen: any; }; }"
+    },
+    {
+     "name": "documentText",
+     "kind": "function",
+     "signature": "(doc: any) => string"
+    },
+    {
      "name": "readConfigFolder",
      "kind": "function",
      "signature": "(folder: any) => { config: any; descriptions: any; }"
@@ -1208,8 +1262,8 @@
     }
    ],
    "git": {
-    "lastChanged": "2026-11-30",
-    "commitsIn90Days": 2
+    "lastChanged": "2026-12-01",
+    "commitsIn90Days": 3
    }
   },
   {
@@ -1220,7 +1274,7 @@
    "path": "tools/anatomy/lib/build.mjs",
    "summary": "Builds the codebase document from the adapter document, the config folder and Git.",
    "summaryBy": "agent",
-   "lines": 179,
+   "lines": 178,
    "language": "javascript",
    "exports": [
     {
@@ -1245,8 +1299,8 @@
     }
    ],
    "git": {
-    "lastChanged": "2026-11-29",
-    "commitsIn90Days": 1
+    "lastChanged": "2026-12-01",
+    "commitsIn90Days": 4
    }
   },
   {
@@ -1333,18 +1387,23 @@
    "path": "tools/anatomy/lib/layout.mjs",
    "summary": "Groups the files into packages and modules, and splits a large folder by file-name prefix.",
    "summaryBy": "agent",
-   "lines": 90,
+   "lines": 96,
    "language": "javascript",
    "exports": [
     {
      "name": "layout",
      "kind": "function",
      "signature": "(files: any, packageFolders: any) => { packages: any[]; modules: { id: any; parent: any; folder: any; name: string; title: string; path: any; grouping: string; files: any; }[]; moduleOf: Map<any, any>; }"
+    },
+    {
+     "name": "packageOfFile",
+     "kind": "function",
+     "signature": "(packageFolders: any) => (file: any) => any"
     }
    ],
    "git": {
-    "lastChanged": "2026-11-29",
-    "commitsIn90Days": 1
+    "lastChanged": "2026-12-01",
+    "commitsIn90Days": 2
    }
   },
   {
@@ -1407,8 +1466,8 @@
     }
    ],
    "git": {
-    "lastChanged": "2026-11-29",
-    "commitsIn90Days": 1
+    "lastChanged": "2026-12-01",
+    "commitsIn90Days": 3
    }
   },
   {
@@ -1430,6 +1489,28 @@
    ],
    "git": {
     "lastChanged": "2026-11-29",
+    "commitsIn90Days": 1
+   }
+  },
+  {
+   "id": "tools/anatomy/lib/path-pattern.mjs",
+   "kind": "file",
+   "parent": "tools/anatomy/lib",
+   "name": "path-pattern.mjs",
+   "path": "tools/anatomy/lib/path-pattern.mjs",
+   "summary": "Turns a pathNames or pathsPassedIn pattern, with * for any run of characters, into the test that anatomy build and the checker both use.",
+   "summaryBy": "agent",
+   "lines": 3,
+   "language": "javascript",
+   "exports": [
+    {
+     "name": "pathPattern",
+     "kind": "function",
+     "signature": "(p: any) => RegExp"
+    }
+   ],
+   "git": {
+    "lastChanged": "2026-12-01",
     "commitsIn90Days": 1
    }
   },
@@ -1456,6 +1537,82 @@
    }
   },
   {
+   "id": "tools/check-evidence.mjs",
+   "kind": "file",
+   "parent": "tools/(top level)",
+   "name": "check-evidence.mjs",
+   "path": "tools/check-evidence.mjs",
+   "summary": "Checks that each evidence line holds its text at the commit and names the link's other end: an item, the file, a name the file is imported by, or the system.",
+   "summaryBy": "agent",
+   "lines": 101,
+   "language": "javascript",
+   "exports": [
+    {
+     "name": "checkEvidence",
+     "kind": "function",
+     "signature": "({ links, label, commit, git, systems, report, outcome, listed, firstUnsorted, isSystem }: { commit: any; firstUnsorted: any; git: any; isSystem: any; label: any; links: any; listed: any; outcome: any; report: any; systems: any; }) => void"
+    }
+   ],
+   "git": {
+    "lastChanged": "2026-12-01",
+    "commitsIn90Days": 2
+   }
+  },
+  {
+   "id": "tools/check-fresh-build.mjs",
+   "kind": "file",
+   "parent": "tools/(top level)",
+   "name": "check-fresh-build.mjs",
+   "path": "tools/check-fresh-build.mjs",
+   "summary": "Checks that the data matches what the adapter writes now: anatomy build on a fresh run must give the data's bytes, and a failure names the first field that differs.",
+   "summaryBy": "agent",
+   "lines": 87,
+   "language": "javascript",
+   "exports": [
+    {
+     "name": "compareWithData",
+     "kind": "function",
+     "signature": "({ fresh, dataBytes, data, repo, configFolder, report }: { configFolder: any; data: any; dataBytes: any; fresh: any; repo: any; report: any; }) => void"
+    },
+    {
+     "name": "firstDifference",
+     "kind": "function",
+     "signature": "(a: any, b: any) => string"
+    }
+   ],
+   "git": {
+    "lastChanged": "2026-12-01",
+    "commitsIn90Days": 2
+   }
+  },
+  {
+   "id": "tools/check-git.mjs",
+   "kind": "file",
+   "parent": "tools/(top level)",
+   "name": "check-git.mjs",
+   "path": "tools/check-git.mjs",
+   "summary": "Reads the repository at a commit through Git for the checker, never its working files, and splits a file's text into lines.",
+   "summaryBy": "agent",
+   "lines": 37,
+   "language": "javascript",
+   "exports": [
+    {
+     "name": "gitReader",
+     "kind": "function",
+     "signature": "(repo: any) => { commit(rev: any): any; committedOn(commit: any): any; files(commit: any): any; text(commit: any, path: any): any; }"
+    },
+    {
+     "name": "splitLines",
+     "kind": "function",
+     "signature": "(text: any) => any"
+    }
+   ],
+   "git": {
+    "lastChanged": "2026-12-01",
+    "commitsIn90Days": 1
+   }
+  },
+  {
    "id": "tools/check-path-names.mjs",
    "kind": "file",
    "parent": "tools/(top level)",
@@ -1463,7 +1620,7 @@
    "path": "tools/check-path-names.mjs",
    "summary": "Checks that each path in links to the files store has one name, and that each pathNames and pathsPassedIn entry in descriptions.json matches a path.",
    "summaryBy": "agent",
-   "lines": 33,
+   "lines": 32,
    "language": "javascript",
    "exports": [
     {
@@ -1473,8 +1630,8 @@
     }
    ],
    "git": {
-    "lastChanged": "2026-11-30",
-    "commitsIn90Days": 1
+    "lastChanged": "2026-12-01",
+    "commitsIn90Days": 2
    }
   },
   {
@@ -1485,12 +1642,12 @@
    "path": "tools/check.mjs",
    "summary": "Checks a codebase or adapter document against the schema and the repository. It also reruns an adapter to check that it writes the same bytes each time.",
    "summaryBy": "agent",
-   "lines": 475,
+   "lines": 394,
    "language": "javascript",
    "exports": [],
    "git": {
-    "lastChanged": "2026-11-30",
-    "commitsIn90Days": 2
+    "lastChanged": "2026-12-01",
+    "commitsIn90Days": 5
    },
    "entry": true,
    "entryReason": "Run with node to check an adapter or a codebase document."
@@ -1915,6 +2072,28 @@
    ]
   },
   {
+   "from": "adapters/typescript/lib/call-imports.mjs",
+   "to": "adapters/typescript/lib/resolve.mjs",
+   "kind": "import",
+   "via": "import",
+   "items": [
+    "display",
+    "repoPathOf"
+   ],
+   "evidence": [
+    {
+     "path": "adapters/typescript/lib/call-imports.mjs",
+     "line": 3,
+     "text": "display"
+    },
+    {
+     "path": "adapters/typescript/lib/call-imports.mjs",
+     "line": 3,
+     "text": "repoPathOf"
+    }
+   ]
+  },
+  {
    "from": "adapters/typescript/lib/document.mjs",
    "to": "adapters/typescript/lib/evidence.mjs",
    "kind": "import",
@@ -2043,6 +2222,22 @@
      "path": "adapters/typescript/lib/import-rules.mjs",
      "line": 5,
      "text": "parseJsonc"
+    }
+   ]
+  },
+  {
+   "from": "adapters/typescript/lib/import-target.mjs",
+   "to": "adapters/typescript/lib/import-rules.mjs",
+   "kind": "import",
+   "via": "import",
+   "items": [
+    "candidatesOf"
+   ],
+   "evidence": [
+    {
+     "path": "adapters/typescript/lib/import-target.mjs",
+     "line": 4,
+     "text": "candidatesOf"
     }
    ]
   },
@@ -2256,6 +2451,22 @@
   },
   {
    "from": "adapters/typescript/lib/scan.mjs",
+   "to": "adapters/typescript/lib/call-imports.mjs",
+   "kind": "import",
+   "via": "import",
+   "items": [
+    "importCall"
+   ],
+   "evidence": [
+    {
+     "path": "adapters/typescript/lib/scan.mjs",
+     "line": 5,
+     "text": "importCall"
+    }
+   ]
+  },
+  {
+   "from": "adapters/typescript/lib/scan.mjs",
    "to": "adapters/typescript/lib/evidence.mjs",
    "kind": "import",
    "via": "import",
@@ -2268,39 +2479,39 @@
    "evidence": [
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 6,
+     "line": 7,
      "text": "evidenceIn"
     },
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 6,
+     "line": 7,
      "text": "lineIndex"
     },
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 6,
+     "line": 7,
      "text": "lineWith"
     },
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 6,
+     "line": 7,
      "text": "skipTrivia"
     }
    ]
   },
   {
    "from": "adapters/typescript/lib/scan.mjs",
-   "to": "adapters/typescript/lib/import-rules.mjs",
+   "to": "adapters/typescript/lib/import-target.mjs",
    "kind": "import",
    "via": "import",
    "items": [
-    "candidatesOf"
+    "resolveImport"
    ],
    "evidence": [
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 5,
-     "text": "candidatesOf"
+     "line": 6,
+     "text": "resolveImport"
     }
    ]
   },
@@ -2314,39 +2525,33 @@
     "holesIn",
     "isConstant",
     "looksLikePath",
-    "makeResolver",
-    "repoPathOf"
+    "makeResolver"
    ],
    "evidence": [
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 7,
+     "line": 8,
      "text": "display"
     },
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 7,
+     "line": 8,
      "text": "holesIn"
     },
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 7,
+     "line": 8,
      "text": "isConstant"
     },
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 7,
+     "line": 8,
      "text": "looksLikePath"
     },
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 7,
+     "line": 8,
      "text": "makeResolver"
-    },
-    {
-     "path": "adapters/typescript/lib/scan.mjs",
-     "line": 7,
-     "text": "repoPathOf"
     }
    ]
   },
@@ -2359,7 +2564,7 @@
    "evidence": [
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 34,
+     "line": 35,
      "text": "typescript/unstable/sync"
     }
    ]
@@ -3478,7 +3683,7 @@
    "evidence": [
     {
      "path": "tools/anatomy/anatomy.mjs",
-     "line": 148,
+     "line": 150,
      "text": "git"
     }
    ]
@@ -3500,47 +3705,47 @@
    "evidence": [
     {
      "path": "tools/anatomy/anatomy.mjs",
-     "line": 127,
+     "line": 129,
      "text": "package.json"
     },
     {
      "path": "tools/anatomy/anatomy.mjs",
-     "line": 157,
+     "line": 159,
      "text": "config.json"
     },
     {
      "path": "tools/anatomy/anatomy.mjs",
-     "line": 158,
+     "line": 160,
      "text": "existsSync(path)"
     },
     {
      "path": "tools/anatomy/anatomy.mjs",
-     "line": 163,
+     "line": 165,
      "text": "data"
     },
     {
      "path": "tools/anatomy/anatomy.mjs",
-     "line": 204,
+     "line": 206,
      "text": "config.json"
     },
     {
      "path": "tools/anatomy/anatomy.mjs",
-     "line": 221,
+     "line": 223,
      "text": "folder"
     },
     {
      "path": "tools/anatomy/anatomy.mjs",
-     "line": 223,
+     "line": 225,
      "text": "data"
     },
     {
      "path": "tools/anatomy/anatomy.mjs",
-     "line": 237,
+     "line": 239,
      "text": "existsSync(documentPath)"
     },
     {
      "path": "tools/anatomy/anatomy.mjs",
-     "line": 245,
+     "line": 247,
      "text": "data"
     }
    ]
@@ -3558,22 +3763,22 @@
    "evidence": [
     {
      "path": "tools/anatomy/anatomy.mjs",
-     "line": 189,
+     "line": 191,
      "text": "values.js"
     },
     {
      "path": "tools/anatomy/anatomy.mjs",
-     "line": 192,
+     "line": 194,
      "text": "dirname(f)"
     },
     {
      "path": "tools/anatomy/anatomy.mjs",
-     "line": 193,
-     "text": "writeFileSync(out, `${JSON.stringify(doc, null, 1)}\\n`)"
+     "line": 195,
+     "text": "writeFileSync(out, documentText(doc))"
     },
     {
      "path": "tools/anatomy/anatomy.mjs",
-     "line": 194,
+     "line": 196,
      "text": "writeFileSync(js, `// Generated by anatomy build, so the Map can load the data with a script tag.\\nwindow.ANATOMY_DATA = ${JSON.stringify(doc)};\\n`)"
     },
     {
@@ -3590,7 +3795,8 @@
    "via": "import",
    "items": [
     "ANATOMY_ROOT",
-    "buildCommit"
+    "buildCommit",
+    "documentText"
    ],
    "evidence": [
     {
@@ -3602,6 +3808,11 @@
      "path": "tools/anatomy/anatomy.mjs",
      "line": 10,
      "text": "buildCommit"
+    },
+    {
+     "path": "tools/anatomy/anatomy.mjs",
+     "line": 10,
+     "text": "documentText"
     }
    ]
   },
@@ -3642,7 +3853,7 @@
    "evidence": [
     {
      "path": "tools/anatomy/anatomy.mjs",
-     "line": 235,
+     "line": 237,
      "text": "./lib/highlight.mjs"
     }
    ]
@@ -3748,17 +3959,17 @@
    "evidence": [
     {
      "path": "tools/anatomy/lib/build-commit.mjs",
-     "line": 39,
+     "line": 49,
      "text": "mkdtempSync"
     },
     {
      "path": "tools/anatomy/lib/build-commit.mjs",
-     "line": 39,
+     "line": 49,
      "text": "tmpdir()"
     },
     {
      "path": "tools/anatomy/lib/build-commit.mjs",
-     "line": 45,
+     "line": 55,
      "text": "rmSync(temp, { recursive: true, force: true })"
     }
    ]
@@ -3840,6 +4051,22 @@
      "path": "tools/anatomy/lib/build.mjs",
      "line": 5,
      "text": "byCodeUnit"
+    }
+   ]
+  },
+  {
+   "from": "tools/anatomy/lib/build.mjs",
+   "to": "tools/anatomy/lib/path-pattern.mjs",
+   "kind": "import",
+   "via": "import",
+   "items": [
+    "pathPattern"
+   ],
+   "evidence": [
+    {
+     "path": "tools/anatomy/lib/build.mjs",
+     "line": 6,
+     "text": "pathPattern"
     }
    ]
   },
@@ -4164,7 +4391,83 @@
    ]
   },
   {
-   "from": "tools/check.mjs",
+   "from": "tools/check-evidence.mjs",
+   "to": "adapters/typescript/lib/jsonc.mjs",
+   "kind": "import",
+   "via": "import",
+   "items": [
+    "parseJsonc"
+   ],
+   "evidence": [
+    {
+     "path": "tools/check-evidence.mjs",
+     "line": 5,
+     "text": "parseJsonc"
+    }
+   ]
+  },
+  {
+   "from": "tools/check-evidence.mjs",
+   "to": "tools/check-git.mjs",
+   "kind": "import",
+   "via": "import",
+   "items": [
+    "splitLines"
+   ],
+   "evidence": [
+    {
+     "path": "tools/check-evidence.mjs",
+     "line": 6,
+     "text": "splitLines"
+    }
+   ]
+  },
+  {
+   "from": "tools/check-fresh-build.mjs",
+   "to": "tools/anatomy/lib/build-commit.mjs",
+   "kind": "import",
+   "via": "import",
+   "items": [
+    "buildDocument",
+    "documentText"
+   ],
+   "evidence": [
+    {
+     "path": "tools/check-fresh-build.mjs",
+     "line": 3,
+     "text": "buildDocument"
+    },
+    {
+     "path": "tools/check-fresh-build.mjs",
+     "line": 3,
+     "text": "documentText"
+    }
+   ]
+  },
+  {
+   "from": "tools/check-fresh-build.mjs",
+   "to": "tools/anatomy/lib/build.mjs",
+   "kind": "import",
+   "via": "import",
+   "items": [
+    "ADAPTER_SCHEMA",
+    "SCHEMA"
+   ],
+   "evidence": [
+    {
+     "path": "tools/check-fresh-build.mjs",
+     "line": 4,
+     "text": "ADAPTER_SCHEMA"
+    },
+    {
+     "path": "tools/check-fresh-build.mjs",
+     "line": 4,
+     "text": "SCHEMA"
+    }
+   ]
+  },
+  {
+   "from": "tools/check-git.mjs",
    "to": "ext:git",
    "kind": "call",
    "via": "program",
@@ -4173,9 +4476,25 @@
    ],
    "evidence": [
     {
-     "path": "tools/check.mjs",
-     "line": 108,
+     "path": "tools/check-git.mjs",
+     "line": 14,
      "text": "git"
+    }
+   ]
+  },
+  {
+   "from": "tools/check-path-names.mjs",
+   "to": "tools/anatomy/lib/path-pattern.mjs",
+   "kind": "import",
+   "via": "import",
+   "items": [
+    "pathPattern"
+   ],
+   "evidence": [
+    {
+     "path": "tools/check-path-names.mjs",
+     "line": 2,
+     "text": "pathPattern"
     }
    ]
   },
@@ -4194,42 +4513,42 @@
    "evidence": [
     {
      "path": "tools/check.mjs",
-     "line": 25,
+     "line": 30,
      "text": "docs"
     },
     {
      "path": "tools/check.mjs",
-     "line": 45,
+     "line": 48,
      "text": "readFileSync(SCHEMA_PATH, 'utf8')"
     },
     {
      "path": "tools/check.mjs",
-     "line": 152,
+     "line": 120,
      "text": "config.json"
     },
     {
      "path": "tools/check.mjs",
-     "line": 155,
+     "line": 123,
      "text": "descriptions.json"
     },
     {
      "path": "tools/check.mjs",
-     "line": 156,
+     "line": 124,
      "text": "existsSync(descPath)"
     },
     {
      "path": "tools/check.mjs",
-     "line": 393,
+     "line": 338,
      "text": "mkdtempSync"
     },
     {
      "path": "tools/check.mjs",
-     "line": 410,
+     "line": 355,
      "text": "existsSync(out)"
     },
     {
      "path": "tools/check.mjs",
-     "line": 456,
+     "line": 375,
      "text": "args.data"
     }
    ]
@@ -4247,23 +4566,99 @@
    "evidence": [
     {
      "path": "tools/check.mjs",
-     "line": 393,
+     "line": 338,
      "text": "mkdtempSync"
     },
     {
      "path": "tools/check.mjs",
-     "line": 393,
+     "line": 338,
      "text": "tmpdir()"
     },
     {
      "path": "tools/check.mjs",
-     "line": 399,
+     "line": 344,
      "text": "mkdirSync(temp)"
     },
     {
      "path": "tools/check.mjs",
-     "line": 415,
+     "line": 360,
      "text": "rmSync(dir, { recursive: true, force: true })"
+    }
+   ]
+  },
+  {
+   "from": "tools/check.mjs",
+   "to": "tools/anatomy/lib/layout.mjs",
+   "kind": "import",
+   "via": "import",
+   "items": [
+    "packageOfFile"
+   ],
+   "evidence": [
+    {
+     "path": "tools/check.mjs",
+     "line": 23,
+     "text": "packageOfFile"
+    }
+   ]
+  },
+  {
+   "from": "tools/check.mjs",
+   "to": "tools/check-evidence.mjs",
+   "kind": "import",
+   "via": "import",
+   "items": [
+    "checkEvidence"
+   ],
+   "evidence": [
+    {
+     "path": "tools/check.mjs",
+     "line": 24,
+     "text": "checkEvidence"
+    }
+   ]
+  },
+  {
+   "from": "tools/check.mjs",
+   "to": "tools/check-fresh-build.mjs",
+   "kind": "import",
+   "via": "import",
+   "items": [
+    "compareWithData",
+    "firstDifference"
+   ],
+   "evidence": [
+    {
+     "path": "tools/check.mjs",
+     "line": 25,
+     "text": "compareWithData"
+    },
+    {
+     "path": "tools/check.mjs",
+     "line": 25,
+     "text": "firstDifference"
+    }
+   ]
+  },
+  {
+   "from": "tools/check.mjs",
+   "to": "tools/check-git.mjs",
+   "kind": "import",
+   "via": "import",
+   "items": [
+    "gitReader",
+    "splitLines"
+   ],
+   "evidence": [
+    {
+     "path": "tools/check.mjs",
+     "line": 26,
+     "text": "gitReader"
+    },
+    {
+     "path": "tools/check.mjs",
+     "line": 26,
+     "text": "splitLines"
     }
    ]
   },
@@ -4278,7 +4673,7 @@
    "evidence": [
     {
      "path": "tools/check.mjs",
-     "line": 22,
+     "line": 27,
      "text": "checkPathNames"
     }
    ]
@@ -4450,7 +4845,7 @@
   "tool": "tools/anatomy/anatomy.mjs",
   "adapter": {
    "name": "typescript",
-   "version": "0.2.0",
+   "version": "0.5.0",
    "tools": {
     "typescript": "7.0.2"
    }
@@ -4481,18 +4876,18 @@
   "counts": {
    "packages": 3,
    "modules": 8,
-   "files": 44,
-   "links": 112,
+   "files": 50,
+   "links": 125,
    "byKind": {
     "call": 4,
-    "import": 86,
+    "import": 99,
     "read": 12,
     "write": 10
    },
    "byVia": {
     "dynamic import": 2,
     "file api": 21,
-    "import": 83,
+    "import": 96,
     "injected fs path": 1,
     "program": 4,
     "reexport": 1
@@ -4560,25 +4955,25 @@
    {
     "kind": "value-not-fixed",
     "path": "tools/anatomy/anatomy.mjs",
-    "line": 169,
+    "line": 171,
     "detail": "program <process.execPath>"
    },
    {
     "kind": "value-not-fixed",
     "path": "tools/anatomy/anatomy.mjs",
-    "line": 192,
+    "line": 194,
     "detail": "path <dirname(f)>"
    },
    {
     "kind": "value-not-fixed",
     "path": "tools/anatomy/anatomy.mjs",
-    "line": 194,
+    "line": 196,
     "detail": "path <values.js> or <documentPath.slice()>.js"
    },
    {
     "kind": "value-not-fixed",
     "path": "tools/anatomy/anatomy.mjs",
-    "line": 223,
+    "line": 225,
     "detail": "path <data>"
    },
    {
@@ -4596,7 +4991,7 @@
    {
     "kind": "value-not-fixed",
     "path": "tools/anatomy/lib/build-commit.mjs",
-    "line": 45,
+    "line": 55,
     "detail": "path <mkdtempSync()>"
    },
    {
@@ -4668,19 +5063,19 @@
    {
     "kind": "value-not-fixed",
     "path": "tools/check.mjs",
-    "line": 405,
+    "line": 350,
     "detail": "program <cmd>"
    },
    {
     "kind": "value-not-fixed",
     "path": "tools/check.mjs",
-    "line": 415,
+    "line": 360,
     "detail": "path <mkdtempSync()>"
    },
    {
     "kind": "value-not-fixed",
     "path": "tools/check.mjs",
-    "line": 456,
+    "line": 375,
     "detail": "path <args.data>"
    }
   ]
