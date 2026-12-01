@@ -125,7 +125,7 @@ A step is backed when a link joins its two nodes in either direction. In Inbox a
 | `unbackedSteps`, `stepsBackedOnlyInReverse`, `stepsBackedOnlyByTypeImports` | anatomy | Feature steps with each flag, as `<feature id>: <from> > <to>`. |
 | `notVisible` | Config | What the code at the commit cannot show, in sentences. |
 | `pathsNotNamed` | anatomy | Paths in links to the files store that no pattern in the config matches. It is empty when no link reaches the files store. |
-| `pathNamesUnused` | anatomy | Names in the config whose patterns match no path. When no link reaches the files store, it holds every name. |
+| `pathNamesUnused` | anatomy | Names in the config whose patterns match no path. When no link reaches the files store, it holds every name. `anatomy check` fails on each pattern in `pathNames` or `pathsPassedIn` that matches no path, so data that passes the check has this list empty. |
 | `unseen` | Adapter | Copied from the adapter document. |
 
 `extraction` has no other fields. What an adapter could not see goes in `unseen`, whatever the language.
