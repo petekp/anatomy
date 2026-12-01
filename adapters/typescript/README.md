@@ -85,6 +85,8 @@ The compiler that prints signatures gets only the written `aliases` as `paths`. 
 
 `exports` lists each exported name with its `kind` and its type as TypeScript prints it. An `enum` is `type`, and its signature lists its members. A signature written in the source, such as an interface's, is joined onto one line. Its `//` comments are dropped, because each one ends at a line break, and its `/* */` comments stay. An interface's signature starts at the `{` of its body. A declaration file with no top-level import or export is `global`, because its declarations need no import.
 
+A CommonJS file lists the names that statements at its top level set. `exports.x = …` and `module.exports.x = …` list `x`. `module.exports = { a, b }` lists each key of the object literal, and a spread adds nothing. Any other `module.exports = …`, such as a function, a class or a name, lists `default`. In `exports = module.exports = x`, only `module.exports` counts. `module.exports = module.exports || {}` lists nothing. A name set through an element access, as in `exports['a-b'] = …`, is not listed. A file that declares its own `module` or `exports` lists nothing from it.
+
 ## A config for a new repository
 
 `derive-config.mjs` writes a first `config.json` for a repository that has none, from its files at one commit:
@@ -107,5 +109,5 @@ anatomy init [--repo <path>] [--commit <rev>] [--config <folder>]
 
 - Code in other languages, such as Python, Go, Swift or Shell. `anatomy build` counts it under `repo.notShown`.
 - Calls through a dependency passed in, such as `deps.store.save()`. Nothing names the file that implements it, so no link is drawn. Only a path handed to such an object's file operation is followed, as `injected fs path`.
-- CommonJS exports. A file that sets `module.exports` or `exports.x` lists no `exports`, though `require` calls link to it.
+- CommonJS exports set anywhere but a top-level statement, such as inside a function or a block, through `Object.assign` or `Object.defineProperty`, or on a variable that holds `module.exports`, as in `var app = exports = module.exports = {}; app.get = …`.
 - An import of a subpath under a name `aliases` lists, such as `@munari/core/internal`, goes in `unseen` as `target-not-found`.
