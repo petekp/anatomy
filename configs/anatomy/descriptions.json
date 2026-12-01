@@ -326,6 +326,7 @@
     }
   ],
   "notShown": {
-    "prototypes/map-inbox/data": "Data that anatomy build writes"
+    "prototypes/map-inbox/data": "Data that anatomy build writes",
+    "test-repos": "The test set of public repositories, run by npm run test-repos"
   }
 }
