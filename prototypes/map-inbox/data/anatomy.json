@@ -10,15 +10,15 @@
   "summaryBy": "agent",
   "remote": "https://github.com/petekp/anatomy.git",
   "url": "https://github.com/petekp/anatomy",
-  "commit": "882dbb50b13e89530c21c8310821c9cbfae3a786",
-  "committedOn": "2026-11-29",
+  "commit": "a1e2669afb395b35b21764c7ca41db43f3fe40ba",
+  "committedOn": "2026-11-30",
   "files": 43,
   "notShown": [
    {
     "kind": "folder",
     "path": "prototypes/map-inbox/data",
     "files": 7,
-    "bytes": 3921474,
+    "bytes": 3929397,
     "reason": "Data that anatomy build writes",
     "reasonBy": "agent"
    }
@@ -1533,7 +1533,16 @@
       "<args.data>",
       "<args.out>",
       "<args.summary>",
-      "<args['baseline-data']>"
+      "<args['baseline-data']>",
+      "<values.js> or <documentPath.slice()>.js"
+     ]
+    },
+    {
+     "name": "The Map's data",
+     "by": "agent",
+     "paths": [
+      "<documentPath.slice()>-highlight.js",
+      "<documentPath>"
      ]
     },
     {
@@ -1542,6 +1551,7 @@
      "paths": [
       "/shared",
       "/shared/base.css or /shared/marks.js or 2 more",
+      "<answer?.file> or <normalize()>",
       "shared/fade.css"
      ]
     },
@@ -4417,14 +4427,11 @@
    "map.html loads a repository's data and signature colors, and Inbox's changes, with script tags that set globals. So no link joins the Map to the files that anatomy build, highlight.mjs and since.mjs write."
   ],
   "pathsNotNamed": [
-   "<answer?.file> or <normalize()>",
    "<data>",
    "<dirname(documentPath)>",
    "<dirname(documentPath)>/.gitignore",
    "<dirname(f)>",
-   "<documentPath.slice()>-highlight.js",
    "<documentPath.slice()>.js",
-   "<documentPath>",
    "<f>",
    "<mapFolder>/map.html",
    "<mapFolder>/map.js",
@@ -4435,12 +4442,9 @@
    "<out>/index.html",
    "<values.config>/config.json or <values.repo>/.anatomy/config.json or 1 more",
    "<values.config>/data/<JSON.parse(readFileSync(path, 'utf8')).…>.json or <values.repo>/.anatomy/data/<JSON.parse(readFileSync(path, 'utf8')).…>.json or 2 more",
-   "<values.js> or <documentPath.slice()>.js",
    "<values.repo>/.anatomy/config.json or <execFileSync('git', ['rev-parse', '--sh…>/.anatomy/config.json"
   ],
-  "pathNamesUnused": [
-   "The Map's data"
-  ],
+  "pathNamesUnused": [],
   "unseen": [
    {
     "kind": "value-not-fixed",
