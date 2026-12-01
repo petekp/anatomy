@@ -12,7 +12,7 @@ An agent writes the one-line description of each part, and the Map marks each de
 
 ## Try it on your repository
 
-anatomy reads TypeScript and JavaScript today. For another language, an agent can write an adapter by following [the skill](docs/skill/SKILL.md). You need Git and Node 22 or later. anatomy is tested on Node 26.
+anatomy reads TypeScript and JavaScript today. For another language, an agent can write an adapter by following [the skill](docs/skill/SKILL.md). You need Git and Node 22 or later. anatomy is tested on Node 22 and Node 26.
 
 anatomy is the npm package `@petepetrash/anatomy`. Its command is `anatomy`, and `npx` runs it without installing it.
 

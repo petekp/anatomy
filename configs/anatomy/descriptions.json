@@ -93,7 +93,7 @@
       "name": "Files named on the command line",
       "paths": [
         "<args.out>",
-        "<args.js>",
+        "<values.js> or <documentPath.slice()>.js",
         "<args.data>",
         "<args.summary>",
         "<args['baseline-data']>"
@@ -102,8 +102,8 @@
     {
       "name": "The Map's data",
       "paths": [
-        "data/<process.argv[2]>-highlight.js or data/inbox-highlight.js",
-        "data/<process.argv[2]>.json or data/inbox.json"
+        "<documentPath.slice()>-highlight.js",
+        "<documentPath>"
       ]
     },
     {
@@ -112,7 +112,7 @@
         "/shared",
         "/shared/*",
         "shared/fade.css",
-        "<normalize()>"
+        "<answer?.file> or <normalize()>"
       ]
     },
     {
@@ -127,7 +127,6 @@
     {
       "name": "Installed packages",
       "paths": [
-        "<new URL('../node_modules/typescript'*",
         "<require.resolve()>"
       ]
     },
