@@ -189,7 +189,7 @@ To check a document already written:
 anatomy check --data <document.json> --repo <path> --config <folder>
 ```
 
-To check that data is what the adapter writes now, give both. `anatomy check` with no `--adapter` gives both: the config's `adapter.command`, at the data's commit. The checker checks the fresh output on its own, then compares it with the data. Output in the same schema must match the data byte for byte. An adapter document must have the data's commit, files, links and items.
+To check that data is what the adapter writes now, give both. `anatomy check` with no `--adapter` gives both: the config's `adapter.command`, at the data's commit. The checker checks the fresh output on its own, then compares it with the data. Output in the same schema must match the data byte for byte. For a codebase document, the checker runs `anatomy build` on the fresh output, with `--repo` and `--config`, and the result must match the data byte for byte. Only `repo.remote` is left out, because it comes from the clone, not the commit. A failure names the first field that differs.
 
 The exit code is 0 when nothing failed, 1 when a check failed and 2 for a usage error.
 
@@ -206,7 +206,8 @@ The checker confirms these things:
 - With `--config`, each `pathNames` and `pathsPassedIn` entry in `descriptions.json` matches a path in links to the files store. The check fails on each entry that matches none and lists it. `anatomy build` does not fail on such an entry, so `tools/since.mjs` can still build an older commit.
 - In a codebase document, the counts, `undescribed` and the feature step flags match the nodes and links.
 - Every run of the adapter writes the same bytes.
+- With `--data` and a fresh run, the data is what the adapter and `anatomy build` write now.
 
 An evidence line shows that a link the adapter wrote is real. Nothing in a single document shows a link the adapter missed, and a rerun misses it again. To catch missed links, compare the adapter with a second source, such as the language server's "find references" on a sample of files.
 
-The checker does not recompute `git.lastChanged` and `git.commitsIn90Days`, and it does not read descriptions for sense.
+Without a fresh run, the checker does not recompute `git.lastChanged` and `git.commitsIn90Days`. It never reads descriptions for sense.

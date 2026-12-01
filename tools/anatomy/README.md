@@ -49,7 +49,7 @@ Two builds with the same inputs write identical bytes. The inputs are the commit
 
 ## anatomy check
 
-`anatomy check` runs `tools/check.mjs` with the defaults above. With no `--adapter`, it also runs the config's `adapter.command` twice, at the commit the data was built from, and compares each run with the data. The adapter runs under the same Node as anatomy when `adapter.command` starts with `node`. [Checking an adapter](../../docs/adapter.md#checking-an-adapter) lists what the checker confirms.
+`anatomy check` runs `tools/check.mjs` with the defaults above. With no `--adapter`, it also runs the config's `adapter.command` twice, at the commit the data was built from. It runs the build on that output and compares the result with the data byte for byte. The adapter runs under the same Node as anatomy when `adapter.command` starts with `node`. [Checking an adapter](../../docs/adapter.md#checking-an-adapter) lists what the checker confirms.
 
 ## anatomy serve
 

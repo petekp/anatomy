@@ -9,7 +9,8 @@
 // --adapter is a shell command that writes one document. A {out} in it is replaced with a file path to write;
 // without {out}, the command's standard output is the document. The command runs --runs times (2 by default),
 // each run under another locale, time zone and temporary folder, and every run must write the same bytes.
-// With --data too, the fresh output is checked and then compared with the data.
+// With --data too, the fresh output is checked and then compared with the data. A codebase document is compared with
+// what anatomy build makes of the fresh output, which needs --repo and --config.
 // The exit code is 0 when nothing failed, 1 when a check failed and 2 for a usage error.
 import { execSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -21,13 +22,13 @@ import { parseArgs } from 'node:util'
 
 import { packageOfFile } from './anatomy/lib/layout.mjs'
 import { checkEvidence } from './check-evidence.mjs'
+import { compareWithData, firstDifference } from './check-fresh-build.mjs'
 import { gitReader, splitLines } from './check-git.mjs'
 import { checkPathNames } from './check-path-names.mjs'
 
 const USAGE = "Usage: node tools/check.mjs --data <file.json> [--repo <path>] [--config <folder>] | --adapter '<command>' [--data <file.json>] [--repo <path>] [--config <folder>] [--runs <n>]"
 const SCHEMA_PATH = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'anatomy.schema.json')
 const ADAPTER = 'anatomy.adapter/0.2'
-const CODEBASE = 'anatomy.codebase/0.4'
 const SHOWN = 12
 const SEP = '\x00'
 /* Each run of an adapter gets a different locale, time zone and temporary folder, so output that depends on them differs. */
@@ -365,32 +366,6 @@ function runAdapter(command) {
     odd < 0 ? [] : ['run ' + (odd + 1) + ' differs from run 1: ' + firstDifference(outputs[0], outputs[odd])])
   return outputs[0]
 }
-function firstDifference(a, b) {
-  let i = 0
-  while (i < a.length && i < b.length && a[i] === b[i]) i++
-  const line = a.subarray(0, i).toString('utf8').split('\n').length
-  return 'the first difference is at byte ' + i + ', on line ' + line
-}
-
-function compareWithData(fresh, dataBytes, data) {
-  const doc = JSON.parse(fresh.toString('utf8'))
-  if (doc.schema === data.schema) {
-    const same = Buffer.compare(fresh, dataBytes) === 0
-    report(same ? 'pass' : 'fail', 'a fresh run gives the same bytes as the data', same ? [] : [firstDifference(dataBytes, fresh)])
-    return
-  }
-  if (doc.schema !== ADAPTER || data.schema !== CODEBASE) { report('fail', 'a fresh run can be compared with the data', ['the run wrote ' + doc.schema + ' and the data is ' + data.schema]); return }
-  report(doc.commit === data.repo.commit ? 'pass' : 'fail', 'the fresh run read the data\'s commit', doc.commit === data.repo.commit ? [] : ['the run read ' + doc.commit + ', the data is for ' + data.repo.commit])
-  const key = e => [linkKey(e), [...e.items].sort(byCodeUnit).join(', ')].join(SEP)
-  const freshLinks = doc.links.map(key), dataLinks = data.links.map(key)
-  const missing = setDiff(freshLinks, dataLinks), extra = setDiff(dataLinks, freshLinks)
-  report(missing.length || extra.length ? 'fail' : 'pass', 'the data has exactly the links and items a fresh run finds (' + freshLinks.length + ')',
-    listed([...missing.map(x => 'not in the data: ' + shownKey(x)), ...extra.map(x => 'not found by the run: ' + shownKey(x))]))
-  const freshFiles = doc.files.map(f => f.path), dataFiles = data.nodes.filter(n => n.kind === 'file').map(n => n.path)
-  const gap = [...setDiff(freshFiles, dataFiles).map(x => 'not in the data: ' + x), ...setDiff(dataFiles, freshFiles).map(x => 'not read by the run: ' + x)]
-  report(gap.length ? 'fail' : 'pass', 'the data has exactly the files a fresh run reads (' + freshFiles.length + ')', listed(gap))
-}
-
 /* ---------- main ---------- */
 
 const options = { git: args.repo ? gitReader(resolve(args.repo)) : null, config: args.config ? loadConfig(resolve(args.config)) : null }
@@ -405,7 +380,7 @@ if (args.adapter) {
   const fresh = runAdapter(args.adapter)
   if (fresh) {
     checkDocument(JSON.parse(fresh.toString('utf8')), 'adapter output', options)
-    if (data) compareWithData(fresh, dataBytes, data)
+    if (data) compareWithData({ fresh, dataBytes, data, repo: args.repo && resolve(args.repo), configFolder: args.config && resolve(args.config), report })
   }
 }
 

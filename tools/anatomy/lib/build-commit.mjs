@@ -29,6 +29,16 @@ export function runAdapter({ repo, commit, configFolder, config, out }) {
   return JSON.parse(readFileSync(out, 'utf8'))
 }
 
+/* The codebase document anatomy build makes from an adapter document, at the commit it read. The checker calls it on a
+   fresh run of the adapter. */
+export function buildDocument({ repo, configFolder, adapterDoc }) {
+  const { config, descriptions } = readConfigFolder(resolve(configFolder))
+  return build({ adapterDoc, config, descriptions, git: gitCommit(resolve(repo), adapterDoc.commit) })
+}
+
+/* The bytes anatomy build writes for a codebase document. */
+export const documentText = doc => `${JSON.stringify(doc, null, 1)}\n`
+
 /* The codebase document for one commit. adapterOut keeps the adapter document at that path. features: false leaves out
    the features, as for an older commit that lacks files a feature names. */
 export function buildCommit({ repo, commit, configFolder, adapterOut, features = true }) {
