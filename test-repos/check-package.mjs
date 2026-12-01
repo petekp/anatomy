@@ -47,8 +47,15 @@ async function main() {
 
   const packed = run('npm', ['pack', '--json', '--pack-destination', temp], { cwd: ANATOMY_ROOT })
   if (packed.status !== 0) return fail('npm pack', packed.output)
-  const [{ filename, entryCount }] = JSON.parse(packed.stdout)
+  const [{ filename, entryCount, files }] = JSON.parse(packed.stdout)
   pass(`npm pack: ${filename}, ${entryCount} files`)
+
+  const tracked = new Set(run('git', ['ls-files', '-z'], { cwd: ANATOMY_ROOT }).stdout.split('\0'))
+  const packedPaths = files.map(f => f.path)
+  const nested = packedPaths.filter(p => p.split('/').includes('node_modules'))
+  const untracked = packedPaths.filter(p => !tracked.has(p) && !nested.includes(p))
+  expect('the package holds no node_modules file', !nested.length, nested.join('\n'))
+  expect('the package holds only files Git tracks', !untracked.length, untracked.join('\n'))
 
   const install = join(temp, 'install')
   mkdirSync(install)

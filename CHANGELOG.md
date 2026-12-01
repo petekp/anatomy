@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.1
+
+The package no longer carries a stray copy of TypeScript, so it is about 30 MB smaller to install. 0.2.0 included a `node_modules` folder of the adapter's that was on the machine that packed it. 0.2.1 packs the same 73 files as a clean checkout.
+
+### Update
+
+```
+npx --yes @petepetrash/anatomy@latest build
+```
+
+Nothing else changes. The config and data formats are unchanged: `anatomy.codebase/0.4` and `anatomy.adapter/0.2`.
+
+### Under the hood
+
+- `package.json` `files` excludes any `node_modules` folder.
+- `npm run test-repos` now fails when the packed file list holds a path under `node_modules/` or a file Git does not track, and names the paths.
+
 ## 0.2.0
 
 anatomy now reads CommonJS, code at the repository root and more import styles. So Maps of JavaScript projects show many more files and links. After updating, check your `include` entries, then run `anatomy build` again before `anatomy check`.
