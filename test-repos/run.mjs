@@ -97,6 +97,10 @@ function unmet(pass, doc) {
     const missing = e.names.filter(n => !have.has(n))
     if (missing.length) out.push(`${e.file} lists no export named ${missing.join(', ')}. Expected from ${e.shows}.`)
   }
+  for (const r of pass.roles ?? []) {
+    const role = doc.nodes.find(n => n.kind === 'package' && n.id === r.package)?.role
+    if (role !== r.role) out.push(`The package ${r.package} has ${role === undefined ? 'no node' : 'the role ' + role}, not ${r.role}. Expected from ${r.shows}.`)
+  }
   for (const l of pass.noLinks ?? []) if (linked.has(l.from + '\n' + l.to)) out.push(`A link from ${l.from} to ${l.to}, which means ${l.shows}.`)
   for (const [kind, max] of Object.entries(pass.maxUnseen ?? {})) {
     const n = doc.extraction.unseen.filter(u => u.kind === kind).length
