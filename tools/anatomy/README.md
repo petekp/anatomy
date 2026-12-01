@@ -71,6 +71,8 @@ anatomy.pete.design shows anatomy's own Map. Vercel builds it with `node tools/a
 
 - `build-commit.mjs` runs the adapter and the build for one commit. The Map's `tools/since.mjs` calls it for a baseline commit.
 - `build.mjs` checks the adapter document and builds the codebase document.
+- `config-shape.mjs` reads `config.json` and `descriptions.json`, and stops with one line that names the file and the field when a field has the wrong shape.
+- `count.mjs` writes a count with its noun in the singular or the plural.
 - `git.mjs` reads the commit, the blob sizes and texts, and the history.
 - `layout.mjs` groups files into packages and modules, as [Nodes](../../docs/codebase-document.md#nodes) describes.
 - `not-shown.mjs` builds `repo.notShown`.

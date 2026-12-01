@@ -2,10 +2,12 @@
 
 ## 0.2.0
 
-**anatomy now reads CommonJS, code at the repository root and more import styles, so Maps of JavaScript projects show many more files and links. After updating, run `anatomy build` again before `anatomy check`.**
+**anatomy now reads CommonJS, code at the repository root and more import styles, so Maps of JavaScript projects show many more files and links. After updating, check your `include` entries and run `anatomy build` again before `anatomy check`.**
 
 ### Highlights
 
+- **An `include` entry matches a whole file or folder name.** An entry names a file, which matches only that file, or a folder, which matches every path under it. An entry that is only part of a name no longer matches: `src/fo` matched `src/foo.ts` in 0.1.0, and now matches nothing. Write the full folder or file name.
+- **Config fields of the wrong shape stop `build` and `check` with a named error.** A field in `.anatomy/config.json` or `.anatomy/descriptions.json` of the wrong shape stops both commands with one line that names the file, the field and the shape it needs, as in `.anatomy/config.json: include must be a list of strings, found "src/".` Before, such a field could crash them with a raw `TypeError`. A file that is not valid JSON is named too.
 - **CommonJS links and exports.** `require('./x')` and `import x = require('./x')` now draw links. A CommonJS file lists its exports, from `module.exports` and `exports.name`, and a link's items name the ones it takes.
 - **Code at the repository root.** `anatomy init` now puts code files at the root in scope. A project whose code is only a root `index.js` gets a Map, where 0.1.0 stopped with "No code file in the commit sits in a folder".
 - **More imports resolve.** Imports through `package.json` `imports` (`#name`), imports of `.d.ts` files, and imports of a workspace package whose `exports` point at unbuilt `dist/` output now reach the right file.
@@ -14,6 +16,10 @@
 
 ### Also
 
+- `anatomy init` gives the package `.`, the code at the repository root, a role from the root `package.json`, as it does for other packages.
+- A count of one takes the singular in the output, as in "1 note" and "1 package".
+- `anatomy check` with no data to check prints its one-line answer, without the usage text after it.
+- `anatomy export` prints the output folder as you gave it.
 - `anatomy init` leaves out tsd type tests, in `test-d/` folders and `.test-d.` files.
 - `anatomy init` no longer takes its scope from a `tsconfig.json` that lists only `files`, which had left most of a project's code off the Map.
 - Files at the repository root now sit in a package `.`, titled "top level". Before, `anatomy build` wrote data the schema rejected for such a file.
@@ -34,13 +40,14 @@ The config and data formats are unchanged: `anatomy.codebase/0.4` and `anatomy.a
 <details>
 <summary>Under the hood</summary>
 
-- The TypeScript adapter is at version 0.5.0. Its README lists the new rules.
+- The TypeScript adapter is at version 0.6.0. Its README lists the new rules.
+- The adapter reads `exports` and `module.exports` through parentheses and TypeScript wrappers such as `as` and `satisfies`, and names set with `||=`, `??=` and `&&=`.
 - A `#name` import whose target is a library counts as an import of that library, so it matches a system's `imports`.
 - A `require` call counts as CommonJS only when the file does not declare `require` itself.
 - An `imports` or `paths` key counts as evidence only when its target leads to the linked file, and `paths` follows `tsconfig.json` `extends`.
 - `anatomy check` runs the adapter under the Node that runs anatomy, not the first `node` on `PATH`.
 - `anatomy check` says where two differing strings first differ.
 - `docs/format.md` is split into `format.md`, `codebase-document.md` and `links.md`.
-- `npm run test-repos` first packs the npm package, installs it and runs every command from it, so a file missing from the package fails CI. It then runs anatomy on nine public repositories at pinned commits, on each pull request that touches code.
+- `npm run test-repos` first packs the npm package, installs it and runs every command from it, so a file missing from the package fails CI. It then runs anatomy on nine public repositories at pinned commits, on each pull request that touches code or the Map files the package ships.
 
 </details>
