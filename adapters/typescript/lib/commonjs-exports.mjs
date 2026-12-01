@@ -1,36 +1,61 @@
-// The exports of a CommonJS file: the names its top-level statements set on module.exports or exports.
+// The exports of a CommonJS file: the names its top-level statements set on the object module.exports holds.
 
 import { typeText } from './type-text.mjs'
 
-/** The names a file sets with statements at its top level, as module.exports = { a, b }, module.exports = fn,
-    exports.a = … and module.exports.a = …. A name the file declares itself, such as a local `exports`, is not the
-    module's. An entry with a `node` gets its type from the compiler, and the others carry their own. */
+/** The names a file exports, read from its top-level statements in order. Each statement may point module.exports at
+    another object, as module.exports = { a, b }, or set a name on an object a variable holds, as exports.a = … or
+    app.a = … after var app = module.exports = {}. A replacement drops the names set on the object before it. Only the
+    object module.exports holds at the end counts. A file with import or export syntax lists nothing, and neither does
+    a file that declares its own `module` or `exports`. An entry with a `node` gets its type from the compiler, and
+    the others carry their own. */
 export function commonJsExports({ K, checker, statements, declared }) {
-  const found = []
-  const isName = (n, name) => n.kind === K.Identifier && n.text === name && !declared.has(name)
-  const isModuleExports = n => n.kind === K.PropertyAccessExpression && isName(n.expression, 'module') && n.name.text === 'exports'
-  const isExportsObject = n => isName(n, 'exports') || isModuleExports(n)
+  const isEsModule = statements.some(st => st.kind === K.ImportDeclaration || st.kind === K.ExportDeclaration || st.kind === K.ExportAssignment || (st.modifiers && [...st.modifiers].some(m => m.kind === K.ExportKeyword)))
+  if (isEsModule) return []
+  const objects = [new Map()]
+  /* The object each name holds: 'exports', 'module.exports' and each variable set from them or from an object literal. */
+  const holds = new Map()
+  if (!declared.has('exports')) holds.set('exports', 0)
+  if (!declared.has('module')) holds.set('module.exports', 0)
   const isFunction = v => v.kind === K.ArrowFunction || v.kind === K.FunctionExpression
-  const kindOf = v => (isFunction(v) ? 'function' : v.kind === K.ClassExpression ? 'class' : 'const')
+  const kindOf = v => (isFunction(v) ? 'function' : v.kind === K.ClassExpression ? 'class' : v.kind === K.Identifier ? declared.get(v.text)?.kind ?? 'const' : 'const')
+  const holder = n => (n.kind === K.Identifier ? n.text : n.kind === K.PropertyAccessExpression && n.expression.kind === K.Identifier && n.expression.text === 'module' && n.name.text === 'exports' ? 'module.exports' : null)
+  const objectOf = n => {
+    const left = n.kind === K.BinaryExpression && (n.operatorToken.kind === K.BarBarToken || n.operatorToken.kind === K.QuestionQuestionToken) ? n.left : n
+    return holds.get(holder(left))
+  }
+  const fresh = entries => objects.push(new Map(entries.map(e => [e.name, e]))) - 1
+
   for (const st of statements) {
-    if (st.kind !== K.ExpressionStatement) continue
+    if (st.kind === K.ExpressionStatement) assign(st.expression, null)
+    else if (st.kind === K.VariableStatement) for (const d of st.declarationList.declarations) if (d.name.kind === K.Identifier && d.initializer && !['exports', 'module'].includes(d.name.text)) assign(d.initializer, d.name.text)
+  }
+  return [...objects[holds.get('module.exports') ?? -1]?.values() ?? []]
+
+  /* A chain of assignments, as a = b.c = value, from the right. A variable declared with it holds the value's object
+     when the value is one the file can follow: an object literal, or an object a name already holds. */
+  function assign(expression, declaredName) {
     const targets = []
-    let value = st.expression
+    let value = expression
     while (value.kind === K.BinaryExpression && value.operatorToken.kind === K.EqualsToken) { targets.push(value.left); value = value.right }
-    const keepsExports = value.kind === K.BinaryExpression && (value.operatorToken.kind === K.BarBarToken || value.operatorToken.kind === K.QuestionQuestionToken) && isExportsObject(value.left)
-    for (const t of keepsExports ? [] : targets) {
-      if (isModuleExports(t)) {
-        if (value.kind === K.ObjectLiteralExpression) found.push(...objectKeys(value))
-        else if (value.kind === K.Identifier) found.push({ name: 'default', kind: 'local', local: value.text })
-        else {
-          const type = checker.getTypeAtLocation(value)
-          const kind = kindOf(value)
-          found.push({ name: 'default', kind: kind === 'const' ? 'value' : kind, signature: type ? typeText(checker, type) : '' })
-        }
-      } else if (t.kind === K.PropertyAccessExpression && isExportsObject(t.expression)) found.push({ name: t.name.text, kind: kindOf(value), node: t.name, value: true })
+    const heldObject = objectOf(value)
+    const followable = heldObject !== undefined || value.kind === K.ObjectLiteralExpression
+    if (!targets.length && !(declaredName && followable)) return
+    const id = heldObject ?? fresh(value.kind === K.ObjectLiteralExpression ? objectKeys(value) : [defaultEntry(value)])
+    if (declaredName) holds.set(declaredName, id)
+    if (value.kind === K.Identifier && heldObject === undefined && declared.has(value.text)) holds.set(value.text, id)
+    for (const t of targets) {
+      const key = holder(t)
+      if (key !== null && (key === 'module.exports' || t.kind === K.Identifier)) holds.set(key, id)
+      else if (t.kind === K.PropertyAccessExpression && holds.has(holder(t.expression))) objects[holds.get(holder(t.expression))].set(t.name.text, { name: t.name.text, kind: kindOf(value), node: t.name, value: true })
     }
   }
-  return found
+
+  function defaultEntry(value) {
+    if (value.kind === K.Identifier) return { name: 'default', kind: 'local', local: value.text }
+    const type = checker.getTypeAtLocation(value)
+    const kind = kindOf(value)
+    return { name: 'default', kind: kind === 'const' ? 'value' : kind, signature: type ? typeText(checker, type) : '' }
+  }
 
   function objectKeys(literal) {
     const out = []
