@@ -1,6 +1,5 @@
 // The checks on the path names in descriptions.json: each path in links to a files store has one name, and each entry matches a path.
-/* A pattern in descriptions.json matches a path as the links show it, with * for any run of characters. */
-const globOf = p => new RegExp(`^${p.split('*').map(s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[^]*')}$`)
+import { pathPattern } from './anatomy/lib/path-pattern.mjs'
 
 export function checkPathNames({ doc, options, label, report, outcome, listed }) {
   const named = doc.nodes.filter(n => n.pathNames || n.pathsPassedIn)
@@ -27,7 +26,7 @@ export function checkPathNames({ doc, options, label, report, outcome, listed })
       ...(descriptions.pathNames ?? []).flatMap(n => (n.paths ?? []).map(p => ({ where: 'pathNames "' + n.name + '"', pattern: p }))),
       ...(descriptions.pathsPassedIn ?? []).map(p => ({ where: 'pathsPassedIn', pattern: p })),
     ]
-    const stale = entries.filter(({ pattern }) => ![...paths].some(p => globOf(pattern).test(p))).map(({ where, pattern }) => where + ': ' + pattern + ' matches no path in links to the files store')
+    const stale = entries.filter(({ pattern }) => ![...paths].some(p => pathPattern(pattern).test(p))).map(({ where, pattern }) => where + ': ' + pattern + ' matches no path in links to the files store')
     report(outcome(stale), label + ': each pathNames and pathsPassedIn entry in descriptions.json matches a path in links to the files store (' + entries.length + ' entries)', listed(stale))
   }
 }

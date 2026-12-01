@@ -3,6 +3,7 @@
 import { layout } from './layout.mjs'
 import { notShown } from './not-shown.mjs'
 import { byCodeUnit } from './order.mjs'
+import { pathPattern } from './path-pattern.mjs'
 
 export const SCHEMA = 'anatomy.codebase/0.4'
 export const ADAPTER_SCHEMA = 'anatomy.adapter/0.2'
@@ -156,16 +157,14 @@ function withReasons(parts, reasons) {
   return parts.map(p => (p.path !== undefined && Object.hasOwn(reasons, p.path) ? { ...p, reason: reasons[p.path], reasonBy: 'agent' } : p))
 }
 
-/* A pattern in descriptions.json matches a path as the links show it, with * for any run of characters. */
 function namePaths(descriptions, links) {
-  const glob = p => new RegExp(`^${p.split('*').map(s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[^]*')}$`)
   const seen = new Set()
   for (const n of descriptions.pathNames ?? []) {
     if (!n.name || !Array.isArray(n.paths) || seen.has(n.name)) throw new Error(`descriptions.json has a pathNames entry with no name, no paths or a repeated name: ${n.name}.`)
     seen.add(n.name)
   }
-  const names = (descriptions.pathNames ?? []).map(n => ({ name: n.name, patterns: n.paths.map(glob), paths: [] }))
-  const passedIn = { patterns: (descriptions.pathsPassedIn ?? []).map(glob), paths: [] }
+  const names = (descriptions.pathNames ?? []).map(n => ({ name: n.name, patterns: n.paths.map(pathPattern), paths: [] }))
+  const passedIn = { patterns: (descriptions.pathsPassedIn ?? []).map(pathPattern), paths: [] }
   const notNamed = []
   for (const path of [...new Set(links.flatMap(e => e.items))].sort(byCodeUnit)) {
     const hits = [...names, passedIn].filter(n => n.patterns.some(re => re.test(path)))
