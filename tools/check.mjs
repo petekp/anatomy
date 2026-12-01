@@ -19,6 +19,7 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
+import { packageOfFile } from './anatomy/lib/layout.mjs'
 import { checkPathNames } from './check-path-names.mjs'
 
 const USAGE = "Usage: node tools/check.mjs --data <file.json> [--repo <path>] [--config <folder>] | --adapter '<command>' [--data <file.json>] [--repo <path>] [--config <folder>] [--runs <n>]"
@@ -379,9 +380,7 @@ function checkAdapter(doc, label, options) {
   if (options.config) {
     const outside = doc.files.map(f => f.path).filter(p => !inScope(options.config.config, p))
     report(outcome(outside), label + ': every file the adapter read is in the config\'s scope', listed(outside))
-    /* anatomy groups a file under the nearest package folder above it other than the root, else under its top-level folder. */
-    const packages = new Set(doc.packages.map(p => p.path).filter(p => p !== '.'))
-    const groups = new Set(doc.files.map(f => { const parts = f.path.split('/'); for (let i = parts.length - 1; i >= 1; i--) { const d = parts.slice(0, i).join('/'); if (packages.has(d)) return d } return parts[0] }))
+    const groups = new Set(doc.files.map(f => f.path).map(packageOfFile(doc.packages.map(p => p.path))))
     const unknown = Object.keys(options.config.config.packages ?? {}).filter(p => !groups.has(p))
     report(outcome(unknown), label + ': every package the config gives a role holds files the adapter read', listed(unknown))
   }

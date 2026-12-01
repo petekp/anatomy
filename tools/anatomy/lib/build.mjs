@@ -34,7 +34,7 @@ export function build({ adapterDoc, config, descriptions, git }) {
   for (const p of Object.keys(config.packages ?? {})) if (!lay.packages.includes(p)) throw new Error(`config.json's packages name ${p}, which holds no file the adapter read.`)
 
   for (const p of lay.packages) {
-    nodes.push({ id: p, kind: 'package', name: basename(p), title: descriptions.titles?.[p] ?? basename(p), role: config.packages?.[p]?.role ?? 'package', path: p, ...described(p) })
+    nodes.push({ id: p, kind: 'package', name: basename(p), title: descriptions.titles?.[p] ?? (p === '.' ? 'top level' : basename(p)), role: config.packages?.[p]?.role ?? 'package', path: p, ...described(p) })
   }
   for (const m of lay.modules) {
     const title = descriptions.titles?.[m.id]

@@ -270,11 +270,11 @@ export function importRules(source) {
     return { path: e.path ?? join(m.dir, spec.slice(name.length) || 'index') }
   }
 
-  /* Folders and files the tsconfigs include, for a first scope: each pattern cut at its first ** or folder wildcard. */
+  /* Folders and files the tsconfigs include, for a first scope: each pattern cut at its first ** or folder wildcard. A
+     tsconfig that lists only files names entry points, not where the code is, so it adds nothing. */
   function includedRoots() {
     const out = new Set()
     for (const c of configs.values()) {
-      if (c.files && !c.include) for (const f of c.files) if (fileSet.has(f)) out.add(f)
       const include = c.include ?? (c.files ? [] : [c.dir === '' ? '**/*' : `${c.dir}/**/*`])
       for (const pattern of include) for (const r of expandRoot(pattern)) out.add(r)
     }

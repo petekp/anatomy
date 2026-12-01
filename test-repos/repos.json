@@ -155,9 +155,7 @@
       "url": "https://github.com/sindresorhus/execa",
       "commit": "6f856d55bd3ea8b3f240a7fc4502d2ac50697eec",
       "shape": "Plain JavaScript, ES modules in lib/ with relative imports that end in .js. Its only tsconfig.json covers index.d.ts at the root.",
-      "expect": "fail",
-      "failsAt": "check",
-      "knownFailure": "anatomy init reads the scope from tsconfig.json's files, which names only index.d.ts, so lib/ is left out. anatomy build then makes index.d.ts a package with a module whose path is empty, which anatomy check rejects against the schema.",
+      "expect": "pass",
       "pass": {
         "minFiles": 100,
         "maxUnseen": {

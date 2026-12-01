@@ -52,7 +52,7 @@ A `folder` or `files` part can also have a `reason`: why the Map leaves it out, 
 
 Every node has `id`, `kind`, `name` and `summary`. `kind` is `package`, `module`, `file`, `store` or `external`. A file sits in a module and a module sits in a package, through `parent`. Data stores and outside systems have no parent.
 
-A file's package is the nearest folder above it that the adapter's `packages` lists, other than the root. A file with no such folder belongs to its top-level folder, so a repository with one `package.json` at its root still gets a package for each top-level folder.
+A file's package is the nearest folder above it that the adapter's `packages` lists, other than the root. A file with no such folder belongs to its top-level folder, so a repository with one `package.json` at its root still gets a package for each top-level folder. A file at the root belongs to the package `.`, titled "top level", in the module `(top level)`, whose `path` and `folder` are `.`.
 
 | Field | Kinds | From | Meaning |
 | --- | --- | --- | --- |
