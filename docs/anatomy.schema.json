@@ -59,7 +59,7 @@
     "via": {
       "type": "string",
       "pattern": "^[a-z0-9][a-z0-9 ]*[a-z0-9]$",
-      "description": "How the adapter found the link, in lowercase words, such as \"import\" or \"file api\". docs/format.md lists the shared values."
+      "description": "How the adapter found the link, in lowercase words, such as \"import\" or \"file api\". docs/links.md lists the shared values."
     },
     "evidence": {
       "type": "object",
@@ -1222,7 +1222,7 @@
     },
     "notShownPart": {
       "type": "object",
-      "description": "From anatomy. One part of the code the Map leaves out. docs/format.md says how the parts are formed.",
+      "description": "From anatomy. One part of the code the Map leaves out. docs/codebase-document.md describes the parts.",
       "required": [
         "kind",
         "files",

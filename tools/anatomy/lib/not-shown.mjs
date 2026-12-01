@@ -1,5 +1,5 @@
 // What the Map leaves out: code in languages no adapter read, and code in a language it reads that is outside the scope.
-// Sizes are Git blob sizes in bytes. docs/format.md#what-the-map-leaves-out describes each part.
+// Sizes are Git blob sizes in bytes. docs/codebase-document.md#what-the-map-leaves-out describes each part.
 import { byCodeUnit } from './order.mjs'
 
 /* Code by file extension, keyed by the lowercase name an adapter writes in a file's language. Markup, styles, data and

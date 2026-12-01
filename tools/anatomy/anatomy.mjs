@@ -28,7 +28,9 @@ const OPTIONS = {
 const DOCS = [
   ['docs/skill/SKILL.md', 'The skill: the steps an agent follows to set anatomy up on a repository, or to write an adapter.'],
   ['docs/README.md', 'The contract: what anatomy, an adapter and a config each own.'],
-  ['docs/format.md', 'The data format, field by field.'],
+  ['docs/format.md', 'The data format: the two documents and the adapter document, field by field.'],
+  ['docs/codebase-document.md', 'The fields of the codebase document the Map draws.'],
+  ['docs/links.md', 'The links both documents hold, and their evidence.'],
   ['docs/adapter.md', 'The adapter contract, the config folder and the checker.'],
   ['docs/anatomy.schema.json', 'The JSON Schema for both documents and for config.json.'],
   ['adapters/typescript/README.md', 'The TypeScript adapter, its settings and what anatomy init writes.'],

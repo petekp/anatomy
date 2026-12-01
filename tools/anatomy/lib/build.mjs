@@ -1,5 +1,5 @@
 // Builds the codebase document (anatomy.codebase/0.4) from an adapter document, the config folder and Git.
-// docs/format.md#the-codebase-document says where each field comes from.
+// docs/codebase-document.md says where each field comes from.
 import { layout } from './layout.mjs'
 import { notShown } from './not-shown.mjs'
 import { byCodeUnit } from './order.mjs'

@@ -1,6 +1,6 @@
 # The anatomy command
 
-`anatomy` sets anatomy up on a Git repository, builds the [codebase document](../../docs/format.md#the-codebase-document) the Map draws, and serves or exports the Map. The npm package `@petepetrash/anatomy` installs it, and `npx --yes @petepetrash/anatomy <command>` runs it without installing it. In a clone of this repository, run it as `node tools/anatomy/anatomy.mjs <command>` after `npm ci` at the root.
+`anatomy` sets anatomy up on a Git repository, builds the [codebase document](../../docs/codebase-document.md) the Map draws, and serves or exports the Map. The npm package `@petepetrash/anatomy` installs it, and `npx --yes @petepetrash/anatomy <command>` runs it without installing it. In a clone of this repository, run it as `node tools/anatomy/anatomy.mjs <command>` after `npm ci` at the root.
 
 `anatomy --help` lists the commands, and `anatomy <command> --help` gives each one's options.
 
@@ -72,7 +72,7 @@ anatomy.pete.design shows anatomy's own Map. Vercel builds it with `node tools/a
 - `build-commit.mjs` runs the adapter and the build for one commit. The Map's `tools/since.mjs` calls it for a baseline commit.
 - `build.mjs` checks the adapter document and builds the codebase document.
 - `git.mjs` reads the commit, the blob sizes and texts, and the history.
-- `layout.mjs` groups files into packages and modules, as [Nodes](../../docs/format.md#nodes) describes.
+- `layout.mjs` groups files into packages and modules, as [Nodes](../../docs/codebase-document.md#nodes) describes.
 - `not-shown.mjs` builds `repo.notShown`.
 - `order.mjs` holds the code-unit comparison.
 - `locations.mjs` says where a repository's config folder and built data live.

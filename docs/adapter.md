@@ -70,7 +70,7 @@ The config folder holds two files that an agent writes and commits with the repo
 - `include` lists path prefixes. A file is in scope when its path starts with one of them.
 - `exclude` lists text. A file is out of scope when `/` followed by its path contains any of it, such as `/dist/`, `.test.` or `_test.go`. So `/tools/` also matches a `tools` folder at the root.
 - `generated` lists files a script builds. They are out of scope. When the adapter knows which files one is built from, it links the generated file's importers to those files. Such a link has `via: generated` and is not `inferred`: the importer's statement names the generated file, and the config names its sources. Its evidence is the import line.
-- `packages` gives a package its `role`, and an optional `title`. Each key must be a package the codebase document has: a folder the adapter reports, or a top-level folder, as [Nodes](format.md#nodes) says.
+- `packages` gives a package its `role`, and an optional `title`. Each key must be a package the codebase document has: a folder the adapter reports, or a top-level folder, as [Nodes](codebase-document.md#nodes) says.
 - `systems` defines every data store and outside system a link can name. Each has a `kind` (`store` or `external`), a `name` and a `location`. `imports` lists the library names that reach it, where a trailing `*` matches any rest. `programs` lists the programs that reach it. `files: true` marks the store that reads and writes of local files go to. The TypeScript adapter needs exactly one system with `files: true`, and stops when the config marks none or more than one.
 - `entries` names files that something loads in a way the code cannot show, each with its reason.
 - `notVisible` says, in sentences, what the code at the commit cannot show.
@@ -96,7 +96,7 @@ A small `descriptions.json` looks like this. Its keys are node ids from the code
 }
 ```
 
-`descriptions.json` holds text an agent wrote: `by` and `note`, `repo.intro` and `repo.summary`, `titles` and `nodes` (each keyed by node id), `features`, `pathNames` and `pathsPassedIn`, which name the paths the code reads and writes, and `notShown`, which says why the Map leaves out each folder, keyed by the folder's path. [Nodes](format.md#nodes) describes how anatomy matches them. Each feature is `{ "id", "name", "summary", "steps": [[from, to], …] }`. Its `id` starts with `feature:` and holds only lower-case letters, digits and hyphens, as in `feature:read-state`. The checker rejects any other id. anatomy merges this file on every build, so an adapter never reads it.
+`descriptions.json` holds text an agent wrote: `by` and `note`, `repo.intro` and `repo.summary`, `titles` and `nodes` (each keyed by node id), `features`, `pathNames` and `pathsPassedIn`, which name the paths the code reads and writes, and `notShown`, which says why the Map leaves out each folder, keyed by the folder's path. [Nodes](codebase-document.md#nodes) describes how anatomy matches them. Each feature is `{ "id", "name", "summary", "steps": [[from, to], …] }`. Its `id` starts with `feature:` and holds only lower-case letters, digits and hyphens, as in `feature:read-state`. The checker rejects any other id. anatomy merges this file on every build, so an adapter never reads it.
 ## Reading the code
 
 An adapter reads the commit in one of three ways, and names the way in `source`.
@@ -129,7 +129,7 @@ The adapter reads each file in scope that is code in its language. Some files in
 
 Files in scope that are not code, such as JSON or Markdown, are neither read nor reported. The checker lists them by extension, so a person can confirm that none is code.
 
-A repository can hold several packages, such as several `go.mod` files. The adapter may run its tool once per package or once for the whole repository. Either way, it merges the results into one document, joining links as [Links](format.md#links) says.
+A repository can hold several packages, such as several `go.mod` files. The adapter may run its tool once per package or once for the whole repository. Either way, it merges the results into one document, joining links as [Links](links.md) says.
 
 ## Where links come from
 
