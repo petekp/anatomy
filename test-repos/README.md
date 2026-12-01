@@ -6,7 +6,7 @@
 npm run test-repos
 ```
 
-For each repository in `repos.json`, it clones the pinned commit, runs `anatomy init`, `build` and `check`, and compares the built Map with what the list expects. `check` builds the Map again and compares the bytes, so a run also shows that `build` writes the same data each time. It prints one line per repository and exits with 0 when every one gives its expected result, and 1 otherwise. The same run happens in CI, under Node 22 and 26, on pull requests to `main` that touch `adapters/`, `tools/`, `docs/anatomy.schema.json`, `test-repos/`, `package.json` or `package-lock.json`.
+For each repository in `repos.json`, it clones the pinned commit, runs `anatomy init`, `build` and `check`, and compares the built Map with what the list expects. `check` builds the Map again and compares the bytes, so a run also shows that `build` writes the same data each time. It prints one line per repository and exits with 0 when every one gives its expected result, and 1 otherwise. The same run happens in CI, under Node 22 and 26, on pull requests to `main` that touch `adapters/`, `tools/`, `docs/anatomy.schema.json`, `test-repos/`, `package.json`, `package-lock.json`, `prototypes/map-inbox/map.html`, `prototypes/map-inbox/map.js` or `prototypes/map-inbox/shared/`.
 
 - `--only <name,name>` runs only the repositories with these names.
 - `--cache <folder>` puts the clones and runs elsewhere. The default is `.scratch/test-repos/`, which Git ignores.
