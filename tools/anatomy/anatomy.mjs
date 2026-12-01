@@ -222,7 +222,9 @@ function configAdapterCommand({ repo, folder, data }) {
   if (!Array.isArray(adapter?.command)) return undefined
   const values = { repo, commit: JSON.parse(readFileSync(data, 'utf8')).repo.commit, config: folder }
   const quote = (s) => "'" + s.replaceAll("'", "'\\''") + "'"
-  return [`cd ${quote(ANATOMY_ROOT)} &&`, ...adapter.command.map(a => (a === '{out}' ? a : quote(a.replace(/\{(repo|commit|config)\}/g, (_, k) => values[k]))))].join(' ')
+  const argv = adapter.command.map(a => a.replace(/\{(repo|commit|config)\}/g, (_, k) => values[k]))
+  if (argv[0] === 'node') argv[0] = process.execPath
+  return [`cd ${quote(ANATOMY_ROOT)} &&`, ...argv.map(a => (a === '{out}' ? a : quote(a)))].join(' ')
 }
 
 function repoOrNull() {

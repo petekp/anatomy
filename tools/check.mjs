@@ -19,6 +19,8 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
+import { checkPathNames } from './check-path-names.mjs'
+
 const USAGE = "Usage: node tools/check.mjs --data <file.json> [--repo <path>] [--config <folder>] | --adapter '<command>' [--data <file.json>] [--repo <path>] [--config <folder>] [--runs <n>]"
 const SCHEMA_PATH = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'anatomy.schema.json')
 const ADAPTER = 'anatomy.adapter/0.2'
@@ -150,7 +152,9 @@ function loadConfig(folder) {
   const config = JSON.parse(readFileSync(join(folder, 'config.json'), 'utf8'))
   const systems = new Map()
   for (const [id, s] of Object.entries(config.systems ?? {})) systems.set(id, { imports: [], programs: [], ...s })
-  return { config, systems }
+  const descPath = join(folder, 'descriptions.json')
+  const descriptions = existsSync(descPath) ? JSON.parse(readFileSync(descPath, 'utf8')) : {}
+  return { config, systems, descriptions }
 }
 /* An exclude pattern matches when "/" plus the path contains it, so "/dist/" also matches a dist folder at the root. */
 function inScope(config, path) {
@@ -295,21 +299,7 @@ function checkCodebase(doc, label) {
   const badSteps = doc.features.flatMap(c => c.steps.flatMap(s => [s.from, s.to].filter(x => !byId.has(x)).map(x => c.id + ': ' + x + ' is not a node')))
   report(outcome(badSteps), label + ': each feature step names two nodes (' + doc.features.reduce((a, c) => a + c.steps.length, 0) + ' steps)', listed(badSteps))
 
-  const named = doc.nodes.filter(n => n.pathNames || n.pathsPassedIn)
-  const nameErrors = named.filter(n => n.kind !== 'store').map(n => n.id + ': only a data store has path names')
-  for (const n of named.filter(x => x.kind === 'store')) {
-    const used = new Set(doc.links.filter(e => e.to === n.id).flatMap(e => e.items))
-    const placed = new Map()
-    const place = (path, where) => { if (placed.has(path)) nameErrors.push(path + ': under both ' + placed.get(path) + ' and ' + where); placed.set(path, where) }
-    for (const g of n.pathNames ?? []) for (const p of g.paths) place(p, g.name)
-    for (const p of n.pathsPassedIn?.paths ?? []) place(p, 'pathsPassedIn')
-    for (const p of doc.extraction.pathsNotNamed ?? []) place(p, 'extraction.pathsNotNamed')
-    for (const p of placed.keys()) if (!used.has(p)) nameErrors.push(p + ': no link to ' + n.id + ' has this path')
-    for (const p of used) if (!placed.has(p)) nameErrors.push(p + ': a link to ' + n.id + ' has this path, but no name, pathsPassedIn or pathsNotNamed lists it')
-    const names = new Set((n.pathNames ?? []).map(g => g.name))
-    for (const x of doc.extraction.pathNamesUnused ?? []) if (names.has(x)) nameErrors.push(x + ': listed as unused but it names paths')
-  }
-  if (named.length) report(outcome(nameErrors), label + ': each path in links to the files store is under exactly one name, pathsPassedIn or pathsNotNamed', listed(nameErrors))
+  checkPathNames({ doc, options, label, report, outcome, listed })
 
   const filePaths = doc.nodes.filter(n => n.kind === 'file').map(n => n.path)
   const holdsFile = folder => filePaths.some(p => folder === '.' ? true : p.startsWith(folder + '/'))

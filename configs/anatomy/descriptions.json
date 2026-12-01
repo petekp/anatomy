@@ -86,7 +86,9 @@
         "<folder>/config.json",
         "<folder>/descriptions.json",
         "<args.config>/config.json",
-        "<args.out>/config.json"
+        "<args.out>/config.json",
+        "<values.config>/config.json or <values.repo>/.anatomy/config.json or 1 more",
+        "<values.repo>/.anatomy/config.json or <execFileSync('git', ['rev-parse', '--sh…>/.anatomy/config.json"
       ]
     },
     {
@@ -103,7 +105,16 @@
       "name": "The Map's data",
       "paths": [
         "<documentPath.slice()>-highlight.js",
-        "<documentPath>"
+        "<documentPath>",
+        "<documentPath.slice()>.js",
+        "<values.config>/data/<JSON.parse(readFileSync(path, 'utf8')).…>.json or <values.repo>/.anatomy/data/<JSON.parse(readFileSync(path, 'utf8')).…>.json or 2 more",
+        "<data>",
+        "<new URL('../../../', import.meta.url)>/prototypes/map-inbox/data",
+        "<dirname(documentPath)>",
+        "<dirname(documentPath)>/.gitignore",
+        "<dirname(f)>",
+        "<f>",
+        "<out>/data"
       ]
     },
     {
@@ -112,7 +123,11 @@
         "/shared",
         "/shared/*",
         "shared/fade.css",
-        "<answer?.file> or <normalize()>"
+        "<answer?.file> or <normalize()>",
+        "<mapFolder>/map.html",
+        "<mapFolder>/map.js",
+        "<mapFolder>/shared",
+        "<out>/index.html"
       ]
     },
     {
@@ -140,6 +155,12 @@
       "name": "anatomy's schema",
       "paths": [
         "docs/anatomy.schema.json"
+      ]
+    },
+    {
+      "name": "anatomy's package.json",
+      "paths": [
+        "<new URL('../../../', import.meta.url)>/package.json"
       ]
     }
   ],
