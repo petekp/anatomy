@@ -9,6 +9,9 @@
     "url": "git+https://github.com/petekp/anatomy.git"
   },
   "type": "module",
+  "scripts": {
+    "test-repos": "node test-repos/run.mjs"
+  },
   "bin": {
     "anatomy": "tools/anatomy/anatomy.mjs"
   },

@@ -1,0 +1,33 @@
+# Test repositories
+
+`run.mjs` runs anatomy on public TypeScript and JavaScript repositories, each at a pinned commit, with no hand-written config. It shows whether anatomy works on repositories it was not written for, and when a known failure gets fixed.
+
+```
+npm run test-repos
+```
+
+For each repository in `repos.json`, it clones the pinned commit, runs `anatomy init`, `build` and `check`, and compares the built Map with what the list expects. It prints one line per repository and exits with 0 when every one gives its expected result, and 1 otherwise.
+
+- `--only <name,name>` runs only the repositories with these names.
+- `--cache <folder>` puts the clones and runs elsewhere. The default is `.scratch/test-repos/`, which Git ignores.
+
+The cache holds `clones/<name>/`, a shallow clone of the one pinned commit, with no working files, because anatomy reads the commit through Git. A clone already at its commit is reused. To run from a clean cache, delete the folder first. `runs/<name>/` holds the config `init` wrote, the built data and a log for each step, and `results.json` holds the last run's results.
+
+To run it under Node 22, with npm's cache inside `.scratch/`:
+
+```
+npm_config_cache=.scratch/npm-cache npx --yes -p node@22 node test-repos/run.mjs
+```
+
+## repos.json
+
+Each entry has these fields:
+
+- `name` names the repository's folders in the cache. `anatomy init` names the config after the folder.
+- `url` and `commit` are the GitHub repository and the full commit id.
+- `shape` says what the repository tests, such as a workspace or an import alias.
+- `pass` is what a sound Map of it has. `minFiles` is the least number of files on the Map. `links` lists links the Map must have, from file to file, and `noLinks` lists links it must not have. Each says in `shows` which statement in the code gives it. `maxUnseen` caps the number of `unseen` entries of a kind, such as `target-not-found`.
+- `expect` is `pass` or `fail`. A repository passes when `init`, `build` and `check` exit with 0 and the Map meets `pass`.
+- A known failure has `expect: "fail"`, `knownFailure`, which says what anatomy gets wrong, and `failsAt`. `failsAt` is the first step that exits with an error, such as `check`, or `map` when every step succeeds and the Map does not meet `pass`. The run matches the list only when it fails at that point. So the run reports a known failure that anatomy has fixed, or one that now fails differently.
+
+To add a repository, choose one with a shape the list does not cover. Read its code at the commit, and write its `pass` before you run anatomy on it, from imports you have read. Commit the entry before the first run, so the history shows the expectation came first. When the run disagrees, check the code again before changing the entry. If anatomy is wrong, keep the entry, and mark it a known failure.

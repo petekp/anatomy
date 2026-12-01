@@ -82,7 +82,7 @@ function builtDocument(config) {
 function unmet(pass, doc) {
   const out = []
   const linked = new Set(doc.links.map(l => l.from + '\n' + l.to))
-  if (doc.repo.files < pass.minFiles) out.push(`The Map has ${doc.repo.files} files, fewer than ${pass.minFiles}.`)
+  if (doc.repo.files < pass.minFiles) out.push(`The Map has ${doc.repo.files} file${doc.repo.files === 1 ? '' : 's'}, fewer than ${pass.minFiles}.`)
   for (const l of pass.links ?? []) if (!linked.has(l.from + '\n' + l.to)) out.push(`No link from ${l.from} to ${l.to}. Expected from ${l.shows}.`)
   for (const l of pass.noLinks ?? []) if (linked.has(l.from + '\n' + l.to)) out.push(`A link from ${l.from} to ${l.to}, which means ${l.shows}.`)
   for (const [kind, max] of Object.entries(pass.maxUnseen ?? {})) {
