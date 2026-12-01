@@ -25,14 +25,14 @@ node tools/anatomy/anatomy.mjs check --repo . --config configs/anatomy --data pr
 npm run test-repos
 ```
 
-- The first checks anatomy's own committed data against the schema and the repository. It also runs the adapter again on the data's commit and compares. It passes when its last line says "No check failed" and it exits with 0. A change to what the adapter writes makes it fail until you rebuild the data, as the next section says.
+- The first checks anatomy's own committed data against the schema and the repository. It also runs the adapter again on the data's commit and compares the links, their items and the files. It passes when its last line says "No check failed" and it exits with 0. It does not compare exports, evidence or what `anatomy build` adds, so it can pass while the data is out of date. Rebuild the data after any change to code on anatomy's own Map, as the next section says.
 - The second runs `init`, `build` and `check` on each repository in `test-repos/repos.json`, at a pinned commit, and compares each result with what the list expects. It exits with 0 when every repository gives its expected result. The first run clones them, and takes about two minutes. [test-repos/README.md](test-repos/README.md) says how to read and extend it.
 
 For a change to the Map page, [its README](prototypes/map-inbox/README.md) describes the design it must keep.
 
 ## Rules
 
-- Rebuild anatomy's own Map data last, in a commit of its own. Commit the code first, then run these from the root, with that commit's hash:
+- Rebuild anatomy's own Map data last, in a commit of its own, whenever a change touches `adapters/typescript/`, `tools/`, `prototypes/map-inbox/` or `configs/anatomy/`. Commit the code first, then run these from the root, with that commit's hash:
 
   ```
   node tools/anatomy/anatomy.mjs build --repo . --commit <hash> --config configs/anatomy --out prototypes/map-inbox/data/anatomy.json --js prototypes/map-inbox/data/anatomy.js

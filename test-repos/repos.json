@@ -184,7 +184,7 @@
       "shape": "Plain JavaScript, ES modules in source/, which import vendored code through package.json's imports field, as '#ansi-styles'.",
       "expect": "fail",
       "failsAt": "map",
-      "knownFailure": "The TypeScript adapter does not read package.json's imports field, so '#ansi-styles' and '#supports-color' draw no link.",
+      "knownFailure": "The TypeScript adapter does not read package.json's imports field, so import supportsColor from '#supports-color' and import ansiStyles from '#ansi-styles' draw no link. source/index.js reaches ansi-styles only through a separate relative re-export.",
       "pass": {
         "minFiles": 4,
         "links": [
@@ -208,7 +208,7 @@
       "shape": "Plain JavaScript in CommonJS: lib/ files load each other with require().",
       "expect": "fail",
       "failsAt": "map",
-      "knownFailure": "The TypeScript adapter does not read require() calls, so a CommonJS repository gets a Map with files and no links between them.",
+      "knownFailure": "The TypeScript adapter does not read require() calls, so a CommonJS repository gets a Map with files and no links between them. Nothing goes in unseen either, so the Map looks complete.",
       "pass": {
         "minFiles": 6,
         "links": [
@@ -232,7 +232,7 @@
       "shape": "A pnpm workspace of about 20 packages that import each other by name. Each package's exports names only build output in dist/, which Git does not hold.",
       "expect": "fail",
       "failsAt": "check",
-      "knownFailure": "A default import of a workspace package, as import color from \"@changesets/color\", gets evidence text that names neither its item, default, nor the target file, so anatomy check rejects it. Also, an import of a workspace package whose exports name only build output in dist/, which Git does not hold, draws no link.",
+      "knownFailure": "A default import of a workspace package, as import color from \"@changesets/color\", gets evidence text that names neither its item, default, nor the target file, so anatomy check rejects it. Also, an import of a workspace package whose exports name only build output in dist/, which Git does not hold, draws no link and goes in unseen as target-not-found.",
       "pass": {
         "minFiles": 60,
         "links": [

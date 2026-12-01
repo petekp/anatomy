@@ -21,6 +21,8 @@ const { repos } = JSON.parse(readFileSync(join(HERE, 'repos.json'), 'utf8'))
 const only = args.only?.split(',')
 const unknown = only?.filter(n => !repos.some(r => r.name === n)) ?? []
 if (unknown.length) { console.error(`repos.json has no repository named ${unknown.join(', ')}.\n${USAGE}`); process.exit(2) }
+const unmarked = repos.filter(r => r.expect === 'fail' && !r.failsAt).map(r => r.name)
+if (unmarked.length) { console.error(`In repos.json, ${unmarked.join(', ')} expect a failure and give no failsAt.`); process.exit(2) }
 const chosen = only ? repos.filter(r => only.includes(r.name)) : repos
 
 console.log(`anatomy at ${git(ANATOMY_ROOT, ['rev-parse', '--short', 'HEAD'])}, Node ${process.versions.node}. Cache: ${shown(cache)}\n`)
