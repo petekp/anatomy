@@ -206,9 +206,7 @@
       "url": "https://github.com/expressjs/express",
       "commit": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
       "shape": "Plain JavaScript in CommonJS: lib/ files load each other with require().",
-      "expect": "fail",
-      "failsAt": "map",
-      "knownFailure": "The TypeScript adapter does not read require() calls, so a CommonJS repository gets a Map with files and no links between them. Nothing goes in unseen either, so the Map looks complete.",
+      "expect": "pass",
       "pass": {
         "minFiles": 6,
         "links": [
@@ -221,6 +219,16 @@
             "from": "lib/express.js",
             "to": "lib/request.js",
             "shows": "require('./request')"
+          },
+          {
+            "from": "lib/application.js",
+            "to": "lib/view.js",
+            "shows": "require('./view')"
+          },
+          {
+            "from": "lib/application.js",
+            "to": "lib/utils.js",
+            "shows": "require('./utils').methods, a property read from the required module"
           }
         ]
       }

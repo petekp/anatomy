@@ -39,7 +39,7 @@ Every link has a `via`:
 
 | `via` | Found from | Inferred |
 | --- | --- | --- |
-| `import`, `type import`, `reexport` | an import or export statement | no |
+| `import`, `type import`, `reexport` | an import or export statement, `import x = require(…)`, or a CommonJS `require(…)` call | no |
 | `generated` | an import of a generated file, sent to the part that declares the name | no |
 | `dynamic import` | `import(x)`, with `x` a literal, or a URL that names a bundle a build script writes | for a bundle |
 | `file api` | a call to Node's or Bun's file functions | no |
@@ -54,11 +54,13 @@ Every link has a `via`:
 | `event stream` | a program that `eventStreams` names, with the event types the file tests | yes |
 | `mcp tool` | a call that names an agent tool, through a function that sends the MCP request `tools/call`, to the file that switches on that tool's name | yes |
 
+A `require('<name>')` call is an `import` link. Its items are the names a destructuring takes, as in `const { a } = require('./x')`, or the property read from the result, as in `require('./x').a`. A require whose result is used whole has the item `*`, and one run only for its effect has none.
+
 Two paths are the same place for `shared path` when their first parts name the same value, such as `appHome`. They must also share at least two fixed folder or file names at the same depths, and every other part must be able to hold the same text. A folder that a file lists or watches matches the files written inside it. Only writes that put data at a path count. A read of a name with a random part reads the file the same code wrote, so it links to nothing.
 
 `lib/links.mjs` holds the rules that link files without an import. It writes a line for each side of a rule in `evidence`. When the tool-call, hook, event-stream or subcommand rule finds a possible link it cannot confirm, it writes a `link-not-confirmed` entry in `unseen`.
 
-A path the code builds from values it does not fix is written with each unknown part as `<name>`. A path with no fixed part at all goes in `unseen` as `value-not-fixed`, once for each statement. So do a program named by a variable that `programVariables` does not name, a program that a `child_process` function, imported by name or as the module, is given as any other expression the code does not fix, such as `argv[0]` in `execFileSync(argv[0], args)`, a dynamic import the adapter cannot resolve, and a tool summary built from unknown names.
+A path the code builds from values it does not fix is written with each unknown part as `<name>`. A path with no fixed part at all goes in `unseen` as `value-not-fixed`, once for each statement. So do a program named by a variable that `programVariables` does not name, a program that a `child_process` function, imported by name or as the module, is given as any other expression the code does not fix, such as `argv[0]` in `execFileSync(argv[0], args)`, a dynamic import or a `require` of a name the adapter cannot resolve, and a tool summary built from unknown names.
 
 ## How imports resolve
 
@@ -105,4 +107,5 @@ anatomy init [--repo <path>] [--commit <rev>] [--config <folder>]
 
 - Code in other languages, such as Python, Go, Swift or Shell. `anatomy build` counts it under `repo.notShown`.
 - Calls through a dependency passed in, such as `deps.store.save()`. Nothing names the file that implements it, so no link is drawn. Only a path handed to such an object's file operation is followed, as `injected fs path`.
+- CommonJS exports. A file that sets `module.exports` or `exports.x` lists no `exports`, though `require` calls link to it.
 - An import of a subpath under a name `aliases` lists, such as `@munari/core/internal`, goes in `unseen` as `target-not-found`.
