@@ -159,7 +159,8 @@
       "pass": {
         "minFiles": 100,
         "maxUnseen": {
-          "target-not-found": 0
+          "target-not-found": 0,
+          "target-out-of-scope": 0
         },
         "links": [
           {

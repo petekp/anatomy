@@ -14,7 +14,7 @@ const LANGUAGES = {
   sql: ['SQL', '.sql'], shell: ['Shell', '.sh', '.bash', '.zsh'], vue: ['Vue', '.vue'], svelte: ['Svelte', '.svelte'], astro: ['Astro', '.astro'],
 }
 const LANGUAGE_OF = new Map(Object.entries(LANGUAGES).flatMap(([id, [name, ...exts]]) => exts.map(e => [e, { id, name }])))
-const TEST_PATTERNS = ['/test/', '/tests/', '/__tests__/', '/__mocks__/', '/e2e/', '/fixtures/', '/__fixtures__/', '.test.', '.spec.']
+const TEST_PATTERNS = ['/test/', '/tests/', '/test-d/', '/__tests__/', '/__mocks__/', '/e2e/', '/fixtures/', '/__fixtures__/', '.test.', '.test-d.', '.spec.']
 const extOf = f => { const m = f.match(/(\.[^./]+)$/); return m ? m[1] : '' }
 const isTest = f => TEST_PATTERNS.some(p => `/${f}`.includes(p))
 

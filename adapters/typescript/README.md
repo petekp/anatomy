@@ -97,7 +97,7 @@ anatomy init [--repo <path>] [--commit <rev>] [--config <folder>]
 
 - `name` is the repository's folder name in lower case, with each run of characters other than letters and digits as one `-`. `title` is the name with a capital first letter.
 - `include` is the folders each `tsconfig.json` covers. A tsconfig that lists only `files` adds nothing, because those files are entry points and not where the code is. When there is no tsconfig, or one covers the root, it is each top-level folder that holds code. Code files at the root stay out of scope, because a package is a folder.
-- `exclude` leaves out tests, fixtures, mocks, evals, instruments, tools, scripts, examples and `dist` folders. `lib/scope.mjs` lists the patterns. `include` lists none of those folders either.
+- `exclude` leaves out tests, among them the type tests `tsd` runs from `test-d/` folders and `.test-d.` files, fixtures, mocks, evals, instruments, tools, scripts, examples and `dist` folders. `lib/scope.mjs` lists the patterns. `include` lists none of those folders either.
 - `generated` lists files whose first three lines say a script built, generated or wrote them. `generatedFrom` holds the file each names as its source.
 - `entrySources` comes from `node`, `bun` or `tsx` commands in each package's `scripts.build`, and from the hooks file of each Claude Code plugin. `installedFolders` holds each folder with a plugin manifest, such as `.claude-plugin/plugin.json`.
 - Package roles are `types` for a package of declaration files and `cli` for one with `bin`. Then a package with `exports` is a `library`, one with a `dev` script an `app`, one with `main` a `library` and one with a `build` script an `app`. Other packages get no role.
