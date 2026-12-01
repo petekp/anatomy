@@ -181,9 +181,7 @@
       "url": "https://github.com/chalk/chalk",
       "commit": "72110019e147683f60e13fa0ff5c14a0c27cd9fe",
       "shape": "Plain JavaScript, ES modules in source/, which import vendored code through package.json's imports field, as '#ansi-styles'.",
-      "expect": "fail",
-      "failsAt": "check",
-      "knownFailure": "A default import through package.json's imports field, as import supportsColor from '#supports-color', gets evidence text, '#supports-color', that names neither its item, default, nor the target file, so anatomy check rejects it.",
+      "expect": "pass",
       "pass": {
         "minFiles": 4,
         "links": [
@@ -237,9 +235,7 @@
       "url": "https://github.com/changesets/changesets",
       "commit": "e7b07117723c9c24568a48a35638aa582958315e",
       "shape": "A pnpm workspace of about 20 packages that import each other by name. Each package's exports names only build output in dist/, which Git does not hold.",
-      "expect": "fail",
-      "failsAt": "check",
-      "knownFailure": "A default import of a workspace package, as import color from \"@changesets/color\", gets evidence text that names neither its item, default, nor the target file, so anatomy check rejects it.",
+      "expect": "pass",
       "pass": {
         "minFiles": 60,
         "maxUnseen": {

@@ -47,7 +47,9 @@ Each entry in `evidence` names one line at the commit:
 
 - `path` is the file that holds the line. At least one entry is in `from` or `to`. An event's lines may all be in a manifest, such as a hook configuration.
 - `line` counts from 1, as [Words](format.md#words) defines a line.
-- `text` appears on that line exactly. It names the other end: an item, the target file's name, or a name the system's `imports` or `programs` lists. Write a name or a path without its quotes.
+- `text` appears on that line exactly. It names the other end: an item, the target file's name, a name the code imports the target file by, or a name the system's `imports` or `programs` lists. Write a name or a path without its quotes.
+
+In JavaScript and TypeScript, code can import a file by a name other than its path. The checker reads three such names at the commit. The first is the `name` in the `package.json` nearest above `to`, as in `import color from "@changesets/color"`. The second is a key of `imports` in the `package.json` nearest above `from`, as `#supports-color`. The third is a key of `compilerOptions.paths` in a `tsconfig*.json` or `jsconfig*.json` file in a folder that holds `from`. A key counts up to its first `*`. These names matter most for a default import, whose item, `default`, never appears on its line.
 
 Give each item one entry: the first line in `from` where the item's name appears. A link with no items gets the line of its first statement. An inferred link lists one line for each side of its rule. A shared path, for example, lists the line that writes the path and the line that reads it.
 

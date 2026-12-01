@@ -11,7 +11,7 @@
 // each run under another locale, time zone and temporary folder, and every run must write the same bytes.
 // With --data too, the fresh output is checked and then compared with the data.
 // The exit code is 0 when nothing failed, 1 when a check failed and 2 for a usage error.
-import { execFileSync, execSync } from 'node:child_process'
+import { execSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -20,6 +20,8 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
 import { packageOfFile } from './anatomy/lib/layout.mjs'
+import { checkEvidence } from './check-evidence.mjs'
+import { gitReader, splitLines } from './check-git.mjs'
 import { checkPathNames } from './check-path-names.mjs'
 
 const USAGE = "Usage: node tools/check.mjs --data <file.json> [--repo <path>] [--config <folder>] | --adapter '<command>' [--data <file.json>] [--repo <path>] [--config <folder>] [--runs <n>]"
@@ -34,7 +36,6 @@ const RUN_ENVIRONMENTS = [
   { LANG: 'tr_TR.UTF-8', LC_ALL: 'tr_TR.UTF-8', TZ: 'Pacific/Kiritimati' },
   { LANG: 'sv_SE.UTF-8', LC_ALL: 'sv_SE.UTF-8', TZ: 'America/St_Johns' },
 ]
-const FILE_MODES = new Set(['100644', '100755'])
 
 const { values: args } = parseArgs({
   options: { data: { type: 'string' }, repo: { type: 'string' }, config: { type: 'string' }, adapter: { type: 'string' }, runs: { type: 'string', default: '2' } },
@@ -98,39 +99,6 @@ function validate(s, v, at, errors) {
 
 /* ---------- the repository, through Git ---------- */
 
-/* A line ends at \n. A \r before the \n belongs to the line ending. An empty file has no lines. */
-function splitLines(text) {
-  if (text === '') return []
-  const lines = text.split('\n')
-  if (text.endsWith('\n')) lines.pop()
-  return lines.map(l => (l.endsWith('\r') ? l.slice(0, -1) : l))
-}
-function gitReader(repo) {
-  const git = (...a) => execFileSync('git', ['-C', repo, ...a], { maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'] })
-  const decoder = new TextDecoder('utf-8', { fatal: true })
-  const texts = new Map()
-  let tree = null
-  return {
-    commit(rev) { try { return git('rev-parse', '--verify', '--quiet', rev + '^{commit}').toString('utf8').trim() } catch { return null } },
-    committedOn(commit) { return git('show', '-s', '--format=%cs', commit).toString('utf8').trim() },
-    /* Regular files only: a symlink or a submodule has no text of its own at the commit. */
-    files(commit) {
-      tree ??= new Set(git('ls-tree', '-r', '-z', commit).toString('utf8').split('\0').filter(Boolean)
-        .map(entry => entry.split('\t')).filter(([meta]) => FILE_MODES.has(meta.split(' ')[0])).map(([, path]) => path))
-      return tree
-    },
-    /* The file's text, or null when it is not UTF-8. */
-    text(commit, path) {
-      if (!texts.has(path)) {
-        let text = null
-        try { text = decoder.decode(git('show', commit + ':' + path)) } catch {}
-        texts.set(path, text)
-      }
-      return texts.get(path)
-    },
-  }
-}
-
 /* ---------- checks for one document ---------- */
 
 const byCodeUnit = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
@@ -141,10 +109,8 @@ function firstUnsorted(list, key) {
 }
 const isSystem = id => /^(ext|store):/.test(id)
 const linkKey = e => [e.from, e.to, e.kind, e.via, e.typeOnly ? 't' : ''].join(SEP)
-const evidenceKey = x => [x.path, String(x.line).padStart(9, '0'), x.text].join(SEP)
 const unseenKey = x => [x.kind, x.path ?? '', String(x.line ?? 0).padStart(9, '0'), x.detail].join(SEP)
 const shownKey = k => k.split(SEP).filter(Boolean).join(' > ')
-const stemOf = path => path.split('/').pop().replace(/\.[^.]*$/, '').replace(/\.d$/, '')
 function listed(items) { return items.slice(0, SHOWN).concat(items.length > SHOWN ? ['and ' + (items.length - SHOWN) + ' more'] : []) }
 function setDiff(a, b) { const B = new Set(b); return [...new Set(a)].filter(x => !B.has(x)) }
 const dirOf = path => path.split('/').slice(0, -1).join('/') || '.'
@@ -234,29 +200,8 @@ function checkDocument(doc, label, options) {
     }
   }
 
-  const withEvidence = links.filter(e => e.evidence)
-  const failures = []
-  let lines = 0
-  for (const e of withEvidence) {
-    const name = e.from + ' > ' + e.to
-    if (firstUnsorted(e.evidence, evidenceKey) >= 0) failures.push(name + ': evidence is not sorted by path, line and text, or repeats a line')
-    if (e.kind !== 'event' && !e.evidence.some(x => x.path === e.from || x.path === e.to)) failures.push(name + ': no evidence line is in either end')
-    const system = options.config?.systems.get(isSystem(e.to) ? e.to : e.from)
-    const names = [...e.items, ...(isSystem(e.to) ? [] : [stemOf(e.to)]), ...(system ? [...system.imports.map(x => x.replace(/\*$/, '')), ...system.programs] : [])].filter(Boolean)
-    if (!e.evidence.some(x => names.some(nm => x.text.includes(nm) || nm.includes(x.text.replace(/^['"]|['"]$/g, ''))))) failures.push(name + ': no evidence text names an item, the target file or the system')
-    for (const x of e.evidence) {
-      lines++
-      const where = name + ' at ' + x.path + ':' + x.line
-      if (!tree.has(x.path)) { failures.push(where + ': not a regular file in the commit'); continue }
-      const text = git.text(commit, x.path)
-      if (text === null) { failures.push(where + ': the file is not UTF-8'); continue }
-      const all = splitLines(text)
-      if (x.line > all.length) { failures.push(where + ': the file has ' + all.length + ' lines'); continue }
-      if (!all[x.line - 1].includes(x.text)) failures.push(where + ': the line does not contain ' + JSON.stringify(x.text))
-    }
-  }
-  if (withEvidence.length) report(outcome(failures), label + ': each evidence line holds its text at the commit and names the link (' + lines + ' lines for ' + withEvidence.length + ' links)', listed(failures))
-  const without = links.length - withEvidence.length
+  checkEvidence({ links, label, commit, git, systems: options.config?.systems, report, outcome, listed, firstUnsorted, isSystem })
+  const without = links.length - links.filter(e => e.evidence).length
   if (without) report(kind === 'adapter' ? 'fail' : 'warn', label + ': ' + without + ' of ' + links.length + ' links carry no evidence, so their lines were not confirmed')
 }
 
