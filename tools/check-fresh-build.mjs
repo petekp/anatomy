@@ -42,7 +42,9 @@ export function compareWithData({ fresh, dataBytes, data, repo, configFolder, re
 function firstFieldDifference(data, built, at = '') {
   const isObject = v => typeof v === 'object' && v !== null
   if (!isObject(data) || !isObject(built) || Array.isArray(data) !== Array.isArray(built)) {
-    return JSON.stringify(data) === JSON.stringify(built) ? null : (at || 'the document') + ': the data has ' + shown(data, built) + ', the build has ' + shown(built, data)
+    if (JSON.stringify(data) === JSON.stringify(built)) return null
+    const where = typeof data === 'string' && typeof built === 'string' ? ' (from character ' + (firstUnequal(data, built) + 1) + ')' : ''
+    return (at || 'the document') + where + ': the data has ' + shown(data, built) + ', the build has ' + shown(built, data)
   }
   if (Array.isArray(data)) {
     for (let i = 0; i < Math.min(data.length, built.length); i++) {
@@ -69,12 +71,17 @@ function nameOf(x) {
   return typeof x.path === 'string' ? ' (' + x.path + ')' : ''
 }
 
+function firstUnequal(a, b) {
+  let i = 0
+  while (i < a.length && a[i] === b[i]) i++
+  return i
+}
+
 /* A value as JSON, cut to SHOWN_CHARS around where a string first differs from the other side. */
 function shown(value, other) {
   const text = JSON.stringify(value) ?? 'nothing'
   if (text.length <= SHOWN_CHARS) return text
-  let i = 0
-  if (typeof value === 'string' && typeof other === 'string') while (i < value.length && value[i] === other[i]) i++
+  const i = typeof value === 'string' && typeof other === 'string' ? firstUnequal(value, other) : 0
   const start = Math.max(0, i - SHOWN_CHARS / 2)
   return (start ? '…' : '') + text.slice(start, start + SHOWN_CHARS) + '…'
 }

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://anatomy.local/schema/anatomy.schema.json",
   "title": "anatomy data",
-  "description": "Two documents share this schema. An adapter writes an adapter document (schema anatomy.adapter/0.2). anatomy turns it, the config and the Git history into a codebase document (schema anatomy.codebase/0.4), which the Map draws. docs/format.md explains every field.",
+  "description": "Two documents share one schema. An adapter writes an adapter document (anatomy.adapter/0.2). anatomy turns it, the config and Git history into a codebase document (anatomy.codebase/0.4), which the Map draws. docs/format.md and its linked pages explain each field.",
   "if": {
     "type": "object",
     "properties": {
