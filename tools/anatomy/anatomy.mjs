@@ -216,7 +216,7 @@ function check(values) {
   const adapter = values.adapter ?? (data && folder && repo ? configAdapterCommand({ repo, folder, data }) : undefined)
   if (adapter !== undefined) args.push('--adapter', adapter)
   if (values.runs !== undefined) args.push('--runs', values.runs)
-  if (!data && values.adapter === undefined) throw new UsageError(`Nothing to check: give --data <file.json> or --adapter '<command>', or run anatomy init and anatomy build first.\n\n${helpOf('check')}`)
+  if (!data && values.adapter === undefined) throw new UsageError(`Nothing to check: give --data <file.json> or --adapter '<command>', or run anatomy init and anatomy build first.`)
   return runNode(CHECKER, args)
 }
 
