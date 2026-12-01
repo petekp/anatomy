@@ -1,23 +1,37 @@
 # Test repositories
 
-`run.mjs` runs anatomy on public TypeScript and JavaScript repositories, each at a pinned commit, with no hand-written config. It shows whether anatomy works on repositories it was not written for, and when a known failure gets fixed.
+`npm run test-repos` runs two scripts in turn. `check-package.mjs` checks the npm package first, as [The npm package](#the-npm-package) says. Then `run.mjs` runs anatomy on public TypeScript and JavaScript repositories, each at a pinned commit, with no hand-written config. It shows whether anatomy works on repositories it was not written for, and when a known failure gets fixed.
 
 ```
 npm run test-repos
 ```
 
-For each repository in `repos.json`, it clones the pinned commit, runs `anatomy init`, `build` and `check`, and compares the built Map with what the list expects. `check` builds the Map again and compares the bytes, so a run also shows that `build` writes the same data each time. It prints one line per repository and exits with 0 when every one gives its expected result, and 1 otherwise. The same run happens in CI, under Node 22 and 26, on pull requests to `main` that touch `adapters/`, `tools/`, `docs/anatomy.schema.json`, `test-repos/`, `package.json`, `package-lock.json`, `prototypes/map-inbox/map.html`, `prototypes/map-inbox/map.js` or `prototypes/map-inbox/shared/`.
+For each repository in `repos.json`, it clones the pinned commit, runs `anatomy init`, `build` and `check`, and compares the built Map with what the list expects. `check` builds the Map again and compares the bytes, so a run also shows that `build` writes the same data each time. It prints one line per repository and exits with 0 when every one gives its expected result, and 1 otherwise. The same run happens in CI, under Node 22 and 26, on pull requests to `main` that touch `adapters/`, `tools/`, `docs/anatomy.schema.json`, `test-repos/`, `package.json`, `package-lock.json`, `prototypes/map-inbox/map.html`, `prototypes/map-inbox/map.js`, `prototypes/map-inbox/shared/` or `.github/workflows/test-repos.yml`.
+
+`node test-repos/run.mjs` runs only the repositories, and takes these options:
 
 - `--only <name,name>` runs only the repositories with these names.
 - `--cache <folder>` puts the clones and runs elsewhere. The default is `.scratch/test-repos/`, which Git ignores.
 
 The cache holds `clones/<name>/`, a shallow clone of the one pinned commit, with no working files, because anatomy reads the commit through Git. A clone already at its commit is reused. To run from a clean cache, delete the folder first. `runs/<name>/` holds the config `init` wrote, the built data and a log for each step, and `results.json` holds the last run's results, for the repositories that run chose.
 
-To run it under Node 22, with npm's cache inside `.scratch/`:
+To run the repositories under Node 22, with npm's cache inside `.scratch/`:
 
 ```
 npm_config_cache=.scratch/npm-cache npx --yes -p node@22 node test-repos/run.mjs
 ```
+
+## The npm package
+
+`check-package.mjs` checks that the package npm would publish holds every file anatomy loads. `npm run check-package` runs it alone.
+
+```
+npm run check-package
+```
+
+It runs `npm pack`, installs the tarball into a new temporary folder, and runs the installed `anatomy` from there. It runs `--version`, `--help`, each command's `--help` and `docs`, and checks that each path `docs` prints exists. It writes a small Git repository of three TypeScript files, and runs `init`, `build`, `check` and `highlight` in it. Then it runs `export` and `serve`, and follows the Map's page through every script, stylesheet and import, in the exported folder and from the server. It prints one line per step and exits with 0 when every step passes, and 1 otherwise. It deletes the temporary folder, unless `--keep` is given.
+
+The install takes its packages from npm's cache when it can, so it needs the network only on a machine that has not installed them.
 
 ## repos.json
 

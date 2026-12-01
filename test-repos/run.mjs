@@ -7,6 +7,8 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
+import { counted } from '../tools/anatomy/lib/count.mjs'
+
 const HERE = dirname(fileURLToPath(import.meta.url))
 const ANATOMY_ROOT = resolve(HERE, '..')
 const ANATOMY = join(ANATOMY_ROOT, 'tools', 'anatomy', 'anatomy.mjs')
@@ -31,7 +33,7 @@ const results = chosen.map(runOne)
 writeFileSync(join(cache, 'results.json'), JSON.stringify(results, null, 2) + '\n')
 
 const mismatched = results.filter(r => !r.asExpected)
-console.log(`\n${results.length - mismatched.length} of ${results.length} repositories gave the result repos.json expects.${mismatched.length ? ' Not as expected: ' + mismatched.map(r => r.name).join(', ') + '.' : ''}`)
+console.log(`\n${results.length - mismatched.length} of ${counted(results.length, 'repository', 'repositories')} gave the result repos.json expects.${mismatched.length ? ' Not as expected: ' + mismatched.map(r => r.name).join(', ') + '.' : ''}`)
 console.log(`Logs and data are in ${shown(join(cache, 'runs'))}.`)
 process.exitCode = mismatched.length ? 1 : 0
 

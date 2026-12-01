@@ -39,9 +39,10 @@ The last command keeps running. Open http://127.0.0.1:4173/ in your browser, and
 
 - `init` writes a first `.anatomy/config.json` from your repository's files at its last commit.
 - `build` writes the data into `.anatomy/data/`. That folder holds a `.gitignore`, so Git ignores the data. It counts the nodes with no description. Until you write descriptions, that is every node.
-- `check` checks the data against the schema and the repository. It fails on each `pathNames` or `pathsPassedIn` entry in `descriptions.json` that matches no path in the data, and lists it. Its last line says "No check failed" when the data is sound.
+- `check` checks the data against the schema and the repository. It runs the adapter again, builds the data again from its output, and fails when that differs from the data. It also fails on each `pathNames` or `pathsPassedIn` entry in `descriptions.json` that matches no path in the data, and lists it. Its last line starts "No check failed" when the data is sound.
 - `highlight` colors the signatures. Without it, the Map draws them without colors.
 - `serve` serves the Map on this machine. `--port <n>` picks another port than 4173.
+- `export --out <folder>` writes the Map into a new folder, for any static host. It is optional.
 
 Commit `.anatomy/config.json` and `.anatomy/descriptions.json` with your code. Add `--help` to any command for its options.
 

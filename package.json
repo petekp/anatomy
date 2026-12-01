@@ -1,6 +1,6 @@
 {
   "name": "@petepetrash/anatomy",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A map of how a codebase fits together, for engineers who direct coding agents.",
   "license": "MIT",
   "homepage": "https://anatomy.pete.design",
@@ -10,18 +10,15 @@
   },
   "type": "module",
   "scripts": {
-    "test-repos": "node test-repos/run.mjs"
+    "check-package": "node test-repos/check-package.mjs",
+    "test-repos": "node test-repos/check-package.mjs && node test-repos/run.mjs"
   },
   "bin": {
     "anatomy": "tools/anatomy/anatomy.mjs"
   },
   "files": [
-    "tools/anatomy/",
-    "tools/check.mjs",
-    "adapters/typescript/adapter.mjs",
-    "adapters/typescript/derive-config.mjs",
-    "adapters/typescript/lib/",
-    "adapters/typescript/README.md",
+    "tools/",
+    "adapters/typescript/",
     "docs/",
     "prototypes/map-inbox/map.html",
     "prototypes/map-inbox/map.js",
