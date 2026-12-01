@@ -88,7 +88,11 @@
     "tools/anatomy/lib/path-pattern.mjs": "Turns a pathNames or pathsPassedIn pattern, with * for any run of characters, into the test that anatomy build and the checker both use.",
     "prototypes/map-inbox/load-data.js": "Picks a repository's data from ?repo= in the address and loads its scripts, when the Map is served from this repository.",
     "prototypes/map-inbox/shared/agent-prompt.js": "The prompt \"Copy agent prompt\" copies, which tells a visitor's agent to set anatomy up on its repository with npx.",
-    "ext:typescript": "The TypeScript compiler, which the adapter parses and type-checks the code with."
+    "ext:typescript": "The TypeScript compiler, which the adapter parses and type-checks the code with.",
+    "tools/anatomy/lib/config-shape.mjs": "Reads config.json and descriptions.json, and stops with one line naming the file and field when a field has the wrong shape.",
+    "tools/anatomy/lib/count.mjs": "Writes a count with its noun, singular or plural, as in \"1 file\" and \"2 files\".",
+    "tools/check-lists.mjs": "Holds helpers the checks share: code-unit order, keys for links and unseen entries, and short problem lists.",
+    "tools/check-schema.mjs": "Validates a value against docs/anatomy.schema.json with the keywords it uses, and lists each mismatch."
   },
   "pathNames": [
     {
