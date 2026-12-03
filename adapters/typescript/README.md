@@ -19,7 +19,7 @@ The adapter reads the commit with `git rev-parse`, `git ls-tree` and `git show`,
 | Setting | Type | Meaning |
 | --- | --- | --- |
 | `extensions` | list | The file name endings to read. The default is all eight: `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs` and `.cjs`. A code file in scope with another ending goes in `unseen` as `file-not-read`. |
-| `aliases` | object | Import names mapped to paths in the repository, such as a workspace package's name. A key that ends in `/` stands for every path under it. An import that no alias matches resolves by tsconfig and workspace, as [How imports resolve](#how-imports-resolve) describes. |
+| `aliases` | object | Import names mapped to paths in the repository, such as a workspace package's name. A key that ends in `/` stands for every path under it. An import that no alias matches resolves by tsconfig and workspace, as [How imports resolve](#how-imports-resolve) describes. A subpath of a key that does not end in `/` is the exception: it goes in `unseen` as `target-not-found`. |
 | `generatedFrom` | object | For a file in the config's `generated`, the file or folder it is built from. Importers of the generated file link to the part that declares each name. |
 | `entrySources` | list | Build scripts, and hook manifests a host reads. A `.ts` or `.tsx` file in scope that one names as a string gets `entry`. A dynamic import of a bundle a build script writes links to the bundle's source. |
 | `installedFolders` | list | Folders an install copies whole, such as a plugin folder. A path the code builds by going up from its own folder, as with `dirname`, stays inside the repository while it stays inside such a folder. |
@@ -81,7 +81,7 @@ A path the code builds from values it does not fix is written with each unknown 
 
 ## How imports resolve
 
-A config with `aliases` resolves names through them first. `lib/import-rules.mjs` resolves every other import the way the package that holds the importing file does.
+An import that starts with `.` or `/` resolves from the importing file's folder. A config with `aliases` resolves other names through them first. A name that a system's `imports` lists links to that system. `lib/import-rules.mjs` resolves every other name the way the package that holds the importing file does.
 
 A query in an import, as in `~/styles.css?url`, is not part of the path. The import resolves as `~/styles.css`.
 
@@ -90,7 +90,7 @@ A query in an import, as in `~/styles.css?url`, is not part of the path. The imp
 - Workspace packages come from `workspaces` in any `package.json` and from any `pnpm-workspace.yaml`. An import of a package or of its subpath follows its `exports`, including `*` patterns, and the first target Git holds wins.
 - From a TypeScript file, the `types`, `import`, `node` and `default` conditions count, in the order the package lists them. A package with no `exports` uses `types`, `typings`, `module` or `main`, then `index`.
 - From a JavaScript file, an import takes the `import`, `node` and `default` conditions, and a `require` takes `require`, `node` and `default`, as Node does. Their targets come before any `types` target. A package with no `exports` uses `module`, for an import only, then `main`, `types` or `typings`, then `index`. So `require('lib')` goes to `index.js` when the package's `main` names it and its `types` names `index.d.ts`.
-- An import tries the path as written first. So `./y.js` goes to `y.js` when Git holds it, even when `y.d.ts` sits beside it. TypeScript resolves that import to `y.d.ts`, but the JavaScript file is the code that runs.
+- An import tries the path as written first. So `./y.js` goes to `y.js` when `y.js` is in scope, even when `y.d.ts` sits beside it. TypeScript resolves that import to `y.d.ts`, but the JavaScript file is the code that runs. Every file in scope is tried before any file outside it, so when the config leaves `y.js` out and keeps `y.d.ts`, the import goes to `y.d.ts`.
 - An import that names an output file Git does not hold tries its sources and declaration files next: `.ts`, `.tsx` and `.d.ts` for `.js`, `.mts` and `.d.mts` for `.mjs`, `.cts` and `.d.cts` for `.cjs`, and `.tsx` for `.jsx`. Then it tries the path with a code extension added, and as a folder with an `index` file.
 - An import from a JavaScript file tries declaration files last, because Node loads the JavaScript file a declaration file describes. This holds for relative paths, `paths`, `baseUrl` and a package's `index`. So `require('./config')` goes to `config/index.js` when the folder also holds `index.d.ts`. An import from a TypeScript file goes to `index.d.ts`, as TypeScript resolves it.
 - A workspace package's `exports`, or its `types`, `module` or `main`, can name build output that Git does not hold, such as `dist/index.mjs`. Then the import goes to the file the output is built from, when the package shows it. The adapter tries the package's `source` field and its `types` field when Git holds that file. Then it tries the same path under `src/` with a source extension, and `src/index` for the package's root. When none of them exists, the import goes in `unseen` as `target-not-found`, and `detail` names the output the commit does not hold.
