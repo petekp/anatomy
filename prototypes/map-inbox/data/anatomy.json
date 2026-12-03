@@ -10,7 +10,7 @@
   "summaryBy": "agent",
   "remote": "https://github.com/petekp/anatomy.git",
   "url": "https://github.com/petekp/anatomy",
-  "commit": "a434026135a868ed93f5287517355ed6567d8a08",
+  "commit": "2fd4c3f6bab1b60f3ef3368195e9a9073d3a237e",
   "committedOn": "2026-12-03",
   "files": 61,
   "notShown": [
@@ -18,7 +18,7 @@
     "kind": "folder",
     "path": "prototypes/map-inbox/data",
     "files": 7,
-    "bytes": 3956537,
+    "bytes": 3956735,
     "reason": "Data that anatomy build writes",
     "reasonBy": "agent"
    },
@@ -685,7 +685,7 @@
    ],
    "git": {
     "lastChanged": "2026-12-03",
-    "commitsIn90Days": 4
+    "commitsIn90Days": 5
    }
   },
   {
@@ -1465,7 +1465,7 @@
    ],
    "git": {
     "lastChanged": "2026-12-03",
-    "commitsIn90Days": 5
+    "commitsIn90Days": 6
    }
   },
   {
