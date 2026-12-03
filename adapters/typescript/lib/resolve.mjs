@@ -29,6 +29,18 @@ export function display(alt) {
 export const holesIn = alt => [...alt.matchAll(HOLE)].map(m => m[2].replaceAll(SLASH, '/'))
 export const isConstant = alt => !alt.includes(HOLE_START)
 
+/* Text on the call's lines that the path's label shows: a fixed name in it, or the name of a part the code does not fix.
+   Each has a word character, and a word split out of a part has two or more, so a lone "." or the m of m[1] is not one. */
+export function pathCandidates(values, label) {
+  const tokens = new Set()
+  for (const v of values) for (const piece of display(v).split(/[<>/]+/)) {
+    if (!/[\p{L}\p{N}_$]/u.test(piece)) continue
+    tokens.add(piece)
+    for (const w of piece.split(/[^\w$.-]+/)) if (w.length > 1) tokens.add(w)
+  }
+  return [...tokens].filter(t => label.includes(t)).concat([label])
+}
+
 /** The repository path an alternative names when its only hole is an installed folder, as for a bundle's own folder. */
 export function repoPathOf(alt) {
   const bare = alt.replace(/^file:\/\//, '').replace(/\?[^/]*$/, '')

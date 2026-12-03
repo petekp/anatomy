@@ -9,7 +9,7 @@ import { FS_READS, FS_WRITES } from './node-builtins.mjs'
 import { PROCESS_CALLS, programRules } from './programs.mjs'
 import { evidenceIn, lineIndex, lineWith, skipTrivia } from './evidence.mjs'
 import { typeText, VIRTUAL_ROOT } from './type-text.mjs'
-import { display, holesIn, isConstant, looksLikePath, makeResolver } from './resolve.mjs'
+import { display, holesIn, isConstant, looksLikePath, makeResolver, pathCandidates } from './resolve.mjs'
 
 const CONFIG_NAME = `${VIRTUAL_ROOT}/anatomy.tsconfig.json`
 const LABEL_MAX = 80
@@ -270,16 +270,6 @@ function scanFile(ctx, file, sf) {
     const more = values.length - shown.length
     return shown.join(' or ') + (more > 0 ? ` or ${more} more` : '')
   }
-  /* Text on the call's lines that the path's label shows: a fixed name in it, or the name of a part the code does not fix. */
-  function pathCandidates(values, label) {
-    const tokens = new Set()
-    for (const v of values) for (const piece of display(v).split(/[<>/]+/)) {
-      if (!piece) continue
-      tokens.add(piece)
-      for (const w of piece.split(/[^\w$.-]+/)) if (w) tokens.add(w)
-    }
-    return [...tokens].filter(t => label.includes(t)).concat([label])
-  }
   /* Lines where a value the node uses is declared with text that names it, followed through up to TRACE_DEPTH declarations. */
   function traced(node, candidates) {
     const seen = new Set()
@@ -390,8 +380,9 @@ function scanFile(ctx, file, sf) {
           if (ev.method === undefined || !isPackage(ev.package)) continue
           const m = n.expression.name.text.match(new RegExp(ev.method))
           if (!m) continue
-          const name = ev.nameArg !== undefined ? literal(args[ev.nameArg]) : m[1] ?? m[0]
-          if (name !== null) out.calls.push({ kind: 'event', from: ev.system, items: [name], via: ev.via ?? 'event handler', evidence: [evidenceOf(n, [name, n.expression.name.text])] })
+          const named = ev.nameArg !== undefined
+          const name = named ? literal(args[ev.nameArg]) : m[1] ?? m[0]
+          if (name !== null) out.calls.push({ kind: 'event', from: ev.system, items: [name], via: ev.via ?? 'event handler', evidence: [evidenceOf(n, named ? [name] : [name, n.expression.name.text])] })
         }
       }
       importCall(n, { K, ctx, out, ev, unseen, literal, addImport, pathCandidates })

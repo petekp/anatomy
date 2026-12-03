@@ -174,7 +174,7 @@ function documentOf(values) {
 
 /* The commit to read, as a full hash. The default is the last commit, HEAD. */
 function commitOf(repo, rev = 'HEAD') {
-  const where = `the repository at ${shown(repo)}`
+  const where = shown(repo) === '.' ? 'this repository' : `the repository at ${shown(repo)}`
   try {
     execFileSync('git', ['-C', repo, 'rev-parse', '--git-dir'], { stdio: 'ignore' })
   } catch {

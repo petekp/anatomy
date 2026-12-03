@@ -10,15 +10,15 @@
   "summaryBy": "agent",
   "remote": "https://github.com/petekp/anatomy.git",
   "url": "https://github.com/petekp/anatomy",
-  "commit": "7375b1971d1095465289ddeee6ad9f9166ced1c1",
-  "committedOn": "2026-12-02",
+  "commit": "2fd4c3f6bab1b60f3ef3368195e9a9073d3a237e",
+  "committedOn": "2026-12-03",
   "files": 61,
   "notShown": [
    {
     "kind": "folder",
     "path": "prototypes/map-inbox/data",
     "files": 7,
-    "bytes": 3955132,
+    "bytes": 3956735,
     "reason": "Data that anatomy build writes",
     "reasonBy": "agent"
    },
@@ -415,8 +415,8 @@
     }
    ],
    "git": {
-    "lastChanged": "2026-12-02",
-    "commitsIn90Days": 6
+    "lastChanged": "2026-12-03",
+    "commitsIn90Days": 7
    }
   },
   {
@@ -583,7 +583,7 @@
     {
      "name": "VERSION",
      "kind": "const",
-     "signature": "\"0.6.4\""
+     "signature": "\"0.6.5\""
     },
     {
      "name": "inScope",
@@ -607,8 +607,8 @@
     }
    ],
    "git": {
-    "lastChanged": "2026-12-02",
-    "commitsIn90Days": 11
+    "lastChanged": "2026-12-03",
+    "commitsIn90Days": 12
    }
   },
   {
@@ -619,7 +619,7 @@
    "path": "adapters/typescript/lib/resolve.mjs",
    "summary": "Works out the text an expression builds, such as a path, writing each part the code does not fix as <name>.",
    "summaryBy": "agent",
-   "lines": 399,
+   "lines": 411,
    "language": "javascript",
    "exports": [
     {
@@ -658,6 +658,11 @@
      "signature": "({ K, checker, project, virtualRoot, inScope, entryOutputs, installedFolders }: { K: any; checker: any; entryOutputs: any; inScope: any; installedFolders: any; project: any; virtualRoot: any; }) => { resolve: (n: any, env?: Map<any, any>, depth?: number) => any; sym: (n: any) => any; declOf: (n: any) => { sym: any; node: any; file: any; } | null; text: (n: any) => any; builtins: { of: (expr: any, names?: any) => any; }; }"
     },
     {
+     "name": "pathCandidates",
+     "kind": "function",
+     "signature": "(values: any, label: any) => any[]"
+    },
+    {
      "name": "repoHole",
      "kind": "function",
      "signature": "(path: any) => string"
@@ -679,8 +684,8 @@
     }
    ],
    "git": {
-    "lastChanged": "2026-12-02",
-    "commitsIn90Days": 3
+    "lastChanged": "2026-12-03",
+    "commitsIn90Days": 5
    }
   },
   {
@@ -691,7 +696,7 @@
    "path": "adapters/typescript/lib/scan.mjs",
    "summary": "Parses each file in scope and records its imports, exports with their types, and calls to files and outside systems.",
    "summaryBy": "agent",
-   "lines": 486,
+   "lines": 477,
    "language": "javascript",
    "exports": [
     {
@@ -701,8 +706,8 @@
     }
    ],
    "git": {
-    "lastChanged": "2026-12-02",
-    "commitsIn90Days": 9
+    "lastChanged": "2026-12-03",
+    "commitsIn90Days": 10
    }
   },
   {
@@ -1351,8 +1356,8 @@
    "language": "javascript",
    "exports": [],
    "git": {
-    "lastChanged": "2026-12-02",
-    "commitsIn90Days": 12
+    "lastChanged": "2026-12-03",
+    "commitsIn90Days": 13
    },
    "entry": true,
    "entryReason": "Run as the anatomy command, from bin in package.json, or with node."
@@ -1459,8 +1464,8 @@
     }
    ],
    "git": {
-    "lastChanged": "2026-12-01",
-    "commitsIn90Days": 4
+    "lastChanged": "2026-12-03",
+    "commitsIn90Days": 6
    }
   },
   {
@@ -2990,7 +2995,8 @@
     "holesIn",
     "isConstant",
     "looksLikePath",
-    "makeResolver"
+    "makeResolver",
+    "pathCandidates"
    ],
    "evidence": [
     {
@@ -3017,6 +3023,11 @@
      "path": "adapters/typescript/lib/scan.mjs",
      "line": 12,
      "text": "makeResolver"
+    },
+    {
+     "path": "adapters/typescript/lib/scan.mjs",
+     "line": 12,
+     "text": "pathCandidates"
     }
    ]
   },
@@ -5687,7 +5698,7 @@
   "tool": "tools/anatomy/anatomy.mjs",
   "adapter": {
    "name": "typescript",
-   "version": "0.6.4",
+   "version": "0.6.5",
    "tools": {
     "typescript": "7.0.2"
    }

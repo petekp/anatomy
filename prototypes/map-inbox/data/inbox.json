@@ -27744,11 +27744,6 @@
     {
      "path": "core/remote/herdr-app.ts",
      "line": 238,
-     "text": "."
-    },
-    {
-     "path": "core/remote/herdr-app.ts",
-     "line": 238,
      "text": "files.move(path, taken)"
     }
    ]
@@ -41240,7 +41235,7 @@
     {
      "path": "codex/src/data-dir.ts",
      "line": 15,
-     "text": "m"
+     "text": "plugins"
     },
     {
      "path": "codex/src/update-main.ts",
@@ -41872,12 +41867,12 @@
     {
      "path": "codex/src/viewers.ts",
      "line": 51,
-     "text": "."
+     "text": "process.pid"
     },
     {
      "path": "codex/src/viewers.ts",
-     "line": 53,
-     "text": "rename(tmp, path)"
+     "line": 52,
+     "text": "writeFile(tmp, JSON.stringify({ writtenAt: Math.max(now(), saved.writtenAt + 1), leases }))"
     },
     {
      "path": "codex/src/viewers.ts",
@@ -46946,7 +46941,7 @@
     {
      "path": "core/remote/herdr-app.ts",
      "line": 244,
-     "text": "."
+     "text": "files.read(taken)"
     }
    ]
   },
@@ -47004,11 +46999,6 @@
      "path": "core/remote/herdr-app.ts",
      "line": 230,
      "text": "name"
-    },
-    {
-     "path": "core/remote/herdr-app.ts",
-     "line": 238,
-     "text": "."
     },
     {
      "path": "core/remote/herdr-app.ts",
@@ -48950,7 +48940,7 @@
     {
      "path": "core/runtime/history-store.ts",
      "line": 123,
-     "text": "."
+     "text": "commondir"
     },
     {
      "path": "core/runtime/history-store.ts",
@@ -62397,12 +62387,12 @@
     {
      "path": "herdr/src/main.ts",
      "line": 205,
-     "text": "on"
+     "text": "change"
     },
     {
      "path": "herdr/src/main.ts",
      "line": 206,
-     "text": "on"
+     "text": "submit"
     },
     {
      "path": "herdr/src/main.ts",
@@ -100373,11 +100363,6 @@
     {
      "path": "core/remote/herdr-app.ts",
      "line": 238,
-     "text": "."
-    },
-    {
-     "path": "core/remote/herdr-app.ts",
-     "line": 238,
      "text": "files.move(path, taken)"
     },
     {
@@ -108614,7 +108599,7 @@
   "tool": "tools/anatomy/anatomy.mjs",
   "adapter": {
    "name": "typescript",
-   "version": "0.6.4",
+   "version": "0.6.5",
    "tools": {
     "typescript": "7.0.2"
    }

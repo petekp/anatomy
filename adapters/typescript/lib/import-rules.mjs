@@ -275,7 +275,7 @@ export function importRules(source) {
     const c = governing(from)
     const p = viaPaths(c, spec, from)
     if (p) return p.path ? { path: p.path } : null
-    if (c?.baseUrl) { const hit = exists(join(c.baseUrl, spec), from); if (hit) return { path: hit } }
+    if (typeof c?.baseUrl === 'string') { const hit = exists(join(c.baseUrl, spec), from); if (hit) return { path: hit } }
     const parts = spec.split('/')
     const name = spec.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0]
     const m = member(name, from)
