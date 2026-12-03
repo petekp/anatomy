@@ -41,6 +41,9 @@ export function looksLikePath(alt) {
   return segs.length > 1 && segs.some(s => s !== '' && isConstant(s))
 }
 
+/** Whether any part of a path is fixed text. A path with none, such as a bare variable, names no file the Map can show. */
+export const hasFixedPart = alt => segments(alt).some(s => s !== '' && isConstant(s))
+
 /** The path split into segments, each hole kept whole. */
 export function segments(alt) {
   return alt.replace(/^file:\/\//, '').split('/')

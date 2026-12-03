@@ -1,7 +1,7 @@
 // Builds the adapter document (anatomy.adapter/0.2) for one commit from the scan and the link rules.
 import { byCodeUnit } from './evidence.mjs'
 import { findEntries, linkEventStreams, linkHookEvents, linkSharedPaths, linkToolCalls, placeSubcommands } from './links.mjs'
-import { display, looksLikePath } from './resolve.mjs'
+import { display, hasFixedPart } from './resolve.mjs'
 
 export const SCHEMA = 'anatomy.adapter/0.2'
 const SEP = '\x00'
@@ -71,7 +71,7 @@ export function adapterDocument({ version, tools, source, config, files, package
   linkEventStreams(files, scan, add, unseen)
 
   for (const f of files) for (const u of scan.results.get(f).pathUses) {
-    if (u.via === 'injected fs path' || u.values.some(looksLikePath)) continue
+    if (u.via === 'injected fs path' || u.values.some(hasFixedPart)) continue
     unseen.push({ kind: 'value-not-fixed', path: f, line: u.evidence[0].line, detail: `path ${u.values.length ? u.values.map(display).join(' or ') : '(no value)'}` })
   }
 

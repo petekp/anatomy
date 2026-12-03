@@ -133,7 +133,7 @@ function checkDocument(doc, label, options) {
     }
   }
 
-  checkEvidence({ links, label, commit, git, systems: options.config?.systems, report, outcome, listed, firstUnsorted, isSystem })
+  checkEvidence({ links, label, commit, git, config: options.config, report, outcome, listed, firstUnsorted, isSystem })
   const without = links.length - links.filter(e => e.evidence).length
   if (without) report(kind === 'adapter' ? 'fail' : 'warn', label + ': ' + without + ' of ' + counted(links.length, 'link') + ' ' + (without === 1 ? 'carries no evidence, so its lines were' : 'carry no evidence, so their lines were') + ' not confirmed')
 }
