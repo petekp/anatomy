@@ -7,10 +7,9 @@ import { commonJsExports } from './commonjs-exports.mjs'
 import { resolveImport } from './import-target.mjs'
 import { FS_READS, FS_WRITES, nodeModuleNames } from './node-file-calls.mjs'
 import { evidenceIn, lineIndex, lineWith, skipTrivia } from './evidence.mjs'
-import { typeText } from './type-text.mjs'
+import { typeText, VIRTUAL_ROOT } from './type-text.mjs'
 import { display, holesIn, isConstant, looksLikePath, makeResolver } from './resolve.mjs'
 
-const VIRTUAL_ROOT = '/anatomy-virtual/repo'
 const CONFIG_NAME = `${VIRTUAL_ROOT}/anatomy.tsconfig.json`
 /* child_process functions that take a shell command line, whose first word is the program. */
 const SHELL_CALLS = new Set(['exec', 'execSync'])
@@ -151,7 +150,7 @@ function scanFile(ctx, file, sf) {
 
   /* ---------- imports ---------- */
   function addImport(spec, items, opts, node) {
-    const target = resolveImport(ctx, file, spec, () => at(node))
+    const target = resolveImport(ctx, file, spec, () => at(node), opts.require)
     const evidence = opts.evidence ?? itemEvidence(node, items, spec)
     if (target.kind === 'file') out.imports.push({ to: target.path, items, typeOnly: !!opts.typeOnly, reexport: !!opts.reexport, dynamic: !!opts.dynamic, evidence })
     else if (target.kind === 'system') out.calls.push({ kind: 'import', to: target.system, items, typeOnly: !!opts.typeOnly, via: opts.dynamic ? 'dynamic import' : opts.typeOnly ? 'type import' : 'import', evidence })

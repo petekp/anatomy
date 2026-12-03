@@ -22,6 +22,12 @@ The package no longer carries a stray copy of TypeScript, so it is about 30 MB s
 - Node's file functions now draw a `file api` link when the file requires `fs`, as in `const fs = require('fs')` and then `fs.readFileSync(path)`. Before, that call drew an inferred `injected fs path` link, and `const { readFileSync } = require('fs')` drew none. `import fs from 'node:fs'` now draws `file api` too.
 - A `child_process` function taken with `require` and given a program the code does not fix, as in `execFileSync(process.argv[0], args)`, now writes a `value-not-fixed` entry in `unseen`, as an imported one does.
 - A CommonJS file now lists a name set on a function before `module.exports` takes the function. `function f() {}`, `f.x = 1` and then `module.exports = f` lists `default` and `x`.
+- A `require` or import of a workspace package from a JavaScript file now links to the package's JavaScript entry. `require('lib')` links to `lib/index.js` when its `package.json` has `main: index.js` and `types: index.d.ts`. Before, it linked to `index.d.ts`. A `require` follows the `require` condition of `exports`, and an import the `import` condition.
+- With `aliases` in the config, an import that no alias matches now resolves through tsconfig `paths` and workspace packages, as it does without `aliases`. A subpath of an alias that does not end in `/` is still `target-not-found`. Before, such an import, such as `@t/a` through `paths`, drew no link and no `unseen` entry.
+- An import with a query, such as `~/styles.css?url`, now resolves without the query. An import of a CSS file in the repository is `target-out-of-scope`, as the adapter's README says. Before, it was `target-not-found`.
+- A signature that names a module, such as `typeof import("src/lazy")`, now shows the path from the repository's root. Before, it showed the adapter's internal folder, `/anatomy-virtual/repo/`.
+- `anatomy init` now leaves out of `include` a folder that a tsconfig includes but that holds no file in the commit, such as `apps/expo/.expo/types/`.
+- The TypeScript adapter's README now lists the `engine` keys `stores`, `writes` and `process`, and the `events` keys `method`, `nameArg` and `via`. It also says exactly which file an import of `./y.js` links to when `y.d.ts` sits beside it.
 
 ### Update
 
@@ -34,7 +40,7 @@ Build the data again before you check it, because the fixes change links and exp
 
 ### Under the hood
 
-- The TypeScript adapter is at version 0.6.1.
+- The TypeScript adapter is at version 0.6.2.
 - `package.json` `files` excludes any `node_modules` folder.
 - `npm run test-repos` also runs winston, a CommonJS package whose `lib/` files require a folder that holds both `index.js` and `index.d.ts`.
 - `npm run test-repos` now fails when the packed file list holds a path under `node_modules/` or a file Git does not track, and names the paths.

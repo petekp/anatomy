@@ -4,9 +4,11 @@
 import { candidatesFrom } from './import-rules.mjs'
 
 /* A config's aliases name paths in the repo: a workspace package's name, or a path alias. A key that ends in "/" stands for
-   every path under it. A config with no aliases follows the repo's own rules instead: the paths and baseUrl of the tsconfig
-   that governs the importing file, then the workspace packages' names and exports. */
-export function resolveImport(ctx, from, spec, lineAt) {
+   every path under it. A name no alias matches follows the repo's own rules: the paths and baseUrl of the tsconfig that
+   governs the importing file, then the workspace packages' names and exports. A query, as in ./styles.css?url, is not part
+   of the path. */
+export function resolveImport(ctx, from, written, lineAt, isRequire = false) {
+  const spec = written.replace(/\?.*$/s, '')
   const aliases = ctx.config.aliases
   if (aliases) {
     const alias = Object.keys(aliases).sort((a, b) => b.length - a.length).find(k => spec === k || (k.endsWith('/') && spec.startsWith(k)))
@@ -21,7 +23,7 @@ export function resolveImport(ctx, from, spec, lineAt) {
   const systemOf = name => systems[Object.keys(systems).sort((a, b) => b.length - a.length).find(k => name === k || name.startsWith(`${k}/`) || (k.endsWith('*') && name.startsWith(k.slice(0, -1))))]
   if (!spec.startsWith('.') && !spec.startsWith('/')) {
     if (systemOf(spec)) return { kind: 'system', system: systemOf(spec) }
-    const own = aliases ? null : ctx.rules.resolve(from, spec)
+    const own = ctx.rules.resolve(from, spec, isRequire)
     if (own === null) return { kind: 'library', name: spec }
     if (own.library) return systemOf(own.library) ? { kind: 'system', system: systemOf(own.library) } : { kind: 'library', name: own.library }
     if (own.missing) {
