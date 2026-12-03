@@ -44,7 +44,7 @@ export function build({ adapterDoc, config, descriptions, git }) {
   /* The config's entries mark files that something loads in a way the code cannot show. Its reason replaces the adapter's. */
   const entries = new Map()
   for (const [path, reason] of Object.entries(config.entries ?? {})) {
-    if (!inScope.has(path)) throw new Error(`config.json's entries name ${path}, which is not a file the adapter read.`)
+    if (!inScope.has(path)) throw new Error(`config.json's entries name ${path}, but the adapter read no file at that path. Check that the path is spelled right, that include and exclude keep the file, and that the adapter reads its kind of file, or remove it from entries.`)
     entries.set(path, reason)
   }
   const blobs = git.blobs(files)

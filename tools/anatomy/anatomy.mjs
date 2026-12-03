@@ -178,7 +178,8 @@ function commitOf(repo, rev = 'HEAD') {
   try {
     execFileSync('git', ['-C', repo, 'rev-parse', '--git-dir'], { stdio: 'ignore' })
   } catch {
-    throw new UsageError(`${shown(repo)} is not a Git repository. Pass --repo <path> to name one.`)
+    if (shown(repo) === '.') throw new UsageError('The current folder is not in a Git repository. Run anatomy inside one, or pass --repo <path>.')
+    throw new UsageError(`${shown(repo)} is not in a Git repository. Pass --repo <path> to name one.`)
   }
   try {
     return execFileSync('git', ['-C', repo, 'rev-parse', '--verify', `${rev}^{commit}`], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()
