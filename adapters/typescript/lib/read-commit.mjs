@@ -11,7 +11,7 @@ import { CODE_EXTENSIONS, matches } from './scope.mjs'
 import { viewOf } from './settings.mjs'
 
 /* Change it whenever a change to the adapter can change its output. */
-export const VERSION = '0.6.4'
+export const VERSION = '0.6.5'
 const TYPESCRIPT_VERSION = createRequire(import.meta.url)('typescript/package.json').version
 
 /** An include entry names a file, which matches only itself, or a folder, which matches every path under it. */
