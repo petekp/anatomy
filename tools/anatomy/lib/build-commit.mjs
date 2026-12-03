@@ -1,10 +1,11 @@
 // Runs the config's adapter on one commit and builds the codebase document from its output.
-import { execFileSync } from 'node:child_process'
+import { spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { adapterMessage } from './adapter-error.mjs'
 import { build } from './build.mjs'
 import { checkConfigShape, checkDescriptionsShape, readJsonFile } from './config-shape.mjs'
 import { gitCommit } from './git.mjs'
@@ -30,7 +31,10 @@ export function runAdapter({ repo, commit, configFolder, config, out }) {
   const values = { repo, commit, config: configFolder, out }
   const argv = command.map(a => a.replace(/\{(repo|commit|config|out)\}/g, (_, k) => values[k]))
   if (argv[0] === 'node') argv[0] = process.execPath
-  execFileSync(argv[0], argv.slice(1), { cwd: ANATOMY_ROOT, stdio: ['ignore', 'inherit', 'inherit'] })
+  const run = spawnSync(argv[0], argv.slice(1), { cwd: ANATOMY_ROOT, encoding: 'utf8', stdio: ['ignore', 'inherit', 'pipe'] })
+  if (run.error) throw new Error(`The adapter could not start: ${run.error.message}`)
+  if (run.status !== 0) throw new Error(adapterMessage(run.stderr) || `The adapter stopped with ${run.signal ?? 'exit code ' + run.status} and wrote no message.`)
+  process.stderr.write(run.stderr)
   return JSON.parse(readFileSync(out, 'utf8'))
 }
 

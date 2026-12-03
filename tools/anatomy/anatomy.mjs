@@ -59,7 +59,8 @@ const COMMANDS = {
   },
   check: {
     summary: 'Check the codebase document against the schema, the config and the repository.',
-    about: 'It also runs the adapter again, twice, checks that it writes the same bytes, and builds the document again from that output, which must match the data byte for byte. The last line starts "No check failed" when the data is sound. The exit code is 0 then, 1 when a check failed and 2 for a usage error.',
+    about: 'It also runs the adapter again, twice, checks that it writes the same bytes, and builds the document again from that output, which must match the data byte for byte. The last line starts "No check failed" when the data is sound.',
+    exits: '0 when no check failed, 1 when a check failed, 2 for a usage error: a wrong option, or a repository, config or data file it was told to read that does not exist.',
     options: {
       repo: OPTIONS.repo, config: OPTIONS.config, data: OPTIONS.data,
       adapter: ["'<command>'", "The adapter's shell command line, with {out} for the file it writes. The checker runs it, checks what it writes and compares that with the data. Give the repository, commit and config in it yourself. Default: the config's adapter.command, at the data's commit."],
@@ -110,13 +111,15 @@ To draw a repository, run these in it:
 
 Run anatomy <command> --help for a command's options. anatomy --version prints the version.`
 
+const EXITS = '0 when the command finished, 1 when it failed, 2 for a usage error: a wrong option, or a repository, config, data file or commit it was told to read that does not exist.'
+
 class UsageError extends Error {}
 
 function helpOf(name) {
   const c = COMMANDS[name]
   const flags = Object.entries(c.options).map(([k, [value]]) => (c.required?.includes(k) ? `--${k} ${value}` : `[--${k} ${value}]`))
   const lines = Object.entries(c.options).map(([k, [value, text]]) => `  --${k} ${value}\n      ${text}`)
-  return [`Usage: anatomy ${name} ${flags.join(' ')}`.trimEnd(), '', c.summary + ' ' + c.about, ...(lines.length ? ['', 'Options:', ...lines] : [])].join('\n')
+  return [`Usage: anatomy ${name} ${flags.join(' ')}`.trimEnd(), '', c.summary + ' ' + c.about, ...(lines.length ? ['', 'Options:', ...lines] : []), '', 'Exit codes: ' + (c.exits ?? EXITS)].join('\n')
 }
 
 function main(argv) {
@@ -151,7 +154,7 @@ function repoOf(values) {
   try {
     return execFileSync('git', ['rev-parse', '--show-toplevel'], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()
   } catch {
-    throw new Error('The current folder is not in a Git repository. Run anatomy inside one, or pass --repo <path>.')
+    throw new UsageError('The current folder is not in a Git repository. Run anatomy inside one, or pass --repo <path>.')
   }
 }
 
@@ -159,7 +162,7 @@ const configFolderFor = (values, repo) => (values.config !== undefined ? resolve
 
 function configNameOf(folder) {
   const path = join(folder, 'config.json')
-  if (!existsSync(path)) throw new Error(`No config at ${shown(path)}. Run anatomy init first, or pass --config <folder>.`)
+  if (!existsSync(path)) throw new UsageError(`No config at ${shown(path)}. Run anatomy init first, or pass --config <folder>.`)
   return readJsonFile(path).name
 }
 
@@ -167,6 +170,22 @@ function documentOf(values) {
   if (values.data !== undefined) return resolve(values.data)
   const folder = configFolderFor(values, repoOf(values))
   return documentPathOf(folder, configNameOf(folder))
+}
+
+/* The commit to read, as a full hash. The default is the last commit, HEAD. */
+function commitOf(repo, rev = 'HEAD') {
+  const where = `the repository at ${shown(repo)}`
+  try {
+    execFileSync('git', ['-C', repo, 'rev-parse', '--git-dir'], { stdio: 'ignore' })
+  } catch {
+    throw new UsageError(`${shown(repo)} is not a Git repository. Pass --repo <path> to name one.`)
+  }
+  try {
+    return execFileSync('git', ['-C', repo, 'rev-parse', '--verify', `${rev}^{commit}`], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()
+  } catch {
+    if (rev === 'HEAD') throw new UsageError(`${where[0].toUpperCase() + where.slice(1)} has no commits, and anatomy reads the last commit. Make a commit, then run anatomy again.`)
+    throw new UsageError(`${rev} is not a commit in ${where}.`)
+  }
 }
 
 function runNode(script, args) {
@@ -181,7 +200,7 @@ function init(values) {
   const repo = repoOf(values)
   const folder = configFolderFor(values, repo)
   if (existsSync(join(folder, 'config.json'))) throw new Error(`${shown(join(folder, 'config.json'))} exists already. Edit it, or pass --config <folder> to write a new one.`)
-  const status = runNode(DERIVE_CONFIG, ['--repo', repo, '--commit', values.commit ?? 'HEAD', '--out', folder])
+  const status = runNode(DERIVE_CONFIG, ['--repo', repo, '--commit', commitOf(repo, values.commit), '--out', folder])
   if (status) return status
   console.log(`Wrote ${shown(join(folder, 'config.json'))}. Run anatomy build to draw it as it is. Then follow step 4 of the skill: check the scope, give each package a role, add the outside systems and libraries the code reaches, and write descriptions.json. anatomy docs prints where the skill is.`)
 }
@@ -191,7 +210,7 @@ function build(values) {
   const folder = configFolderFor(values, repo)
   const out = values.out !== undefined ? resolve(values.out) : documentPathOf(folder, configNameOf(folder))
   const js = values.js !== undefined ? resolve(values.js) : scriptPathOf(out)
-  const { doc } = buildCommit({ repo, commit: values.commit ?? 'HEAD', configFolder: folder, adapterOut: values['adapter-out'] })
+  const { doc } = buildCommit({ repo, commit: commitOf(repo, values.commit), configFolder: folder, adapterOut: values['adapter-out'] })
   if (values.out === undefined) makeDataFolder(out)
   for (const f of [out, js]) mkdirSync(dirname(f), { recursive: true })
   writeFileSync(out, documentText(doc))
@@ -200,6 +219,8 @@ function build(values) {
   const undescribed = doc.extraction.undescribed.length
   console.log(`${doc.repo.name} @ ${doc.repo.commit.slice(0, 8)}: ${counted(c.packages, 'package')}, ${counted(c.modules, 'module')}, ${counted(c.files, 'file')}, ${counted(c.links, 'link')}, ${doc.extraction.unseen.length} unseen. ${counted(undescribed, 'node')} without a description${undescribed ? ', listed by id in extraction.undescribed' : ''}.`)
   console.log(`Wrote ${shown(out)} and ${shown(js)}.`)
+  const unbacked = doc.extraction.unbackedSteps
+  if (unbacked.length) console.log(`\n${counted(unbacked.length, 'feature step')} in descriptions.json ${unbacked.length === 1 ? 'has' : 'have'} no link behind ${unbacked.length === 1 ? 'it' : 'them'}, Each step must join two nodes that a link joins. Fix the step, or add the missing link in the code. Each line is <feature id>: <from> > <to>:\n${unbacked.map(s => '  ' + s).join('\n')}`)
 }
 
 function check(values) {
@@ -210,7 +231,7 @@ function check(values) {
   if (folder) args.push('--config', folder)
   const data = values.data !== undefined ? resolve(values.data) : folder && values.adapter === undefined ? documentPathOf(folder, configNameOf(folder)) : null
   if (data) {
-    if (!existsSync(data)) throw new Error(`No data at ${shown(data)}. Run anatomy build first, or pass --data <file.json>.`)
+    if (!existsSync(data)) throw new UsageError(`No data at ${shown(data)}. Run anatomy build first, or pass --data <file.json>.`)
     args.push('--data', data)
   }
   const adapter = values.adapter ?? (data && folder && repo ? configAdapterCommand({ repo, folder, data }) : undefined)
@@ -239,7 +260,7 @@ function repoOrNull() {
 async function highlightCommand(values) {
   const { highlight } = await import('./lib/highlight.mjs')
   const documentPath = documentOf(values)
-  if (!existsSync(documentPath)) throw new Error(`No data at ${shown(documentPath)}. Run anatomy build first.`)
+  if (!existsSync(documentPath)) throw new UsageError(`No data at ${shown(documentPath)}. Run anatomy build first.`)
   const { out, signatures, bytes, skipped } = await highlight(documentPath)
   console.log(`${counted(signatures, 'signature')}, ${counted(bytes, 'byte')}${skipped.map(([l, n]) => `, ${n} in ${l} left plain`).join('')}. Wrote ${shown(out)}.`)
 }

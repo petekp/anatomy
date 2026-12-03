@@ -18,7 +18,8 @@
 
 Each command reads the repository through Git only and never opens its working files. `lib/locations.mjs` holds where everything else lives:
 
-- `--repo` defaults to the Git repository that holds the current folder, and `--commit` to `HEAD`.
+- `--repo` defaults to the Git repository that holds the current folder, and `--commit` to `HEAD`. A repository with no commits has no `HEAD`, so `init` and `build` stop and say so.
+- Each command exits with 0 when it finished, 1 when it failed and 2 for a usage error: a wrong option, or a repository, config folder, data file or commit it was told to read that does not exist. `check` exits with 1 when a check failed. Each `--help` says so.
 - `--config` defaults to `.anatomy/` in the repository. It holds `config.json` and, optionally, `descriptions.json`. Commit both with the code.
 - The document defaults to `.anatomy/data/<name>.json`, where `<name>` is `config.json`'s `name`. `build --out` and the other commands' `--data` name another file.
 - Beside a document `X.json`, `build` writes `X.js`, a script that sets `window.ANATOMY_DATA`. `highlight` writes `X-highlight.js`. The Map loads both with script tags.
@@ -34,6 +35,8 @@ anatomy build [--repo <path>] [--commit <rev>] [--config <folder>] [--out <file.
 
 - `--js` defaults to the document's path with `.js` in place of `.json`.
 - `--adapter-out` keeps the adapter document. Without it, the adapter writes into a temporary folder that the build deletes.
+- When the adapter fails, `build` prints the message the adapter wrote, without a stack trace, and exits with 1.
+- After its summary line, `build` lists each feature step that no link backs, from `extraction.unbackedSteps`.
 
 The build runs `adapter.command` from `config.json` with no shell, from the package's own folder, the one that holds `tools/` and `adapters/`. So `adapters/typescript/adapter.mjs` in a command names the TypeScript adapter that ships with anatomy. The build puts the repository, the full commit id, the config folder and the output file in place of `{repo}`, `{commit}`, `{config}` and `{out}`.
 
@@ -69,6 +72,7 @@ anatomy.pete.design shows anatomy's own Map. Vercel builds it with `node tools/a
 
 `lib/` has these parts:
 
+- `adapter-error.mjs` takes the message out of a failed adapter run's stderr, without Node's stack trace.
 - `build-commit.mjs` runs the adapter and the build for one commit. The Map's `tools/since.mjs` calls it for a baseline commit.
 - `build.mjs` checks the adapter document and builds the codebase document.
 - `config-shape.mjs` reads `config.json` and `descriptions.json`, and stops with one line that names the file and the field when a field has the wrong shape.
