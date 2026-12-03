@@ -10,15 +10,15 @@
   "summaryBy": "agent",
   "remote": "https://github.com/petekp/anatomy.git",
   "url": "https://github.com/petekp/anatomy",
-  "commit": "84d4c259f39ab5a8416894ff97fdd7c4b6a0471c",
+  "commit": "5bc7983b73a624f694b0e9b013581b66b987259b",
   "committedOn": "2026-12-02",
-  "files": 58,
+  "files": 60,
   "notShown": [
    {
     "kind": "folder",
     "path": "prototypes/map-inbox/data",
     "files": 7,
-    "bytes": 3951789,
+    "bytes": 3951790,
     "reason": "Data that anatomy build writes",
     "reasonBy": "agent"
    },
@@ -205,12 +205,12 @@
    "path": "adapters/typescript/derive-config.mjs",
    "summary": "Works out a config.json for a repository that has none: its scope, packages and their roles, from the repository's own files at one commit.",
    "summaryBy": "agent",
-   "lines": 140,
+   "lines": 159,
    "language": "javascript",
    "exports": [],
    "git": {
-    "lastChanged": "2026-12-01",
-    "commitsIn90Days": 7
+    "lastChanged": "2026-12-02",
+    "commitsIn90Days": 8
    },
    "entry": true,
    "entryReason": "Run with node to write a first config folder for a repository."
@@ -1295,15 +1295,37 @@
    "path": "tools/anatomy/anatomy.mjs",
    "summary": "Reads the anatomy command line, fills in each option's default from the repository and its config folder, and runs the command.",
    "summaryBy": "agent",
-   "lines": 284,
+   "lines": 305,
    "language": "javascript",
    "exports": [],
    "git": {
     "lastChanged": "2026-12-02",
-    "commitsIn90Days": 10
+    "commitsIn90Days": 11
    },
    "entry": true,
    "entryReason": "Run as the anatomy command, from bin in package.json, or with node."
+  },
+  {
+   "id": "tools/anatomy/lib/adapter-error.mjs",
+   "kind": "file",
+   "parent": "tools/anatomy/lib",
+   "name": "adapter-error.mjs",
+   "path": "tools/anatomy/lib/adapter-error.mjs",
+   "summary": "The message of a failed adapter run.",
+   "summaryBy": "agent",
+   "lines": 9,
+   "language": "javascript",
+   "exports": [
+    {
+     "name": "adapterMessage",
+     "kind": "function",
+     "signature": "(stderr: any) => string"
+    }
+   ],
+   "git": {
+    "lastChanged": "2026-12-02",
+    "commitsIn90Days": 1
+   }
   },
   {
    "id": "tools/anatomy/lib/build-commit.mjs",
@@ -1313,7 +1335,7 @@
    "path": "tools/anatomy/lib/build-commit.mjs",
    "summary": "Reads the config folder, runs the config's adapter on one commit, and builds the codebase document from its output.",
    "summaryBy": "agent",
-   "lines": 62,
+   "lines": 66,
    "language": "javascript",
    "exports": [
     {
@@ -1348,8 +1370,8 @@
     }
    ],
    "git": {
-    "lastChanged": "2026-12-01",
-    "commitsIn90Days": 4
+    "lastChanged": "2026-12-02",
+    "commitsIn90Days": 5
    }
   },
   {
@@ -1687,6 +1709,28 @@
    }
   },
   {
+   "id": "tools/check-environments.mjs",
+   "kind": "file",
+   "parent": "tools/(top level)",
+   "name": "check-environments.mjs",
+   "path": "tools/check-environments.mjs",
+   "summary": "The locale and time zone of each adapter run.",
+   "summaryBy": "agent",
+   "lines": 6,
+   "language": "javascript",
+   "exports": [
+    {
+     "name": "RUN_ENVIRONMENTS",
+     "kind": "const",
+     "signature": "{ LANG: string; LC_ALL: string; TZ: string; }[]"
+    }
+   ],
+   "git": {
+    "lastChanged": "2026-12-02",
+    "commitsIn90Days": 1
+   }
+  },
+  {
    "id": "tools/check-evidence.mjs",
    "kind": "file",
    "parent": "tools/(top level)",
@@ -1893,12 +1937,12 @@
    "path": "tools/check.mjs",
    "summary": "Checks a codebase or adapter document against the schema and the repository. It also reruns an adapter to check that it writes the same bytes each time.",
    "summaryBy": "agent",
-   "lines": 336,
+   "lines": 333,
    "language": "javascript",
    "exports": [],
    "git": {
-    "lastChanged": "2026-12-01",
-    "commitsIn90Days": 9
+    "lastChanged": "2026-12-02",
+    "commitsIn90Days": 10
    },
    "entry": true,
    "entryReason": "Run with node to check an adapter or a codebase document."
@@ -2257,12 +2301,12 @@
    "evidence": [
     {
      "path": "adapters/typescript/derive-config.mjs",
-     "line": 89,
+     "line": 108,
      "text": "package.json"
     },
     {
      "path": "adapters/typescript/derive-config.mjs",
-     "line": 139,
+     "line": 158,
      "text": "source.read(path)"
     }
    ]
@@ -2279,12 +2323,12 @@
    "evidence": [
     {
      "path": "adapters/typescript/derive-config.mjs",
-     "line": 74,
+     "line": 81,
      "text": "args.out"
     },
     {
      "path": "adapters/typescript/derive-config.mjs",
-     "line": 75,
+     "line": 82,
      "text": "args.out"
     }
    ]
@@ -4004,12 +4048,18 @@
    "kind": "call",
    "via": "program",
    "items": [
+    "git",
     "git rev-parse"
    ],
    "evidence": [
     {
      "path": "tools/anatomy/anatomy.mjs",
-     "line": 152,
+     "line": 155,
+     "text": "git"
+    },
+    {
+     "path": "tools/anatomy/anatomy.mjs",
+     "line": 179,
      "text": "git"
     }
    ]
@@ -4031,47 +4081,47 @@
    "evidence": [
     {
      "path": "tools/anatomy/anatomy.mjs",
-     "line": 131,
+     "line": 134,
      "text": "package.json"
     },
     {
      "path": "tools/anatomy/anatomy.mjs",
-     "line": 161,
+     "line": 164,
      "text": "config.json"
     },
     {
      "path": "tools/anatomy/anatomy.mjs",
-     "line": 162,
+     "line": 165,
      "text": "existsSync(path)"
     },
     {
      "path": "tools/anatomy/anatomy.mjs",
-     "line": 167,
+     "line": 170,
      "text": "data"
     },
     {
      "path": "tools/anatomy/anatomy.mjs",
-     "line": 209,
+     "line": 230,
      "text": "config.json"
     },
     {
      "path": "tools/anatomy/anatomy.mjs",
-     "line": 226,
+     "line": 247,
      "text": "folder"
     },
     {
      "path": "tools/anatomy/anatomy.mjs",
-     "line": 228,
+     "line": 249,
      "text": "data"
     },
     {
      "path": "tools/anatomy/anatomy.mjs",
-     "line": 242,
+     "line": 263,
      "text": "existsSync(documentPath)"
     },
     {
      "path": "tools/anatomy/anatomy.mjs",
-     "line": 250,
+     "line": 271,
      "text": "data"
     }
    ]
@@ -4088,12 +4138,12 @@
    "evidence": [
     {
      "path": "tools/anatomy/anatomy.mjs",
-     "line": 161,
+     "line": 164,
      "text": "config.json"
     },
     {
      "path": "tools/anatomy/anatomy.mjs",
-     "line": 163,
+     "line": 166,
      "text": "readJsonFile(path)"
     }
    ]
@@ -4111,22 +4161,22 @@
    "evidence": [
     {
      "path": "tools/anatomy/anatomy.mjs",
-     "line": 193,
+     "line": 212,
      "text": "values.js"
     },
     {
      "path": "tools/anatomy/anatomy.mjs",
-     "line": 196,
+     "line": 215,
      "text": "dirname(f)"
     },
     {
      "path": "tools/anatomy/anatomy.mjs",
-     "line": 197,
+     "line": 216,
      "text": "writeFileSync(out, documentText(doc))"
     },
     {
      "path": "tools/anatomy/anatomy.mjs",
-     "line": 198,
+     "line": 217,
      "text": "writeFileSync(js, `// Generated by anatomy build, so the Map can load the data with a script tag.\\nwindow.ANATOMY_DATA = ${JSON.stringify(doc)};\\n`)"
     },
     {
@@ -4233,7 +4283,7 @@
    "evidence": [
     {
      "path": "tools/anatomy/anatomy.mjs",
-     "line": 240,
+     "line": 261,
      "text": "./lib/highlight.mjs"
     }
    ]
@@ -4306,17 +4356,17 @@
    "evidence": [
     {
      "path": "tools/anatomy/lib/build-commit.mjs",
-     "line": 20,
+     "line": 21,
      "text": "folder"
     },
     {
      "path": "tools/anatomy/lib/build-commit.mjs",
-     "line": 21,
+     "line": 22,
      "text": "existsSync(descPath)"
     },
     {
      "path": "tools/anatomy/lib/build-commit.mjs",
-     "line": 34,
+     "line": 38,
      "text": "out"
     }
    ]
@@ -4334,22 +4384,22 @@
    "evidence": [
     {
      "path": "tools/anatomy/lib/build-commit.mjs",
-     "line": 17,
+     "line": 18,
      "text": "folder"
     },
     {
      "path": "tools/anatomy/lib/build-commit.mjs",
-     "line": 18,
+     "line": 19,
      "text": "readJsonFile(configPath)"
     },
     {
      "path": "tools/anatomy/lib/build-commit.mjs",
-     "line": 20,
+     "line": 21,
      "text": "folder"
     },
     {
      "path": "tools/anatomy/lib/build-commit.mjs",
-     "line": 21,
+     "line": 22,
      "text": "readJsonFile(descPath)"
     }
    ]
@@ -4366,18 +4416,34 @@
    "evidence": [
     {
      "path": "tools/anatomy/lib/build-commit.mjs",
-     "line": 54,
+     "line": 58,
      "text": "mkdtempSync"
     },
     {
      "path": "tools/anatomy/lib/build-commit.mjs",
-     "line": 54,
+     "line": 58,
      "text": "tmpdir()"
     },
     {
      "path": "tools/anatomy/lib/build-commit.mjs",
-     "line": 60,
+     "line": 64,
      "text": "rmSync(temp, { recursive: true, force: true })"
+    }
+   ]
+  },
+  {
+   "from": "tools/anatomy/lib/build-commit.mjs",
+   "to": "tools/anatomy/lib/adapter-error.mjs",
+   "kind": "import",
+   "via": "import",
+   "items": [
+    "adapterMessage"
+   ],
+   "evidence": [
+    {
+     "path": "tools/anatomy/lib/build-commit.mjs",
+     "line": 8,
+     "text": "adapterMessage"
     }
    ]
   },
@@ -4392,7 +4458,7 @@
    "evidence": [
     {
      "path": "tools/anatomy/lib/build-commit.mjs",
-     "line": 8,
+     "line": 9,
      "text": "build"
     }
    ]
@@ -4410,17 +4476,17 @@
    "evidence": [
     {
      "path": "tools/anatomy/lib/build-commit.mjs",
-     "line": 9,
+     "line": 10,
      "text": "checkConfigShape"
     },
     {
      "path": "tools/anatomy/lib/build-commit.mjs",
-     "line": 9,
+     "line": 10,
      "text": "checkDescriptionsShape"
     },
     {
      "path": "tools/anatomy/lib/build-commit.mjs",
-     "line": 9,
+     "line": 10,
      "text": "readJsonFile"
     }
    ]
@@ -4436,7 +4502,7 @@
    "evidence": [
     {
      "path": "tools/anatomy/lib/build-commit.mjs",
-     "line": 10,
+     "line": 11,
      "text": "gitCommit"
     }
    ]
@@ -5026,28 +5092,28 @@
    "evidence": [
     {
      "path": "tools/check.mjs",
-     "line": 35,
+     "line": 37,
      "text": "docs"
     },
     {
      "path": "tools/check.mjs",
-     "line": 51,
+     "line": 44,
+     "text": "args.data"
+    },
+    {
+     "path": "tools/check.mjs",
+     "line": 48,
      "text": "readFileSync(SCHEMA_PATH, 'utf8')"
     },
     {
      "path": "tools/check.mjs",
-     "line": 273,
+     "line": 270,
      "text": "mkdtempSync"
     },
     {
      "path": "tools/check.mjs",
-     "line": 290,
+     "line": 287,
      "text": "existsSync(out)"
-    },
-    {
-     "path": "tools/check.mjs",
-     "line": 317,
-     "text": "args.data"
     }
    ]
   },
@@ -5064,23 +5130,39 @@
    "evidence": [
     {
      "path": "tools/check.mjs",
-     "line": 273,
+     "line": 270,
      "text": "mkdtempSync"
     },
     {
      "path": "tools/check.mjs",
-     "line": 273,
+     "line": 270,
      "text": "tmpdir()"
     },
     {
      "path": "tools/check.mjs",
-     "line": 279,
+     "line": 276,
      "text": "mkdirSync(temp)"
     },
     {
      "path": "tools/check.mjs",
-     "line": 295,
+     "line": 292,
      "text": "rmSync(dir, { recursive: true, force: true })"
+    }
+   ]
+  },
+  {
+   "from": "tools/check.mjs",
+   "to": "tools/anatomy/lib/adapter-error.mjs",
+   "kind": "import",
+   "via": "import",
+   "items": [
+    "adapterMessage"
+   ],
+   "evidence": [
+    {
+     "path": "tools/check.mjs",
+     "line": 23,
+     "text": "adapterMessage"
     }
    ]
   },
@@ -5095,7 +5177,7 @@
    "evidence": [
     {
      "path": "tools/check.mjs",
-     "line": 23,
+     "line": 24,
      "text": "readConfigFolder"
     }
    ]
@@ -5112,12 +5194,12 @@
    "evidence": [
     {
      "path": "tools/check.mjs",
-     "line": 24,
+     "line": 25,
      "text": "are"
     },
     {
      "path": "tools/check.mjs",
-     "line": 24,
+     "line": 25,
      "text": "counted"
     }
    ]
@@ -5133,8 +5215,24 @@
    "evidence": [
     {
      "path": "tools/check.mjs",
-     "line": 25,
+     "line": 26,
      "text": "packageOfFile"
+    }
+   ]
+  },
+  {
+   "from": "tools/check.mjs",
+   "to": "tools/check-environments.mjs",
+   "kind": "import",
+   "via": "import",
+   "items": [
+    "RUN_ENVIRONMENTS"
+   ],
+   "evidence": [
+    {
+     "path": "tools/check.mjs",
+     "line": 31,
+     "text": "RUN_ENVIRONMENTS"
     }
    ]
   },
@@ -5149,7 +5247,7 @@
    "evidence": [
     {
      "path": "tools/check.mjs",
-     "line": 26,
+     "line": 27,
      "text": "checkEvidence"
     }
    ]
@@ -5166,12 +5264,12 @@
    "evidence": [
     {
      "path": "tools/check.mjs",
-     "line": 27,
+     "line": 28,
      "text": "compareWithData"
     },
     {
      "path": "tools/check.mjs",
-     "line": 27,
+     "line": 28,
      "text": "firstDifference"
     }
    ]
@@ -5188,12 +5286,12 @@
    "evidence": [
     {
      "path": "tools/check.mjs",
-     "line": 28,
+     "line": 29,
      "text": "gitReader"
     },
     {
      "path": "tools/check.mjs",
-     "line": 28,
+     "line": 29,
      "text": "splitLines"
     }
    ]
@@ -5216,42 +5314,42 @@
    "evidence": [
     {
      "path": "tools/check.mjs",
-     "line": 29,
+     "line": 30,
      "text": "dirOf"
     },
     {
      "path": "tools/check.mjs",
-     "line": 29,
+     "line": 30,
      "text": "firstUnsorted"
     },
     {
      "path": "tools/check.mjs",
-     "line": 29,
+     "line": 30,
      "text": "isSystem"
     },
     {
      "path": "tools/check.mjs",
-     "line": 29,
+     "line": 30,
      "text": "linkKey"
     },
     {
      "path": "tools/check.mjs",
-     "line": 29,
+     "line": 30,
      "text": "listed"
     },
     {
      "path": "tools/check.mjs",
-     "line": 29,
+     "line": 30,
      "text": "setDiff"
     },
     {
      "path": "tools/check.mjs",
-     "line": 29,
+     "line": 30,
      "text": "shownKey"
     },
     {
      "path": "tools/check.mjs",
-     "line": 29,
+     "line": 30,
      "text": "unseenKey"
     }
    ]
@@ -5267,7 +5365,7 @@
    "evidence": [
     {
      "path": "tools/check.mjs",
-     "line": 30,
+     "line": 32,
      "text": "checkPathNames"
     }
    ]
@@ -5283,7 +5381,7 @@
    "evidence": [
     {
      "path": "tools/check.mjs",
-     "line": 31,
+     "line": 33,
      "text": "validate"
     }
    ]
@@ -5299,7 +5397,7 @@
    "evidence": [
     {
      "path": "tools/check.mjs",
-     "line": 32,
+     "line": 34,
      "text": "inScope"
     }
    ]
@@ -5502,11 +5600,11 @@
   "counts": {
    "packages": 3,
    "modules": 8,
-   "files": 58,
-   "links": 144,
+   "files": 60,
+   "links": 147,
    "byKind": {
     "call": 4,
-    "import": 115,
+    "import": 118,
     "read": 15,
     "write": 10
    },
@@ -5514,7 +5612,7 @@
     "dynamic import": 2,
     "file api": 22,
     "file helper": 2,
-    "import": 112,
+    "import": 115,
     "injected fs path": 1,
     "program": 4,
     "reexport": 1
@@ -5540,7 +5638,7 @@
    {
     "kind": "value-not-fixed",
     "path": "adapters/typescript/derive-config.mjs",
-    "line": 74,
+    "line": 81,
     "detail": "path <args.out>"
    },
    {
@@ -5582,43 +5680,43 @@
    {
     "kind": "value-not-fixed",
     "path": "tools/anatomy/anatomy.mjs",
-    "line": 173,
+    "line": 192,
     "detail": "program <process.execPath>"
    },
    {
     "kind": "value-not-fixed",
     "path": "tools/anatomy/anatomy.mjs",
-    "line": 196,
+    "line": 215,
     "detail": "path <dirname(f)>"
    },
    {
     "kind": "value-not-fixed",
     "path": "tools/anatomy/anatomy.mjs",
-    "line": 198,
+    "line": 217,
     "detail": "path <values.js> or <documentPath.slice()>.js"
    },
    {
     "kind": "value-not-fixed",
     "path": "tools/anatomy/anatomy.mjs",
-    "line": 228,
+    "line": 249,
     "detail": "path <data>"
    },
    {
     "kind": "value-not-fixed",
     "path": "tools/anatomy/lib/build-commit.mjs",
-    "line": 33,
+    "line": 34,
     "detail": "program <argv[0]>"
    },
    {
     "kind": "value-not-fixed",
     "path": "tools/anatomy/lib/build-commit.mjs",
-    "line": 34,
+    "line": 38,
     "detail": "path <out>"
    },
    {
     "kind": "value-not-fixed",
     "path": "tools/anatomy/lib/build-commit.mjs",
-    "line": 60,
+    "line": 64,
     "detail": "path <mkdtempSync()>"
    },
    {
@@ -5696,19 +5794,25 @@
    {
     "kind": "value-not-fixed",
     "path": "tools/check.mjs",
-    "line": 285,
+    "line": 44,
+    "detail": "path <args.data>"
+   },
+   {
+    "kind": "value-not-fixed",
+    "path": "tools/check.mjs",
+    "line": 280,
     "detail": "program <cmd>"
    },
    {
     "kind": "value-not-fixed",
     "path": "tools/check.mjs",
-    "line": 295,
+    "line": 292,
     "detail": "path <mkdtempSync()>"
    },
    {
     "kind": "value-not-fixed",
     "path": "tools/check.mjs",
-    "line": 317,
+    "line": 314,
     "detail": "path <args.data>"
    }
   ]

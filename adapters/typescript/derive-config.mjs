@@ -26,12 +26,19 @@ const BUILD_SCRIPT = /\b(?:node|bun|tsx)\s+([\w./-]+\.(?:[cm]?[jt]s))/
 /* A host plugin's manifest, such as .claude-plugin/plugin.json. */
 const PLUGIN_MANIFEST = /(^|\/)\.[\w-]+-plugin\/plugin\.json$/
 
+/* Other languages' extensions, to say which languages a repository holds when it holds no TypeScript or JavaScript. */
+const OTHER_LANGUAGES = {
+  Python: ['.py'], Go: ['.go'], Rust: ['.rs'], Java: ['.java'], Kotlin: ['.kt'], Swift: ['.swift'], Ruby: ['.rb'], PHP: ['.php'],
+  'C#': ['.cs'], C: ['.c', '.h'], 'C++': ['.cc', '.cpp', '.hpp'], Scala: ['.scala'], Elixir: ['.ex', '.exs'], Dart: ['.dart'],
+}
+
 const USAGE = 'Usage: node adapters/typescript/derive-config.mjs --repo <path> --commit <rev> --out <folder>'
 const { values: args } = parseArgs({ options: { repo: { type: 'string' }, commit: { type: 'string' }, out: { type: 'string' } } })
 for (const k of ['repo', 'commit', 'out']) if (!args[k]) { console.error('Missing --' + k + '. ' + USAGE); process.exit(2) }
 
 const repo = resolve(args.repo)
 const source = gitSource(repo, args.commit)
+exitWhenNoTypeScriptOrJavaScript()
 const rules = importRules(source)
 for (const line of rules.notRead) console.error(`Not read: ${line}`)
 
@@ -75,6 +82,18 @@ mkdirSync(args.out, { recursive: true })
 writeFileSync(join(args.out, 'config.json'), JSON.stringify(config, null, 2) + '\n')
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`
 console.log(`${name} @ ${source.commit.slice(0, 8)}: ${plural(config.include.length, 'included path', 'included paths')}, ${plural(Object.keys(config.packages).length, 'package role', 'package roles')}, ${plural(config.generated.length, 'generated file', 'generated files')}, ${plural(entries.entrySources.length, 'entry source', 'entry sources')}.`)
+
+function exitWhenNoTypeScriptOrJavaScript() {
+  if (source.files.some(f => CODE_EXTENSIONS.some(e => f.endsWith(e)))) return
+  const found = Object.entries(OTHER_LANGUAGES)
+    .map(([language, extensions]) => [language, source.files.filter(f => extensions.some(e => f.endsWith(e))).length])
+    .filter(([, count]) => count)
+    .sort((a, b) => b[1] - a[1])
+    .map(([language]) => language)
+  const sees = found.length ? `has no adapter for the ${found.length === 1 ? 'language' : 'languages'} it found (${found.join(', ')})` : 'has no adapter for the languages here'
+  console.error(`anatomy found no TypeScript or JavaScript files in this commit, and ${sees}. To draw this repository, write an adapter for its language: run anatomy docs to find the skill, whose steps 1 to 3 say how.`)
+  process.exit(1)
+}
 
 /* Files whose header names the script that writes them, each with the file it is built from when the header names one. */
 function generatedFiles(paths) {

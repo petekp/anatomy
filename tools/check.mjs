@@ -12,7 +12,7 @@
 // With --data too, the fresh output is checked and then compared with the data. A codebase document is compared with
 // what anatomy build makes of the fresh output, which needs --repo and --config.
 // The exit code is 0 when nothing failed, 1 when a check failed and 2 for a usage error.
-import { execSync } from 'node:child_process'
+import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -20,6 +20,7 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
+import { adapterMessage } from './anatomy/lib/adapter-error.mjs'
 import { readConfigFolder } from './anatomy/lib/build-commit.mjs'
 import { are, counted } from './anatomy/lib/count.mjs'
 import { packageOfFile } from './anatomy/lib/layout.mjs'
@@ -27,6 +28,7 @@ import { checkEvidence } from './check-evidence.mjs'
 import { compareWithData, firstDifference } from './check-fresh-build.mjs'
 import { gitReader, splitLines } from './check-git.mjs'
 import { dirOf, firstUnsorted, isSystem, linkKey, listed, setDiff, shownKey, unseenKey } from './check-lists.mjs'
+import { RUN_ENVIRONMENTS } from './check-environments.mjs'
 import { checkPathNames } from './check-path-names.mjs'
 import { validate as validateIn } from './check-schema.mjs'
 import { inScope } from './check-scope.mjs'
@@ -34,17 +36,12 @@ import { inScope } from './check-scope.mjs'
 const USAGE = "Usage: node tools/check.mjs --data <file.json> [--repo <path>] [--config <folder>] | --adapter '<command>' [--data <file.json>] [--repo <path>] [--config <folder>] [--runs <n>]"
 const SCHEMA_PATH = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'anatomy.schema.json')
 const ADAPTER = 'anatomy.adapter/0.2'
-/* Each run of an adapter gets a different locale, time zone and temporary folder, so output that depends on them differs. */
-const RUN_ENVIRONMENTS = [
-  { LANG: 'en_US.UTF-8', LC_ALL: 'en_US.UTF-8', TZ: 'UTC' },
-  { LANG: 'tr_TR.UTF-8', LC_ALL: 'tr_TR.UTF-8', TZ: 'Pacific/Kiritimati' },
-  { LANG: 'sv_SE.UTF-8', LC_ALL: 'sv_SE.UTF-8', TZ: 'America/St_Johns' },
-]
 
 const { values: args } = parseArgs({
   options: { data: { type: 'string' }, repo: { type: 'string' }, config: { type: 'string' }, adapter: { type: 'string' }, runs: { type: 'string', default: '2' } },
 })
 if (!args.data && !args.adapter) { console.error(USAGE); process.exit(2) }
+if (args.data && !existsSync(args.data)) { console.error('No data at ' + args.data + '.'); process.exit(2) }
 const runs = Number(args.runs)
 if (!Number.isInteger(runs) || runs < 2) { console.error('--runs must be a whole number of 2 or more.'); process.exit(2) }
 
@@ -280,13 +277,13 @@ function runAdapter(command) {
       const writesFile = command.includes('{out}')
       const cmd = command.replaceAll('{out}', "'" + out.replaceAll("'", "'\\''") + "'")
       const env = { ...process.env, ...RUN_ENVIRONMENTS[(i - 1) % RUN_ENVIRONMENTS.length], TMPDIR: temp + '/' }
-      let stdout
-      try {
-        stdout = execSync(cmd, { maxBuffer: 1 << 30, stdio: ['ignore', 'pipe', 'inherit'], shell: '/bin/sh', env })
-      } catch (err) {
-        report('fail', 'adapter run ' + i + ' exits with 0', ['exit code ' + err.status])
+      const run = spawnSync(cmd, { maxBuffer: 1 << 30, stdio: ['ignore', 'pipe', 'pipe'], shell: '/bin/sh', env })
+      if (run.status !== 0) {
+        report('fail', 'adapter run ' + i + ' exits with 0', ['exit code ' + (run.status ?? run.signal), adapterMessage(run.stderr)].filter(Boolean))
         return null
       }
+      process.stderr.write(run.stderr)
+      const stdout = run.stdout
       const bytes = writesFile ? (existsSync(out) ? readFileSync(out) : null) : stdout
       if (!bytes) { report('fail', 'adapter run ' + i + ' writes its document', [out + ' was not written']); return null }
       outputs.push(bytes)

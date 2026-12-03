@@ -10,13 +10,21 @@ The package no longer carries a stray copy of TypeScript, so it is about 30 MB s
 - The agent prompt now tells an agent that cannot keep `serve` running, such as `codex exec`, to give you the command to run yourself. Before, it reported an address that stopped answering when the agent's run ended. The agent also reports the port that `serve` printed.
 - `check --help` says the last line starts "No check failed", as the README does. The line goes on, as in "No check failed, 53 passed, 1 note."
 
+### Fixed
+
+- `anatomy init` on a repository with no TypeScript or JavaScript now says so. It names the languages it found, says anatomy has no adapter for them, and points to the skill for writing one. Before, it said "No code file in the commit sits in a folder", which was wrong for a Python project.
+- `anatomy init` and `build` now say when the repository has no commits, or when `--commit` names no commit. Before, `init` printed a Node stack trace that ended in "fatal: Needed a single revision".
+- A wrong value in `adapter.settings`, such as `"extensions": "ts"`, now stops `build` with one line that names the field. `check` shows that line under its failed adapter run. Before, both printed a stack trace, and `build` ended with "Command failed".
+- `anatomy build` now lists each feature step that no link backs, as `<feature id>: <from> > <to>`, under its summary line, as the skill says it does.
+- `anatomy check` with a `--data` file that does not exist now exits with 2, the code for a usage error, as `check --help` says. A failed check still exits with 1. `highlight`, `serve` and `export` also exit with 2 for a missing data file, config folder or repository, and each `--help` states its exit codes.
+
 ### Update
 
 ```
 npx --yes @petepetrash/anatomy@latest build
 ```
 
-Nothing else changes. The config and data formats are unchanged: `anatomy.codebase/0.4` and `anatomy.adapter/0.2`.
+The config and data formats are unchanged: `anatomy.codebase/0.4` and `anatomy.adapter/0.2`.
 
 ### Under the hood
 
