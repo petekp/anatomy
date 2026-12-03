@@ -10,15 +10,15 @@
   "summaryBy": "agent",
   "remote": "https://github.com/petekp/anatomy.git",
   "url": "https://github.com/petekp/anatomy",
-  "commit": "d7ccb94cdf333dfa0328a273602e9d1bd33df77e",
-  "committedOn": "2026-12-01",
+  "commit": "84d4c259f39ab5a8416894ff97fdd7c4b6a0471c",
+  "committedOn": "2026-12-02",
   "files": 58,
   "notShown": [
    {
     "kind": "folder",
     "path": "prototypes/map-inbox/data",
     "files": 7,
-    "bytes": 3944835,
+    "bytes": 3951789,
     "reason": "Data that anatomy build writes",
     "reasonBy": "agent"
    },
@@ -26,7 +26,7 @@
     "kind": "folder",
     "path": "test-repos",
     "files": 2,
-    "bytes": 19656,
+    "bytes": 20152,
     "reason": "The test set of public repositories, run by npm run test-repos",
     "reasonBy": "agent"
    }
@@ -808,8 +808,8 @@
     }
    ],
    "git": {
-    "lastChanged": "2026-11-29",
-    "commitsIn90Days": 2
+    "lastChanged": "2026-12-02",
+    "commitsIn90Days": 3
    }
   },
   {
@@ -1299,8 +1299,8 @@
    "language": "javascript",
    "exports": [],
    "git": {
-    "lastChanged": "2026-12-01",
-    "commitsIn90Days": 9
+    "lastChanged": "2026-12-02",
+    "commitsIn90Days": 10
    },
    "entry": true,
    "entryReason": "Run as the anatomy command, from bin in package.json, or with node."

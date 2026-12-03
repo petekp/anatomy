@@ -59,7 +59,7 @@ const COMMANDS = {
   },
   check: {
     summary: 'Check the codebase document against the schema, the config and the repository.',
-    about: 'It also runs the adapter again, twice, checks that it writes the same bytes, and builds the document again from that output, which must match the data byte for byte. The last line says "No check failed" when the data is sound. The exit code is 0 then, 1 when a check failed and 2 for a usage error.',
+    about: 'It also runs the adapter again, twice, checks that it writes the same bytes, and builds the document again from that output, which must match the data byte for byte. The last line starts "No check failed" when the data is sound. The exit code is 0 then, 1 when a check failed and 2 for a usage error.',
     options: {
       repo: OPTIONS.repo, config: OPTIONS.config, data: OPTIONS.data,
       adapter: ["'<command>'", "The adapter's shell command line, with {out} for the file it writes. The checker runs it, checks what it writes and compares that with the data. Give the repository, commit and config in it yourself. Default: the config's adapter.command, at the data's commit."],

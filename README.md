@@ -6,7 +6,7 @@ See it on anatomy's own code at https://anatomy.pete.design.
 
 ## What the Map shows
 
-The Map has two views. The canvas shows each package as a region with its modules inside. Packages run in dependency order, so each sits right of or below the packages it uses. Click a module or file to open the columns view. What it depends on is on the left, and what depends on it is on the right.
+The Map has two views. The canvas shows each package as a region with its modules inside. Packages run in dependency order, so each sits right of or below the packages it uses. Click a module to open the columns view. Files are not on the canvas, so open a file from its module's columns view. What a module or file depends on is on the left, and what depends on it is on the right.
 
 An agent writes the one-line description of each part, and the Map marks each description as written by an agent. anatomy reads the code at one Git commit, so the Map shows the last commit and never your uncommitted changes. It writes only in an `.anatomy/` folder in your repository.
 
@@ -21,7 +21,7 @@ anatomy is the npm package `@petepetrash/anatomy`. Its command is `anatomy`, and
 1. Open https://anatomy.pete.design and press "Copy agent prompt".
 2. Paste the prompt into a coding agent that runs in your repository.
 
-The agent runs anatomy with `npx`. It writes a config with descriptions of your code, builds and checks the data, and serves the Map on your machine.
+The agent runs anatomy with `npx`. It writes a config with descriptions of your code, builds and checks the data, and serves the Map on your machine. An agent that cannot keep a server running gives you the command to run instead.
 
 ### By hand
 

@@ -14,7 +14,7 @@ export var AGENT_PROMPT = [
   '   ' + ANATOMY + ' check',
   '   Fix what the check reports and build again until its last line says "No check failed".',
   '   Then color the signatures with ' + ANATOMY + ' highlight.',
-  '6. Run ' + ANATOMY + ' serve, with --port <port> if port 4173 is taken. It keeps running. Open the address it prints.',
+  '6. Run ' + ANATOMY + ' serve, with --port <port> if port 4173 is taken. It keeps running, and it prints the address it serves on. If you can keep it running after your turn ends, open that address and tell me the port it printed. If you cannot, because your commands end when you do, do not start it. Give me the exact command to run in my own terminal, with the --port you chose if any.',
   '7. Tell me what step 5 of the skill asks for, and which descriptions you are least sure of.',
   '',
   'anatomy reads the repository through Git, so the Map shows the last commit. It writes only in .anatomy/. .anatomy/config.json and .anatomy/descriptions.json belong in Git with the code, so leave them for me to commit. The built data goes in .anatomy/data/, which Git ignores.'
