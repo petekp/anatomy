@@ -32,24 +32,29 @@ function declaredInFile(id, checker) {
 
 /* import(url) with a URL the code builds: the file it names, when a build writes that file from a source file in scope. */
 function dynamicImport(arg, call, { ctx, out, ev, unseen, pathCandidates }) {
+  const missed = []
   for (const v of ctx.resolver.resolve(arg)) {
     const path = repoPathOf(v)
     const built = path ? ctx.buildOutputs.byOutput.get(path) : undefined
     const target = path && (built ?? (ctx.inScope.has(path) ? path : null))
     const evidence = [ev(call, pathCandidates([v], display(v))), built ? ctx.buildOutputs.lineOf.get(path) : null].filter(Boolean)
     if (target) out.imports.push({ to: target, items: [], typeOnly: false, reexport: false, dynamic: true, inferred: true, url: display(v), evidence })
-    else unseen('value-not-fixed', call, `import ${display(v)}`)
+    else missed.push(v)
   }
+  notFixed('import', arg, missed, { ctx, unseen, call })
+}
+
+/* One unseen entry for a module name the code does not fix, naming each value it can take. An empty name is no module. */
+function notFixed(verb, arg, values, { ctx, unseen, call }) {
+  const shown = values.filter(v => v !== '').map(display)
+  if (values.length) unseen('value-not-fixed', call, `${verb} ${shown.length ? shown.join(' or ') : ctx.resolver.text(arg)}`)
 }
 
 /* A require of a literal name. A destructuring or a property access on the result names the items. A require whose
    result is used whole takes '*', and one run only for its effect takes none. */
 function requireCall(call, arg, { K, ctx, ev, unseen, literal, addImport }) {
   const spec = literal(arg)
-  if (spec === null) {
-    for (const v of ctx.resolver.resolve(arg)) unseen('value-not-fixed', call, `require ${display(v)}`)
-    return
-  }
+  if (spec === null) return notFixed('require', arg, ctx.resolver.resolve(arg), { ctx, unseen, call })
   const same = (a, b) => a.pos === b.pos && a.end === b.end && a.kind === b.kind
   const parent = call.parent
   let items = ['*']

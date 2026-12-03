@@ -5,15 +5,13 @@
 import { importCall } from './call-imports.mjs'
 import { commonJsExports } from './commonjs-exports.mjs'
 import { resolveImport } from './import-target.mjs'
-import { FS_READS, FS_WRITES, nodeModuleNames } from './node-file-calls.mjs'
+import { FS_READS, FS_WRITES } from './node-builtins.mjs'
+import { PROCESS_CALLS, programRules } from './programs.mjs'
 import { evidenceIn, lineIndex, lineWith, skipTrivia } from './evidence.mjs'
 import { typeText, VIRTUAL_ROOT } from './type-text.mjs'
 import { display, holesIn, isConstant, looksLikePath, makeResolver } from './resolve.mjs'
 
 const CONFIG_NAME = `${VIRTUAL_ROOT}/anatomy.tsconfig.json`
-/* child_process functions that take a shell command line, whose first word is the program. */
-const SHELL_CALLS = new Set(['exec', 'execSync'])
-const PROCESS_CALLS = new Set(['spawn', 'spawnSync', 'execFile', 'execFileSync', 'exec', 'execSync', 'run'])
 const LABEL_MAX = 80
 /* The characters that end a "//" comment in TypeScript. */
 const LINE_BREAK = /[\r\n\u2028\u2029]/g
@@ -22,7 +20,6 @@ const LABEL_ALTERNATIVES = 2
 const FILE_READ_VERB = /^(read|list|watch|stat|lstat|exists|isGone|access)([A-Z_]|$)/
 const FILE_WRITE_VERB = /^(write|move|rename|remove|rm|unlink|mkdir|makeFolder|claim|append|copy|delete)([A-Z_]|$)/
 const TWO_PATHS = /^(move|rename|copy|claim)([A-Z_]|$)/
-const SHELLS = new Set(['sh', 'bash', 'zsh'])
 /* Writes that put data at a path, as opposed to making, removing or changing the mode of a file or folder. */
 const CONTENT_WRITES = /^(writeFile|appendFile|rename|copyFile|cp|createWriteStream|truncate|write|append|move|claim|copy)([A-Z_]|Sync|$)/
 
@@ -145,7 +142,6 @@ function scanFile(ctx, file, sf) {
   const itemEvidence = (node, items, spec) => (items.length ? items.map(i => ({ item: i, ...ev(node, i === 'default' ? [spec] : i === '*' ? ['*', spec] : [i, spec]) })) : [ev(node, [spec])])
   const has = (n, kind) => !!n.modifiers && [...n.modifiers].some(m => m.kind === kind)
   const isExported = n => has(n, K.ExportKeyword)
-  const { bindModule, bindFunction, bindRequires, fsFunction, isProcessFunction } = nodeModuleNames()
   const localKinds = new Map()
 
   /* ---------- imports ---------- */
@@ -162,25 +158,18 @@ function scanFile(ctx, file, sf) {
       const items = []
       let allTypes = !!clause && !!clause.isTypeOnly
       if (clause) {
-        if (clause.name) { items.push('default'); allTypes = allTypes || false; bindModule(spec, clause.name.text) }
+        if (clause.name) { items.push('default'); allTypes = allTypes || false }
         const nb = clause.namedBindings
-        if (nb && nb.kind === K.NamespaceImport) {
-          items.push('*')
-          bindModule(spec, nb.name.text)
-        } else if (nb && nb.kind === K.NamedImports) {
+        if (nb && nb.kind === K.NamespaceImport) items.push('*')
+        else if (nb && nb.kind === K.NamedImports) {
           const els = [...nb.elements]
-          for (const el of els) {
-            const imported = (el.propertyName ?? el.name).text
-            items.push(imported)
-            bindFunction(spec, el.name.text, imported)
-          }
+          for (const el of els) items.push((el.propertyName ?? el.name).text)
           if (!clause.isTypeOnly && !clause.name && els.length) allTypes = els.every(el => el.isTypeOnly)
         }
       }
       addImport(spec, items, { typeOnly: allTypes }, st)
     } else if (st.kind === K.ImportEqualsDeclaration && st.moduleReference.kind === K.ExternalModuleReference && literal(st.moduleReference.expression) !== null) {
       const spec = literal(st.moduleReference.expression)
-      bindModule(spec, st.name.text)
       addImport(spec, ['*'], { typeOnly: !!st.isTypeOnly, evidence: [ev(st, [spec])] }, st)
     } else if (st.kind === K.ExportDeclaration && st.moduleSpecifier) {
       const spec = st.moduleSpecifier.text
@@ -241,8 +230,6 @@ function scanFile(ctx, file, sf) {
   }
 
   /* ---------- calls, commands, tools, events ---------- */
-  const programs = config.systems?.programs ?? {}
-  const programVariables = config.systems?.programVariables ?? {}
   const engine = config.systems?.engine
   function calleeText(expr) {
     if (expr.kind === K.Identifier) return expr.text
@@ -346,58 +333,7 @@ function scanFile(ctx, file, sf) {
     if (s.summaryUnresolved) unseen('value-not-fixed', node, `summary of ${name} depends on ${s.summaryUnresolved.join(', ')}`)
     return s
   }
-  function programCall(argv) {
-    if (!argv || argv.kind !== K.ArrayLiteralExpression || !argv.elements.length) return null
-    const first = argv.elements[0]
-    const found = programName(first)
-    if (!found) { if (first.kind === K.Identifier) unseen('value-not-fixed', first, `program <${first.text}>`); return null }
-    const shell = shellProgram(found.name, argv)
-    if (shell) return shell
-    const words = [found.name.split('/').pop()]
-    for (const el of [...argv.elements].slice(1, 3)) { const l = literal(el); if (l === null || l.startsWith('-')) break; words.push(l) }
-    return { program: words[0], label: words.join(' '), inferred: found.inferred, evidence: found.evidence }
-  }
-  /* The program an expression names: a string, a variable whose type is a set of string literals, as a list of candidate
-     paths is, or a variable named in programVariables. */
-  function programName(node) {
-    const name = literal(node)
-    if (name !== null) return { name, inferred: false, evidence: [ev(node, [name, name.split('/').pop()])] }
-    if (node.kind === K.Identifier) {
-      const t = checker.getTypeAtLocation(node)
-      const lits = (t ? checker.typeToString(t) : '').match(/^"([^"]+)"(?: \| "[^"]+")*$/)
-      const named = lits ? lits[1] : programVariables[`${file}#${node.text}`]
-      if (named) return { name: named, inferred: !lits, evidence: valueEvidence(node, node, [named, named.split('/').pop()]) }
-    }
-    return null
-  }
-  /* A shell running a script on a program it is passed, as in ['/bin/sh', '-c', '"$0" connect', hc]: the program is the one passed. */
-  function shellProgram(name, argv) {
-    const els = [...argv.elements]
-    if (!SHELLS.has(name.split('/').pop()) || literal(els[1]) !== '-c' || !els[3]) return null
-    const script = literal(els[2])
-    if (script === null || !/"?\$0"?/.test(script)) return null
-    let program = literal(els[3])
-    const evidence = [ev(els[0], [name, name.split('/').pop()])]
-    if (program !== null) evidence.push(ev(els[3], [program, program.split('/').pop()]))
-    if (program === null && els[3].kind === K.Identifier) {
-      program = programVariables[`${file}#${els[3].text}`] ?? null
-      if (program === null) { unseen('value-not-fixed', els[3], `program <${els[3].text}>`); return null }
-      evidence.push(...valueEvidence(els[3], els[3], [program, program.split('/').pop()]))
-    }
-    if (program === null) return null
-    const after = script.split(/"?\$0"?/)[1].trim().split(/\s+/).filter(w => /^[\w-]+$/.test(w)).slice(0, 2)
-    return { program: program.split('/').pop(), label: [program.split('/').pop(), ...after].join(' '), inferred: true, evidence }
-  }
-  function addProgram(p) {
-    if (!p) return
-    const system = programs[p.program]
-    const fileOp = config.systems?.filePrograms?.[p.program]
-    if (system) out.calls.push({ kind: 'call', to: system, items: [p.label], inferred: p.inferred, via: 'program', evidence: p.evidence })
-    else if (fileOp) out.calls.push({ kind: fileOp, to: config.systems.files, items: [p.label], inferred: p.inferred, via: 'program', evidence: p.evidence })
-    else ctx.unseen.push({ kind: 'system-not-mapped', path: file, line: p.evidence[0].line, detail: p.label })
-    for (const s of config.eventStreams ?? []) if (s.program === p.program && p.label.split(' ')[1] === s.subcommand) out.streams.push({ system: s.system, field: s.field, label: p.label, evidence: p.evidence })
-  }
-
+  const { addProgram, programCall, processCall } = programRules({ K, checker, ctx, file, config, out, ev, unseen, literal, valueEvidence })
   const isPackage = pkg => !pkg || file.startsWith(`${pkg}/`)
   /* A path handed to a call named for a file operation. Through an object or function the file was given, as files.write(path, text),
      it is an injected file operation. Through a function declared in scope, as readState(folder), it is a file helper. */
@@ -444,7 +380,9 @@ function scanFile(ctx, file, sf) {
   }
   function visit(n) {
     if (n.kind === K.CallExpression) {
-      const callee = calleeText(n.expression)
+      const builtin = ctx.resolver.builtins.of(n.expression)
+      // A function of a module required in the same expression, as require('fs').readFileSync(…), goes by its own name.
+      const callee = calleeText(n.expression) ?? builtin?.name
       const args = [...n.arguments]
       // A handler set by a method on a host's element, such as div().on_click(…), whatever the element is built from.
       if (n.expression.kind === K.PropertyAccessExpression) {
@@ -460,9 +398,9 @@ function scanFile(ctx, file, sf) {
       if (callee) {
         const last = callee.split('.').pop()
         let handled = false
-        // Node's file system, imported by name or as a namespace.
-        const fsOp = fsFunction(callee)
-        if (fsOp && (FS_READS.has(fsOp) || FS_WRITES.has(fsOp))) { fileOp(FS_READS.has(fsOp) ? 'read' : 'write', args[0], 'file api', fsOp, n); handled = true }
+        // Node's file system, however the file names it.
+        const fsOp = builtin?.module === 'fs' ? builtin.name : null
+        if (FS_READS.has(fsOp) || FS_WRITES.has(fsOp)) { fileOp(FS_READS.has(fsOp) ? 'read' : 'write', args[0], 'file api', fsOp, n); handled = true }
         // Bun's file API.
         if (callee === 'Bun.file') { fileOp('read', args[0], 'file api', 'file', n); handled = true }
         if (callee === 'Bun.write') { fileOp('write', args[0], 'file api', 'write', n); handled = true }
@@ -483,23 +421,7 @@ function scanFile(ctx, file, sf) {
           else out.calls.push({ kind: 'call', to: engine.system, items: [`${ns}.${fn}`], via: 'host api', evidence: [ev(n, [`${ns}.${fn}`])] })
         }
         // Programs started with an argument list, as in exec(['gh', 'pr', 'view']) or spawn('gh', [...]).
-        if (PROCESS_CALLS.has(last) || callee === 'Bun.spawn') {
-          handled = true
-          const a0 = args[0]
-          const fromChildProcess = isProcessFunction(callee)
-          if (a0 && a0.kind === K.ArrayLiteralExpression) addProgram(programCall(a0))
-          else if (a0 && literal(a0) !== null && args[1] && args[1].kind === K.ArrayLiteralExpression) {
-            const name = literal(a0)
-            const fake = { program: name.split('/').pop(), label: [name.split('/').pop(), ...[...args[1].elements].slice(0, 2).map(literal).filter(x => x && !x.startsWith('-'))].join(' '), inferred: false, evidence: [ev(a0, [name, name.split('/').pop()])] }
-            addProgram(fake)
-          } else if (a0 && literal(a0) === null && fromChildProcess) {
-            // A program chosen at run time, as in execFileSync(argv[0], argv.slice(1)).
-            const found = programName(a0)
-            const program = found && (SHELL_CALLS.has(last) ? found.name.split(/\s+/)[0] : found.name).split('/').pop()
-            if (found) addProgram({ program, label: program, inferred: found.inferred, evidence: found.evidence })
-            else unseen('value-not-fixed', a0, `program <${a0.getText()}>`)
-          }
-        }
+        if (PROCESS_CALLS.has(last) || callee === 'Bun.spawn') { handled = true; processCall(args, last, builtin?.module === 'child_process') }
         // Event handlers a host calls, such as on('session.start', …).
         for (const ev of config.systems?.events ?? []) {
           if (ev.callee !== callee || !isPackage(ev.package)) continue
@@ -554,7 +476,6 @@ function scanFile(ctx, file, sf) {
     if (typeNode) out.typedValues.push(...new Set(flat(src(typeNode)).match(/\b[A-Z]\w*\b/g) ?? []))
     n.forEachChild(visit)
   }
-  bindRequires(sf, K, checker)
   sf.forEachChild(visit)
   /* A declaration file with no top-level import or export is a script, not a module. Its declarations are global,
      so no file imports it. */

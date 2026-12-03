@@ -3,6 +3,8 @@
 // fix is a hole, written HOLE_START name HOLE_END. A hole whose name starts with "@" stands for a folder of the
 // repository as installed, such as the folder a bundle runs from.
 
+import { nodeBuiltins } from './node-builtins.mjs'
+
 const HOLE_START = '\x01'
 const HOLE_END = '\x02'
 const SLASH = '\x03'
@@ -67,7 +69,7 @@ function normalize(path, installedFolders = []) {
       const last = out[out.length - 1]
       const parent = repoParent(last, installedFolders)
       if (parent !== null) out[out.length - 1] = parent
-      else if (last !== '..' && last !== '') out.pop()
+      else if (last !== '..' && last !== '' && !isUnknownPart(last)) out.pop()
       else out.push(seg)
       continue
     }
@@ -84,6 +86,9 @@ function repoParent(seg, installedFolders) {
   const inside = installedFolders.some(root => parent === root || parent.startsWith(root + '/'))
   return inside ? repoHole(parent) : hole('dirname(' + INSTALLED + path + ')')
 }
+
+/* A segment that is one unknown part, which can stand for several folders, so a ".." after it stays in the path. */
+const isUnknownPart = seg => /^\x01[^\x02]*\x02$/.test(seg)
 
 /* Every way the parts join. When that gives more than MAX_ALTERNATIVES, the part with the most values becomes one
    placeholder named by its text until the rest fit, so a list of values is never cut short. */
@@ -105,9 +110,7 @@ function union(lists, name) {
   return all.length > MAX_ALTERNATIVES ? [hole(name)] : all
 }
 
-const PATH_MODULES = new Set(['path', 'node:path'])
-const URL_MODULES = new Set(['url', 'node:url'])
-const OS_MODULES = new Set(['os', 'node:os'])
+const URL_SCHEME = /^[a-z][\w+.-]*:/i
 
 /**
  * A resolver over one compiled program. entryOutputs maps a source file to the bundle a build writes from it, so
@@ -115,6 +118,7 @@ const OS_MODULES = new Set(['os', 'node:os'])
  */
 export function makeResolver({ K, checker, project, virtualRoot, inScope, entryOutputs, installedFolders }) {
   const rel = p => (p && p.startsWith(virtualRoot + '/') ? p.slice(virtualRoot.length + 1) : null)
+  const builtins = nodeBuiltins(K, checker)
   const symbols = new Map()
   function sym(n) {
     if (symbols.has(n)) return symbols.get(n)
@@ -145,22 +149,6 @@ export function makeResolver({ K, checker, project, virtualRoot, inScope, entryO
     let p = n
     while (p.parent) p = p.parent
     return p
-  }
-  const importMaps = new Map()
-  /* The module a name in a file is imported from, and the name it has there. */
-  function importOf(sf, name) {
-    if (!importMaps.has(sf)) {
-      const m = new Map()
-      for (const st of sf.statements) {
-        if (st.kind !== K.ImportDeclaration || !st.importClause) continue
-        const spec = st.moduleSpecifier.text
-        const nb = st.importClause.namedBindings
-        if (nb && nb.kind === K.NamedImports) for (const el of nb.elements) m.set(el.name.text, { spec, name: (el.propertyName ?? el.name).text })
-        if (nb && nb.kind === K.NamespaceImport) m.set(nb.name.text, { spec, name: '*' })
-      }
-      importMaps.set(sf, m)
-    }
-    return importMaps.get(sf).get(name) ?? null
   }
   const indexes = new Map()
   /* One walk per file: the object properties it sets, the functions it calls and the variables it assigns, by name. */
@@ -247,6 +235,8 @@ export function makeResolver({ K, checker, project, virtualRoot, inScope, entryO
         return property(n, env, depth)
       case K.CallExpression:
         return call(n, env, depth)
+      case K.NewExpression:
+        return newURL(n, env, depth)
       default:
         return [hole(text(n))]
     }
@@ -324,7 +314,11 @@ export function makeResolver({ K, checker, project, virtualRoot, inScope, entryO
       return ['file://' + repoHole(dir) + '/' + out.split('/').pop()]
     }
     if (n.expression.kind === K.PropertyAccessExpression && text(n.expression) === 'process.env') return [hole('$' + n.name.text)]
-    if (n.name.text === 'href' && n.expression.kind === K.CallExpression) return resolve(n.expression, env, depth + 1)
+    if (n.name.text === 'href') {
+      const values = resolve(n.expression, env, depth + 1)
+      const made = n.expression.kind === K.Identifier ? declOf(n.expression)?.node.initializer : n.expression
+      if (n.expression.kind === K.CallExpression || made?.kind === K.NewExpression || (values.length && values.every(v => URL_SCHEME.test(v)))) return values
+    }
     const d = declOf(n.name)
     if (d && d.node.kind === K.PropertyAssignment && d.node.initializer) return resolve(d.node.initializer, env, depth + 1)
     if (d && (d.node.kind === K.PropertySignature || d.node.kind === K.PropertyDeclaration)) {
@@ -341,24 +335,18 @@ export function makeResolver({ K, checker, project, virtualRoot, inScope, entryO
   function call(n, env, depth) {
     const callee = n.expression
     const args = [...n.arguments]
-    const sf = fileOf(n)
     const r = x => resolve(x, env, depth + 1)
-    let imported = null
-    if (callee.kind === K.Identifier) imported = importOf(sf, callee.text)
-    else if (callee.kind === K.PropertyAccessExpression && callee.expression.kind === K.Identifier) {
-      const ns = importOf(sf, callee.expression.text)
-      if (ns && ns.name === '*') imported = { spec: ns.spec, name: callee.name.text }
-    }
-    if (imported && PATH_MODULES.has(imported.spec)) {
+    const imported = builtins.of(callee)
+    if (imported?.module === 'path') {
       if (imported.name === 'join' || imported.name === 'resolve') return cross(args.map(a => ({ values: r(a), name: text(a) })), '/').map(p => normalize(p, installedFolders))
       if (imported.name === 'dirname') return r(args[0]).map(dirnameOf)
       if (imported.name === 'basename') return r(args[0]).map(s => s.split('/').pop())
     }
-    if (imported && URL_MODULES.has(imported.spec)) {
+    if (imported?.module === 'url') {
       if (imported.name === 'fileURLToPath') return r(args[0]).map(s => s.replace(/^file:\/\//, ''))
       if (imported.name === 'pathToFileURL') return r(args[0]).map(s => 'file://' + s)
     }
-    if (imported && OS_MODULES.has(imported.spec)) {
+    if (imported?.module === 'os') {
       if (imported.name === 'homedir') return [hole('~')]
       if (imported.name === 'tmpdir') return [hole('tmpdir()')]
     }
@@ -382,6 +370,21 @@ export function makeResolver({ K, checker, project, virtualRoot, inScope, entryO
     return [hole(text(callee) + '()')]
   }
 
+  /* new URL(path, base): the path read from the folder base names, as a URL is. */
+  function newURL(n, env, depth) {
+    const args = [...(n.arguments ?? [])]
+    const isGlobalURL = n.expression.kind === K.Identifier && n.expression.text === 'URL' && !declOf(n.expression)?.file
+    if (!(isGlobalURL || builtins.of(n.expression)?.name === 'URL') || args.length !== 2) return [hole(text(n))]
+    const out = []
+    for (const base of resolve(args[1], env, depth + 1)) for (const path of resolve(args[0], env, depth + 1)) {
+      const scheme = base.match(/^[a-z][\w+.-]*:\/\//i)?.[0] ?? ''
+      if (URL_SCHEME.test(path)) out.push(path)
+      else if (path.startsWith('/')) out.push(scheme + (scheme && scheme !== 'file://' ? base.slice(scheme.length).split('/')[0] : '') + path)
+      else out.push(scheme + normalize(dirnameOf(base.slice(scheme.length)) + '/' + path, installedFolders))
+    }
+    return out.length ? union([out], text(n)) : [hole(text(n))]
+  }
+
   function dirnameOf(alt) {
     const url = alt.startsWith('file://') ? 'file://' : ''
     const segs = alt.slice(url.length).split('/')
@@ -392,5 +395,5 @@ export function makeResolver({ K, checker, project, virtualRoot, inScope, entryO
     return url + hole('dirname(' + (names.length === 1 ? names[0] : segs[0]) + ')')
   }
 
-  return { resolve, sym, declOf, text, importOf }
+  return { resolve, sym, declOf, text, builtins }
 }
