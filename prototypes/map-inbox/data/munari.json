@@ -66633,7 +66633,7 @@
   "tool": "tools/anatomy/anatomy.mjs",
   "adapter": {
    "name": "typescript",
-   "version": "0.6.4",
+   "version": "0.6.5",
    "tools": {
     "typescript": "7.0.2"
    }
