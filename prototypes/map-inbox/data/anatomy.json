@@ -10,7 +10,7 @@
   "summaryBy": "agent",
   "remote": "https://github.com/petekp/anatomy.git",
   "url": "https://github.com/petekp/anatomy",
-  "commit": "5952dde6115b34fe8de5ca1f2b025168714896ed",
+  "commit": "3d412dc9e873be5bcf74116458c4d0704a16b511",
   "committedOn": "2026-12-02",
   "files": 60,
   "notShown": [
@@ -18,7 +18,7 @@
     "kind": "folder",
     "path": "prototypes/map-inbox/data",
     "files": 7,
-    "bytes": 3953554,
+    "bytes": 3954643,
     "reason": "Data that anatomy build writes",
     "reasonBy": "agent"
    },
@@ -261,7 +261,7 @@
    ],
    "git": {
     "lastChanged": "2026-12-02",
-    "commitsIn90Days": 3
+    "commitsIn90Days": 4
    }
   },
   {
@@ -390,7 +390,7 @@
    "path": "adapters/typescript/lib/import-rules.mjs",
    "summary": "Reads each tsconfig.json's paths and each workspace package's name and exports, so imports resolve as the repository's own tools resolve them.",
    "summaryBy": "agent",
-   "lines": 361,
+   "lines": 365,
    "language": "javascript",
    "exports": [
     {
@@ -406,7 +406,7 @@
     {
      "name": "importRules",
      "kind": "function",
-     "signature": "(source: any) => { resolve: (from: any, spec: any) => any; governing: (file: any) => any; includedRoots: () => any[]; members: { dir: string; root: any; name: any; pkg: any; }[]; configs: Map<any, any>; notRead: any[]; }"
+     "signature": "(source: any) => { resolve: (from: any, spec: any, isRequire?: boolean) => any; governing: (file: any) => any; includedRoots: () => any[]; members: { dir: string; root: any; name: any; pkg: any; }[]; configs: Map<any, any>; notRead: any[]; }"
     },
     {
      "name": "normalize",
@@ -416,7 +416,7 @@
    ],
    "git": {
     "lastChanged": "2026-12-02",
-    "commitsIn90Days": 5
+    "commitsIn90Days": 6
    }
   },
   {
@@ -427,18 +427,18 @@
    "path": "adapters/typescript/lib/import-target.mjs",
    "summary": "Resolves an import's module name to a file in scope, a system or an outside library, or records in unseen why it names nothing the adapter can read.",
    "summaryBy": "agent",
-   "lines": 55,
+   "lines": 57,
    "language": "javascript",
    "exports": [
     {
      "name": "resolveImport",
      "kind": "function",
-     "signature": "(ctx: any, from: any, spec: any, lineAt: any) => { kind: string; system: any; name?: undefined; } | { system?: undefined; kind: string; name: any; } | { kind: string; path: any; } | { path?: undefined; kind: string; }"
+     "signature": "(ctx: any, from: any, written: any, lineAt: any, isRequire?: boolean) => { kind: string; system: any; name?: undefined; } | { system?: undefined; kind: string; name: any; } | { kind: string; path: any; } | { path?: undefined; kind: string; }"
     }
    ],
    "git": {
     "lastChanged": "2026-12-02",
-    "commitsIn90Days": 3
+    "commitsIn90Days": 4
    }
   },
   {
@@ -556,7 +556,7 @@
     {
      "name": "VERSION",
      "kind": "const",
-     "signature": "\"0.6.1\""
+     "signature": "\"0.6.2\""
     },
     {
      "name": "inScope",
@@ -581,7 +581,7 @@
    ],
    "git": {
     "lastChanged": "2026-12-02",
-    "commitsIn90Days": 8
+    "commitsIn90Days": 9
    }
   },
   {
@@ -659,7 +659,7 @@
    "path": "adapters/typescript/lib/scan.mjs",
    "summary": "Parses each file in scope and records its imports, its exports with their types, and its calls to programs, files and other outside systems.",
    "summaryBy": "agent",
-   "lines": 566,
+   "lines": 565,
    "language": "javascript",
    "exports": [
     {
@@ -670,7 +670,7 @@
    ],
    "git": {
     "lastChanged": "2026-12-02",
-    "commitsIn90Days": 6
+    "commitsIn90Days": 7
    }
   },
   {
@@ -745,13 +745,18 @@
    "path": "adapters/typescript/lib/type-text.mjs",
    "summary": "Prints a type as TypeScript writes it, for the signature of an export.",
    "summaryBy": "agent",
-   "lines": 10,
+   "lines": 15,
    "language": "javascript",
    "exports": [
     {
      "name": "NO_TRUNCATION",
      "kind": "const",
      "signature": "1"
+    },
+    {
+     "name": "VIRTUAL_ROOT",
+     "kind": "const",
+     "signature": "\"/anatomy-virtual/repo\""
     },
     {
      "name": "cleanType",
@@ -765,8 +770,8 @@
     }
    ],
    "git": {
-    "lastChanged": "2026-12-01",
-    "commitsIn90Days": 1
+    "lastChanged": "2026-12-02",
+    "commitsIn90Days": 2
    }
   },
   {
@@ -2952,9 +2957,15 @@
    "kind": "import",
    "via": "import",
    "items": [
+    "VIRTUAL_ROOT",
     "typeText"
    ],
    "evidence": [
+    {
+     "path": "adapters/typescript/lib/scan.mjs",
+     "line": 10,
+     "text": "VIRTUAL_ROOT"
+    },
     {
      "path": "adapters/typescript/lib/scan.mjs",
      "line": 10,
@@ -2971,7 +2982,7 @@
    "evidence": [
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 32,
+     "line": 31,
      "text": "typescript/unstable/sync"
     }
    ]
@@ -5606,7 +5617,7 @@
   "tool": "tools/anatomy/anatomy.mjs",
   "adapter": {
    "name": "typescript",
-   "version": "0.6.1",
+   "version": "0.6.2",
    "tools": {
     "typescript": "7.0.2"
    }
