@@ -4,6 +4,12 @@
 
 The package no longer carries a stray copy of TypeScript, so it is about 30 MB smaller to install. 0.2.0 included a `node_modules` folder of the adapter's that was on the machine that packed it. 0.2.1 packs the same 73 files as a clean checkout.
 
+### Highlights
+
+- The README no longer says you can click a file on the canvas. Only a module opens the columns view, and you open a file from there.
+- The agent prompt now tells an agent that cannot keep `serve` running, such as `codex exec`, to give you the command to run yourself. Before, it reported an address that stopped answering when the agent's run ended. The agent also reports the port that `serve` printed.
+- `check --help` says the last line starts "No check failed", as the README does. The line goes on, as in "No check failed, 53 passed, 1 note."
+
 ### Update
 
 ```
