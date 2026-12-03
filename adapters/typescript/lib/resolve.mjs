@@ -34,7 +34,7 @@ export const isConstant = alt => !alt.includes(HOLE_START)
 export function pathCandidates(values, label) {
   const tokens = new Set()
   for (const v of values) for (const piece of display(v).split(/[<>/]+/)) {
-    if (!/[\w$]/.test(piece)) continue
+    if (!/[\p{L}\p{N}_$]/u.test(piece)) continue
     tokens.add(piece)
     for (const w of piece.split(/[^\w$.-]+/)) if (w.length > 1) tokens.add(w)
   }

@@ -31,7 +31,7 @@ export function build({ adapterDoc, config, descriptions, git }) {
   const inScope = new Set(files)
   const lay = layout(files, adapterDoc.packages.map(p => p.path))
   const nodes = []
-  for (const p of Object.keys(config.packages ?? {})) if (!lay.packages.includes(p)) throw new Error(`config.json's packages name ${p}, but no file in scope belongs to that package. Remove it from packages, or change include and exclude to keep its files.`)
+  for (const p of Object.keys(config.packages ?? {})) if (!lay.packages.includes(p)) throw new Error(`config.json's packages name ${p}, but no file in scope belongs to that package. Check that ${p} is the package's folder and that include and exclude keep its files, or remove it from packages.`)
 
   for (const p of lay.packages) {
     nodes.push({ id: p, kind: 'package', name: basename(p), title: descriptions.titles?.[p] ?? (p === '.' ? 'top level' : basename(p)), role: config.packages?.[p]?.role ?? 'package', path: p, ...described(p) })
