@@ -17,6 +17,11 @@ const SOURCE_FOR_OUTPUT = [['.js', ['.ts', '.tsx', '.d.ts']], ['.mjs', ['.mts', 
 const OUTPUT_EXTENSIONS = ['.d.mts', '.d.cts', '.d.ts', '.mjs', '.cjs', '.jsx', '.js']
 
 const JAVASCRIPT_FILE = /\.[cm]?jsx?$/
+/* The export conditions an import matches, as passes tried in turn. From TypeScript source, as TypeScript's bundler
+   resolution does. From a JavaScript file, as Node does for an import or a require, then types. */
+const conditionsOf = (from, isRequire) => (JAVASCRIPT_FILE.test(from) ? [[isRequire ? 'require' : 'import', 'node', 'default'], ['types']] : [['types', 'import', 'node', 'default']])
+/* The package.json fields an import tries for a package with no exports, in the same order. */
+const fieldsOf = (from, isRequire) => (JAVASCRIPT_FILE.test(from) ? [...(isRequire ? [] : ['module']), 'main', 'types', 'typings'] : ['types', 'typings', 'module', 'main'])
 const DECLARATION_FILE = /\.d\.[cm]?ts$/
 /** The candidates for an import from one file. Node runs a JavaScript file's imports, and it loads the JavaScript file a
     declaration file describes, so a JavaScript file tries declaration files last. */
@@ -60,7 +65,7 @@ export function importRules(source) {
   const fileSet = new Set(source.files)
   const dirs = new Set([''])
   for (const f of source.files) { const parts = f.split('/'); for (let i = 1; i < parts.length; i++) dirs.add(parts.slice(0, i).join('/')) }
-  const exists = raw => candidatesOf(raw).find(c => fileSet.has(c)) ?? null
+  const exists = (raw, from = '') => candidatesFrom(from, raw).find(c => fileSet.has(c)) ?? null
   const notRead = []
   const readJson = path => {
     try { return parseJsonc(source.read(path), path) } catch (e) { notRead.push(`${path}: ${e.message}`); return null }
@@ -91,25 +96,25 @@ export function importRules(source) {
     const named = members.filter(m => m.name === name)
     return named.find(m => from === m.root || from.startsWith(m.root ? `${m.root}/` : '')) ?? named[0] ?? null
   }
-  function packageEntry(m, sub) {
+  function packageEntry(m, sub, from, isRequire) {
     const { pkg, dir } = m
     if (pkg.exports !== undefined && pkg.exports !== null) {
-      const targets = exportTargets(pkg.exports, sub ? `.${sub}` : '.')
+      const targets = exportTargets(pkg.exports, sub ? `.${sub}` : '.', conditionsOf(from, isRequire))
       if (targets === null) return { missing: true }
-      for (const t of targets) { const hit = exists(join(dir, t)); if (hit) return { path: hit } }
+      for (const t of targets) { const hit = exists(join(dir, t), from); if (hit) return { path: hit } }
       const built = sourceOfOutput(m, targets, sub)
       if (built) return { path: built }
       return targets.length ? { missing: true, path: join(dir, targets[0]), reason: unbuiltReason(m, targets) } : { missing: true }
     }
-    if (sub) return { path: exists(join(dir, sub)) ?? join(dir, sub), missing: !exists(join(dir, sub)) }
-    const fields = ['types', 'typings', 'module', 'main'].map(f => pkg[f]).filter(f => typeof f === 'string')
+    if (sub) return { path: exists(join(dir, sub), from) ?? join(dir, sub), missing: !exists(join(dir, sub)) }
+    const fields = fieldsOf(from, isRequire).map(f => pkg[f]).filter(f => typeof f === 'string')
     for (const field of fields) {
-      const hit = exists(join(dir, field))
+      const hit = exists(join(dir, field), from)
       if (hit) return { path: hit }
     }
     const built = sourceOfOutput(m, fields, sub)
     if (built) return { path: built }
-    const index = exists(join(dir, 'index'))
+    const index = exists(join(dir, 'index'), from)
     if (index) return { path: index }
     return fields.length ? { missing: true, reason: unbuiltReason(m, fields) } : { missing: true }
   }
@@ -152,17 +157,17 @@ export function importRules(source) {
     return null
   }
   /* An import through package.json's imports field, as '#supports-color'. A target may be a path in the package or another import name. */
-  function viaImportsField(from, spec, seen = new Set()) {
+  function viaImportsField(from, spec, isRequire, seen = new Set()) {
     const scope = packageScope(from)
     const imports = scope?.pkg?.imports
     if (!imports || typeof imports !== 'object' || seen.has(spec)) return { missing: `${spec}: no package.json above ${from} lists it in imports` }
     seen.add(spec)
-    const targets = conditionalTargets(imports, spec)
+    const targets = conditionalTargets(imports, spec, conditionsOf(from, isRequire))
     if (targets === null) return { missing: `${spec}: the imports field of ${scope.dir ? `${scope.dir}/` : ''}package.json does not list it` }
     for (const t of targets) {
-      if (t.startsWith('./')) { const hit = exists(join(scope.dir, t)); if (hit) return { path: hit } }
-      else if (t.startsWith('#')) { const r = viaImportsField(from, t, seen); if (r.path) return r }
-      else return resolve(from, t) ?? { library: t }
+      if (t.startsWith('./')) { const hit = exists(join(scope.dir, t), from); if (hit) return { path: hit } }
+      else if (t.startsWith('#')) { const r = viaImportsField(from, t, isRequire, seen); if (r.path) return r }
+      else return resolve(from, t, isRequire) ?? { library: t }
     }
     return { missing: `${spec}: the imports field names ${targets.join(' or ')}, which the commit does not hold` }
   }
@@ -240,7 +245,7 @@ export function importRules(source) {
     return c
   }
 
-  function viaPaths(c, spec) {
+  function viaPaths(c, spec, from) {
     if (!c?.paths) return null
     const keys = Object.keys(c.paths.entries)
     let key = keys.find(k => k === spec)
@@ -257,7 +262,7 @@ export function importRules(source) {
     if (key === undefined) return null
     const base = c.baseUrl ?? c.paths.dir
     const targets = [c.paths.entries[key]].flat().filter(t => typeof t === 'string').map(t => join(base, t.replace('*', star)))
-    for (const t of targets) { const hit = exists(t); if (hit) return { path: hit } }
+    for (const t of targets) { const hit = exists(t, from); if (hit) return { path: hit } }
     /* A target in a folder the commit holds is a file the code expects there. One elsewhere, such as node_modules, is an outside package. */
     return targets.length && dirs.has(dirOf(targets[0])) ? { path: targets[0], missing: true } : null
   }
@@ -265,17 +270,17 @@ export function importRules(source) {
   /* What a bare import names: { path } for a repo path, { missing } with the reason when the repository's own rules
      name code the commit does not hold, { library } for a # import whose target is an outside package, or null for an
      outside package. */
-  function resolve(from, spec) {
-    if (spec.startsWith('#')) return viaImportsField(from, spec)
+  function resolve(from, spec, isRequire = false) {
+    if (spec.startsWith('#')) return viaImportsField(from, spec, isRequire)
     const c = governing(from)
-    const p = viaPaths(c, spec)
+    const p = viaPaths(c, spec, from)
     if (p) return p.path ? { path: p.path } : null
-    if (c?.baseUrl) { const hit = exists(join(c.baseUrl, spec)); if (hit) return { path: hit } }
+    if (c?.baseUrl) { const hit = exists(join(c.baseUrl, spec), from); if (hit) return { path: hit } }
     const parts = spec.split('/')
     const name = spec.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0]
     const m = member(name, from)
     if (!m) return null
-    const e = packageEntry(m, spec.slice(name.length))
+    const e = packageEntry(m, spec.slice(name.length), from, isRequire)
     if (e.reason) return { missing: `${spec}: ${e.reason}` }
     return { path: e.path ?? join(m.dir, spec.slice(name.length) || 'index') }
   }
@@ -296,7 +301,7 @@ export function importRules(source) {
     for (let i = 0; i < parts.length; i++) {
       const part = parts[i]
       const lastPart = i === parts.length - 1
-      if (part === '**') return bases.map(b => (b ? `${b}/` : ''))
+      if (part === '**') return bases.filter(b => dirs.has(b)).map(b => (b ? `${b}/` : ''))
       if (!/[*?]/.test(part)) {
         bases = bases.map(b => (b ? `${b}/${part}` : part))
         continue
@@ -312,16 +317,13 @@ export function importRules(source) {
 }
 
 /* The targets an exports field gives a subpath, in the order Node would try them. null when the package does not export it. */
-/* The export conditions an import from TypeScript source matches, as TypeScript's bundler resolution and Node's ESM loader do. */
-const ACTIVE_CONDITIONS = ['types', 'import', 'node', 'default']
-
-function exportTargets(exp, sub) {
+function exportTargets(exp, sub, conditions) {
   const map = typeof exp === 'string' || Array.isArray(exp) || !Object.keys(exp).some(k => k.startsWith('.')) ? { '.': exp } : exp
-  return conditionalTargets(map, sub)
+  return conditionalTargets(map, sub, conditions)
 }
 
 /* The targets a map of subpaths or import names, as in exports or imports, gives a key, matching * patterns. */
-function conditionalTargets(map, sub) {
+function conditionalTargets(map, sub, conditions) {
   let value = map[sub]
   let star = null
   if (value === undefined) {
@@ -335,12 +337,14 @@ function conditionalTargets(map, sub) {
   }
   if (value === undefined) return null
   const out = []
-  ;(function collect(v) {
-    if (typeof v === 'string') out.push(star === null ? v : v.replaceAll('*', star))
-    else if (Array.isArray(v)) v.forEach(collect)
-    else if (v && typeof v === 'object') for (const [condition, target] of Object.entries(v)) if (ACTIVE_CONDITIONS.includes(condition)) collect(target)
-  })(value)
-  return out
+  for (const pass of conditions) {
+    ;(function collect(v) {
+      if (typeof v === 'string') out.push(star === null ? v : v.replaceAll('*', star))
+      else if (Array.isArray(v)) v.forEach(collect)
+      else if (v && typeof v === 'object') for (const [condition, target] of Object.entries(v)) if (pass.includes(condition)) collect(target)
+    })(value)
+  }
+  return [...new Set(out)]
 }
 
 /* The packages list of a pnpm-workspace.yaml, in block or flow style. */

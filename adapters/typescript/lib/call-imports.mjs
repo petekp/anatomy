@@ -64,5 +64,5 @@ function requireCall(call, arg, { K, ctx, ev, unseen, literal, addImport }) {
     node = parent
   }
   const evidence = items.length ? items.map(i => ({ item: i, ...ev(node, i === '*' ? [spec] : [i]) })) : [ev(node, [spec])]
-  addImport(spec, items, { evidence }, node)
+  addImport(spec, items, { evidence, require: true }, node)
 }
