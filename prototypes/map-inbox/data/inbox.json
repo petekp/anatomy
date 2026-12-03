@@ -27744,6 +27744,11 @@
     {
      "path": "core/remote/herdr-app.ts",
      "line": 238,
+     "text": "."
+    },
+    {
+     "path": "core/remote/herdr-app.ts",
+     "line": 238,
      "text": "files.move(path, taken)"
     }
    ]
@@ -41235,7 +41240,7 @@
     {
      "path": "codex/src/data-dir.ts",
      "line": 15,
-     "text": "plugins"
+     "text": "m"
     },
     {
      "path": "codex/src/update-main.ts",
@@ -41763,7 +41768,7 @@
     {
      "path": "codex/src/update.ts",
      "line": 221,
-     "text": "rm(p, { force: true })"
+     "text": "p"
     },
     {
      "path": "codex/src/update.ts",
@@ -41867,12 +41872,12 @@
     {
      "path": "codex/src/viewers.ts",
      "line": 51,
-     "text": "process.pid"
+     "text": "."
     },
     {
      "path": "codex/src/viewers.ts",
-     "line": 52,
-     "text": "writeFile(tmp, JSON.stringify({ writtenAt: Math.max(now(), saved.writtenAt + 1), leases }))"
+     "line": 53,
+     "text": "rename(tmp, path)"
     },
     {
      "path": "codex/src/viewers.ts",
@@ -46941,7 +46946,7 @@
     {
      "path": "core/remote/herdr-app.ts",
      "line": 244,
-     "text": "files.read(taken)"
+     "text": "."
     }
    ]
   },
@@ -46999,6 +47004,11 @@
      "path": "core/remote/herdr-app.ts",
      "line": 230,
      "text": "name"
+    },
+    {
+     "path": "core/remote/herdr-app.ts",
+     "line": 238,
+     "text": "."
     },
     {
      "path": "core/remote/herdr-app.ts",
@@ -48940,7 +48950,7 @@
     {
      "path": "core/runtime/history-store.ts",
      "line": 123,
-     "text": "commondir"
+     "text": "."
     },
     {
      "path": "core/runtime/history-store.ts",
@@ -98027,7 +98037,7 @@
     {
      "path": "hooks/register.tsx",
      "line": 118,
-     "text": "$.fs.list(p)"
+     "text": "p"
     },
     {
      "path": "hooks/register.tsx",
@@ -98059,7 +98069,7 @@
     {
      "path": "hooks/register.tsx",
      "line": 118,
-     "text": "$.fs.write(p, text)"
+     "text": "p"
     }
    ]
   },
@@ -100363,6 +100373,11 @@
     {
      "path": "core/remote/herdr-app.ts",
      "line": 238,
+     "text": "."
+    },
+    {
+     "path": "core/remote/herdr-app.ts",
+     "line": 238,
      "text": "files.move(path, taken)"
     },
     {
@@ -101464,7 +101479,7 @@
     {
      "path": "omp/src/host-sessions.ts",
      "line": 72,
-     "text": "rm(p, { force: true })"
+     "text": "p"
     }
    ]
   },
@@ -108599,7 +108614,7 @@
   "tool": "tools/anatomy/anatomy.mjs",
   "adapter": {
    "name": "typescript",
-   "version": "0.2.0",
+   "version": "0.6.4",
    "tools": {
     "typescript": "7.0.2"
    }
@@ -109134,13 +109149,7 @@
     "kind": "value-not-fixed",
     "path": "codex/src/server-main.ts",
     "line": 76,
-    "detail": "import file://<(await devBuild(dir))?.server>?v=<mtimeMs>"
-   },
-   {
-    "kind": "value-not-fixed",
-    "path": "codex/src/server-main.ts",
-    "line": 76,
-    "detail": "import file://<dirname(installed codex/plugin)>/<version>/dist/server-handler.mjs?v=<mtimeMs>"
+    "detail": "import file://<(await devBuild(dir))?.server>?v=<mtimeMs> or file://<dirname(installed codex/plugin)>/<version>/dist/server-handler.mjs?v=<mtimeMs>"
    },
    {
     "kind": "value-not-fixed",
