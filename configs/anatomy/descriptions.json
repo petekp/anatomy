@@ -42,7 +42,7 @@
     "adapters/typescript/lib/import-target.mjs": "Resolves an import's module name to a file in scope, a system or an outside library, or records in unseen why it names nothing the adapter can read.",
     "adapters/typescript/lib/jsonc.mjs": "Reads JSON with comments and trailing commas, as tsconfig.json allows.",
     "adapters/typescript/lib/links.mjs": "Finds links the code shows without an import: shared paths, tool calls, hook events, event streams, subcommands and build entry files.",
-    "adapters/typescript/lib/node-file-calls.mjs": "The names of Node's file system functions that read and that write.",
+    "adapters/typescript/lib/node-file-calls.mjs": "Node's fs and child_process functions, and what a file calls them.",
     "adapters/typescript/lib/read-commit.mjs": "Reads one commit with the TypeScript compiler and returns its adapter document.",
     "adapters/typescript/lib/resolve.mjs": "Works out the text an expression builds, such as a path or a program name, writing each part the code does not fix as <name>.",
     "adapters/typescript/lib/scan.mjs": "Parses each file in scope and records its imports, its exports with their types, and its calls to programs, files and other outside systems.",

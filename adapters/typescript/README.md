@@ -42,7 +42,7 @@ Every link has a `via`:
 | `import`, `type import`, `reexport` | an import or export statement, `import x = require(…)`, or a CommonJS `require(…)` call | no |
 | `generated` | an import of a generated file, sent to the part that declares the name | no |
 | `dynamic import` | `import(x)`, with `x` a literal, or a URL that names a bundle a build script writes | for a bundle |
-| `file api` | a call to Node's or Bun's file functions | no |
+| `file api` | a call to Node's or Bun's file functions, whether the file imports or requires the module | no |
 | `host api` | a call on the engine's global | no |
 | `program` | a program started with an argument list | when `programVariables` names it, or a shell runs it as `$0` |
 | `injected fs path` | a path passed to a file operation on an object or function the file was given, such as `files.write(path, text)` | yes |
@@ -60,7 +60,7 @@ Two paths are the same place for `shared path` when their first parts name the s
 
 `lib/links.mjs` holds the rules that link files without an import. It writes a line for each side of a rule in `evidence`. When the tool-call, hook, event-stream or subcommand rule finds a possible link it cannot confirm, it writes a `link-not-confirmed` entry in `unseen`.
 
-A path the code builds from values it does not fix is written with each unknown part as `<name>`. A path with no fixed part at all goes in `unseen` as `value-not-fixed`, once for each statement. So do a program named by a variable that `programVariables` does not name, a program that a `child_process` function, imported by name or as the module, is given as any other expression the code does not fix, such as `argv[0]` in `execFileSync(argv[0], args)`, a dynamic import or a `require` of a name the adapter cannot resolve, and a tool summary built from unknown names.
+A path the code builds from values it does not fix is written with each unknown part as `<name>`. A path with no fixed part at all goes in `unseen` as `value-not-fixed`, once for each statement. So do a program named by a variable that `programVariables` does not name, a program that a `child_process` function, imported or required by name or as the module, is given as any other expression the code does not fix, such as `argv[0]` in `execFileSync(argv[0], args)`, a dynamic import or a `require` of a name the adapter cannot resolve, and a tool summary built from unknown names.
 
 ## How imports resolve
 
@@ -70,6 +70,7 @@ A config with `aliases` resolves names through them. Without `aliases`, `lib/imp
 - An import is tried against that tsconfig's `paths`, then its `baseUrl`, then the workspace's packages. A name that matches none of them is an outside library. A library a system's `imports` names links to that system. Any other library draws no link.
 - Workspace packages come from `workspaces` in any `package.json` and from any `pnpm-workspace.yaml`. An import of a package's subpath follows its `exports`, including `*` patterns. Only the `types`, `import`, `node` and `default` conditions count, and the first target Git holds wins. A package with no `exports` uses `types`, `module`, `main` or `index`.
 - An import that names an output file also tries its sources and declaration files, as TypeScript does: `.ts`, `.tsx` and `.d.ts` for `.js`, `.mts` and `.d.mts` for `.mjs`, `.cts` and `.d.cts` for `.cjs`, and `.tsx` for `.jsx`.
+- An import from a JavaScript file tries declaration files last, because Node loads the JavaScript file a declaration file describes. So `require('./config')` goes to `config/index.js` when the folder also holds `index.d.ts`. An import from a TypeScript file goes to `index.d.ts`, as TypeScript resolves it.
 - A workspace package's `exports`, or its `types`, `module` or `main`, can name build output that Git does not hold, such as `dist/index.mjs`. Then the import goes to the file the output is built from, when the package shows it. The adapter tries the package's `source` field and its `types` field when Git holds that file. Then it tries the same path under `src/` with a source extension, and `src/index` for the package's root. When none of them exists, the import goes in `unseen` as `target-not-found`, and `detail` names the output the commit does not hold.
 - An import that starts with `#` follows the `imports` field of the nearest `package.json` above the importing file, with the same conditions as `exports`. A target that names a package resolves as an import of that package.
 - A `paths` target that Git does not hold leaves the import unresolved if its folder exists in the repository. Otherwise the name is tried as a package.

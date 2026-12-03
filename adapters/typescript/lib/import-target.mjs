@@ -1,7 +1,7 @@
 // Resolves the module name an import statement gives to what it names: a file in scope, a system, an outside library,
 // or an unseen entry that says why it names nothing the adapter can read.
 
-import { candidatesOf } from './import-rules.mjs'
+import { candidatesFrom } from './import-rules.mjs'
 
 /* A config's aliases name paths in the repo: a workspace package's name, or a path alias. A key that ends in "/" stands for
    every path under it. A config with no aliases follows the repo's own rules instead: the paths and baseUrl of the tsconfig
@@ -39,7 +39,7 @@ function resolvePath(ctx, from, base, path, spec, lineAt) {
     if (part === '..') base.pop()
     else base.push(part)
   }
-  const candidates = candidatesOf(base.join('/'))
+  const candidates = candidatesFrom(from, base.join('/'))
   for (const c of candidates) {
     if (ctx.inScope.has(c)) return { kind: 'file', path: c }
     if (ctx.config.generated?.[c]) return { kind: 'file', path: c }

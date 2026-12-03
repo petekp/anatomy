@@ -31,6 +31,8 @@ export function commonJsExports({ K, checker, statements, declared }) {
     const left = n.kind === K.BinaryExpression && (n.operatorToken.kind === K.BarBarToken || n.operatorToken.kind === K.QuestionQuestionToken) ? n.left : n
     return holds.get(holder(left))
   }
+  /* Names set on a value the file declares before module.exports takes it, as f.x = 1 before module.exports = f. */
+  const setBefore = new Map()
   const fresh = entries => objects.push(new Map(entries.map(e => [e.name, e]))) - 1
 
   for (const st of statements) {
@@ -53,14 +55,23 @@ export function commonJsExports({ K, checker, statements, declared }) {
     const heldObject = objectOf(value)
     const followable = heldObject !== undefined || value.kind === K.ObjectLiteralExpression
     if (!targets.length && !(declaredName && followable)) return
-    const id = heldObject ?? fresh(value.kind === K.ObjectLiteralExpression ? objectKeys(value) : [defaultEntry(value)])
+    const id = heldObject ?? fresh(value.kind === K.ObjectLiteralExpression ? objectKeys(value) : [defaultEntry(value), ...(setBefore.get(value.text)?.values() ?? [])])
     if (declaredName) holds.set(declaredName, id)
     if (value.kind === K.Identifier && heldObject === undefined && declared.has(value.text)) holds.set(value.text, id)
     for (const t of targets) {
       const key = holder(t)
       if (key !== null && (key === 'module.exports' || t.kind === K.Identifier)) holds.set(key, id)
-      else if (t.kind === K.PropertyAccessExpression && holds.has(holder(t.expression))) objects[holds.get(holder(t.expression))].set(t.name.text, { name: t.name.text, kind: kindOf(value), node: t.name, value: true })
+      else if (t.kind === K.PropertyAccessExpression && holds.has(holder(t.expression))) objects[holds.get(holder(t.expression))].set(t.name.text, entryFor(t, value))
+      else if (t.kind === K.PropertyAccessExpression && declared.has(holder(t.expression))) {
+        const name = holder(t.expression)
+        if (!setBefore.has(name)) setBefore.set(name, new Map())
+        setBefore.get(name).set(t.name.text, entryFor(t, value))
+      }
     }
+  }
+
+  function entryFor(target, value) {
+    return { name: target.name.text, kind: kindOf(value), node: target.name, value: true }
   }
 
   function defaultEntry(value) {

@@ -16,6 +16,15 @@ const SOURCE_FOR_OUTPUT = [['.js', ['.ts', '.tsx', '.d.ts']], ['.mjs', ['.mts', 
 /* The extensions a build writes, longest first, so a path's stem can be tried with the source extensions. */
 const OUTPUT_EXTENSIONS = ['.d.mts', '.d.cts', '.d.ts', '.mjs', '.cjs', '.jsx', '.js']
 
+const JAVASCRIPT_FILE = /\.[cm]?jsx?$/
+const DECLARATION_FILE = /\.d\.[cm]?ts$/
+/** The candidates for an import from one file. Node runs a JavaScript file's imports, and it loads the JavaScript file a
+    declaration file describes, so a JavaScript file tries declaration files last. */
+export function candidatesFrom(from, raw) {
+  const all = candidatesOf(raw)
+  return JAVASCRIPT_FILE.test(from) ? [...all.filter(c => !DECLARATION_FILE.test(c)), ...all.filter(c => DECLARATION_FILE.test(c))] : all
+}
+
 export function candidatesOf(raw) {
   const out = [raw]
   for (const [js, ts] of SOURCE_FOR_OUTPUT) if (raw.endsWith(js)) out.push(...ts.map(ext => raw.slice(0, -js.length) + ext))
