@@ -10,8 +10,12 @@ export function importCall(call, helpers) {
     if (literal(args[0]) !== null) addImport(literal(args[0]), [], { dynamic: true }, call)
     else if (args[0]) dynamicImport(args[0], call, helpers)
   }
-  const isRequire = call.expression.kind === K.Identifier && call.expression.text === 'require' && args.length === 1
-  if (isRequire && !declaredInFile(call.expression, helpers.ctx.checker)) requireCall(call, args[0], helpers)
+  if (isRequireCall(call, K, helpers.ctx.checker)) requireCall(call, args[0], helpers)
+}
+
+/** Whether a call is CommonJS require(x): a call of require, with one argument, where the file does not declare require. */
+export function isRequireCall(call, K, checker) {
+  return call.expression.kind === K.Identifier && call.expression.text === 'require' && [...call.arguments].length === 1 && !declaredInFile(call.expression, checker)
 }
 
 function declaredInFile(id, checker) {

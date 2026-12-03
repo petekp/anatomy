@@ -17,18 +17,26 @@ The package no longer carries a stray copy of TypeScript, so it is about 30 MB s
 - A wrong value in `adapter.settings`, such as `"extensions": "ts"`, now stops `build` with one line that names the field. `check` shows that line under its failed adapter run. Before, both printed a stack trace, and `build` ended with "Command failed".
 - `anatomy build` now lists each feature step that no link backs, as `<feature id>: <from> > <to>`, under its summary line, as the skill says it does.
 - `anatomy check` with a `--data` file that does not exist now exits with 2, the code for a usage error, as `check --help` says. A failed check still exits with 1. `highlight`, `serve` and `export` also exit with 2 for a missing data file, config folder or repository, and each `--help` states its exit codes.
+- `anatomy check` now accepts a `require` of a folder, such as `require('./config')` for `config/index.js`. Before, it failed on such a link with "no evidence text names an item, the target file, a name the target is imported by, or the system", so `check` failed on a CommonJS package such as winston.
+- An import or `require` from a JavaScript file now links to the JavaScript file when a declaration file sits beside it. `require('./config')` links to `config/index.js`, not `config/index.d.ts`.
+- Node's file functions now draw a `file api` link when the file requires `fs`, as in `const fs = require('fs')` and then `fs.readFileSync(path)`. Before, that call drew an inferred `injected fs path` link, and `const { readFileSync } = require('fs')` drew none. `import fs from 'node:fs'` now draws `file api` too.
+- A `child_process` function taken with `require` and given a program the code does not fix, as in `execFileSync(process.argv[0], args)`, now writes a `value-not-fixed` entry in `unseen`, as an imported one does.
+- A CommonJS file now lists a name set on a function before `module.exports` takes the function. `function f() {}`, `f.x = 1` and then `module.exports = f` lists `default` and `x`.
 
 ### Update
 
 ```
 npx --yes @petepetrash/anatomy@latest build
+npx --yes @petepetrash/anatomy@latest check
 ```
 
-The config and data formats are unchanged: `anatomy.codebase/0.4` and `anatomy.adapter/0.2`.
+Build the data again before you check it, because the fixes change links and exports. The config and data formats are unchanged: `anatomy.codebase/0.4` and `anatomy.adapter/0.2`.
 
 ### Under the hood
 
+- The TypeScript adapter is at version 0.6.1.
 - `package.json` `files` excludes any `node_modules` folder.
+- `npm run test-repos` also runs winston, a CommonJS package whose `lib/` files require a folder that holds both `index.js` and `index.d.ts`.
 - `npm run test-repos` now fails when the packed file list holds a path under `node_modules/` or a file Git does not track, and names the paths.
 
 ## 0.2.0

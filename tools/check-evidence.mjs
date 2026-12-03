@@ -9,6 +9,8 @@ import { splitLines } from './check-git.mjs'
 const SEP = '\x00'
 const evidenceKey = x => [x.path, String(x.line).padStart(9, '0'), x.text].join(SEP)
 const stemOf = path => path.split('/').pop().replace(/\.[^.]*$/, '').replace(/\.d$/, '')
+/* The names a path in an import gives a file: its stem, and for an index file its folder's name, as ./config names config/index.js. */
+const fileNames = path => (stemOf(path) === 'index' ? [stemOf(path), path.split('/').at(-2)] : [stemOf(path)])
 const CONFIG_FILE = /(^|\/)(tsconfig|jsconfig)[^/]*\.json$/
 const CODE_EXTENSION = /\.d\.[cm]?ts$|\.[cm]?[jt]sx?$/
 /* Repository paths: "" is the root, and join drops the ./ a target starts with. */
@@ -26,7 +28,7 @@ export function checkEvidence({ links, label, commit, git, systems, report, outc
     if (firstUnsorted(e.evidence, evidenceKey) >= 0) failures.push(name + ': evidence is not sorted by path, line and text, or repeats a line')
     if (e.kind !== 'event' && !e.evidence.some(x => x.path === e.from || x.path === e.to)) failures.push(name + ': no evidence line is in either end')
     const system = systems?.get(isSystem(e.to) ? e.to : e.from)
-    const names = [...e.items, ...(isSystem(e.to) ? [] : [stemOf(e.to), ...moduleNames.ofFile(e.from, e.to)]), ...(system ? [...system.imports.map(x => x.replace(/\*$/, '')), ...system.programs, ...moduleNames.ofLibrary(e.from, system.imports)] : [])].filter(Boolean)
+    const names = [...e.items, ...(isSystem(e.to) ? [] : [...fileNames(e.to), ...moduleNames.ofFile(e.from, e.to)]), ...(system ? [...system.imports.map(x => x.replace(/\*$/, '')), ...system.programs, ...moduleNames.ofLibrary(e.from, system.imports)] : [])].filter(Boolean)
     if (!e.evidence.some(x => names.some(nm => x.text.includes(nm) || nm.includes(x.text.replace(/^['"]|['"]$/g, ''))))) failures.push(name + ': no evidence text names an item, the target file, a name the target is imported by, or the system')
     for (const x of e.evidence) {
       lines++

@@ -5,15 +5,13 @@
 import { importCall } from './call-imports.mjs'
 import { commonJsExports } from './commonjs-exports.mjs'
 import { resolveImport } from './import-target.mjs'
-import { FS_READS, FS_WRITES } from './node-file-calls.mjs'
+import { FS_READS, FS_WRITES, nodeModuleNames } from './node-file-calls.mjs'
 import { evidenceIn, lineIndex, lineWith, skipTrivia } from './evidence.mjs'
 import { typeText } from './type-text.mjs'
 import { display, holesIn, isConstant, looksLikePath, makeResolver } from './resolve.mjs'
 
 const VIRTUAL_ROOT = '/anatomy-virtual/repo'
 const CONFIG_NAME = `${VIRTUAL_ROOT}/anatomy.tsconfig.json`
-const FS_MODULES = new Set(['fs', 'fs/promises', 'node:fs', 'node:fs/promises'])
-const PROCESS_MODULES = new Set(['child_process', 'node:child_process'])
 /* child_process functions that take a shell command line, whose first word is the program. */
 const SHELL_CALLS = new Set(['exec', 'execSync'])
 const PROCESS_CALLS = new Set(['spawn', 'spawnSync', 'execFile', 'execFileSync', 'exec', 'execSync', 'run'])
@@ -148,10 +146,7 @@ function scanFile(ctx, file, sf) {
   const itemEvidence = (node, items, spec) => (items.length ? items.map(i => ({ item: i, ...ev(node, i === 'default' ? [spec] : i === '*' ? ['*', spec] : [i, spec]) })) : [ev(node, [spec])])
   const has = (n, kind) => !!n.modifiers && [...n.modifiers].some(m => m.kind === kind)
   const isExported = n => has(n, K.ExportKeyword)
-  const fsNames = new Map()
-  const fsNamespaces = new Set()
-  const processNames = new Set()
-  const processNamespaces = new Set()
+  const { bindModule, bindFunction, bindRequires, fsFunction, isProcessFunction } = nodeModuleNames()
   const localKinds = new Map()
 
   /* ---------- imports ---------- */
@@ -168,19 +163,17 @@ function scanFile(ctx, file, sf) {
       const items = []
       let allTypes = !!clause && !!clause.isTypeOnly
       if (clause) {
-        if (clause.name) { items.push('default'); allTypes = allTypes || false; if (PROCESS_MODULES.has(spec)) processNamespaces.add(clause.name.text) }
+        if (clause.name) { items.push('default'); allTypes = allTypes || false; bindModule(spec, clause.name.text) }
         const nb = clause.namedBindings
         if (nb && nb.kind === K.NamespaceImport) {
           items.push('*')
-          if (FS_MODULES.has(spec)) fsNamespaces.add(nb.name.text)
-          if (PROCESS_MODULES.has(spec)) processNamespaces.add(nb.name.text)
+          bindModule(spec, nb.name.text)
         } else if (nb && nb.kind === K.NamedImports) {
           const els = [...nb.elements]
           for (const el of els) {
             const imported = (el.propertyName ?? el.name).text
             items.push(imported)
-            if (FS_MODULES.has(spec)) fsNames.set(el.name.text, imported)
-            if (PROCESS_MODULES.has(spec)) processNames.add(el.name.text)
+            bindFunction(spec, el.name.text, imported)
           }
           if (!clause.isTypeOnly && !clause.name && els.length) allTypes = els.every(el => el.isTypeOnly)
         }
@@ -188,6 +181,7 @@ function scanFile(ctx, file, sf) {
       addImport(spec, items, { typeOnly: allTypes }, st)
     } else if (st.kind === K.ImportEqualsDeclaration && st.moduleReference.kind === K.ExternalModuleReference && literal(st.moduleReference.expression) !== null) {
       const spec = literal(st.moduleReference.expression)
+      bindModule(spec, st.name.text)
       addImport(spec, ['*'], { typeOnly: !!st.isTypeOnly, evidence: [ev(st, [spec])] }, st)
     } else if (st.kind === K.ExportDeclaration && st.moduleSpecifier) {
       const spec = st.moduleSpecifier.text
@@ -468,7 +462,7 @@ function scanFile(ctx, file, sf) {
         const last = callee.split('.').pop()
         let handled = false
         // Node's file system, imported by name or as a namespace.
-        const fsOp = fsNames.get(callee) ?? (callee.includes('.') && fsNamespaces.has(callee.split('.')[0]) ? last : null)
+        const fsOp = fsFunction(callee)
         if (fsOp && (FS_READS.has(fsOp) || FS_WRITES.has(fsOp))) { fileOp(FS_READS.has(fsOp) ? 'read' : 'write', args[0], 'file api', fsOp, n); handled = true }
         // Bun's file API.
         if (callee === 'Bun.file') { fileOp('read', args[0], 'file api', 'file', n); handled = true }
@@ -493,7 +487,7 @@ function scanFile(ctx, file, sf) {
         if (PROCESS_CALLS.has(last) || callee === 'Bun.spawn') {
           handled = true
           const a0 = args[0]
-          const fromChildProcess = processNames.has(callee) || (callee.split('.').length === 2 && processNamespaces.has(callee.split('.')[0]))
+          const fromChildProcess = isProcessFunction(callee)
           if (a0 && a0.kind === K.ArrayLiteralExpression) addProgram(programCall(a0))
           else if (a0 && literal(a0) !== null && args[1] && args[1].kind === K.ArrayLiteralExpression) {
             const name = literal(a0)
@@ -561,6 +555,7 @@ function scanFile(ctx, file, sf) {
     if (typeNode) out.typedValues.push(...new Set(flat(src(typeNode)).match(/\b[A-Z]\w*\b/g) ?? []))
     n.forEachChild(visit)
   }
+  bindRequires(sf, K, checker)
   sf.forEachChild(visit)
   /* A declaration file with no top-level import or export is a script, not a module. Its declarations are global,
      so no file imports it. */

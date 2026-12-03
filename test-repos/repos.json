@@ -290,6 +290,47 @@
           }
         ]
       }
+    },
+    {
+      "name": "winston",
+      "url": "https://github.com/winstonjs/winston",
+      "commit": "ff0b79de8562bb322c390fbc82fe71c11f373428",
+      "shape": "Plain JavaScript in CommonJS. lib/ files require the folder lib/winston/config/, which holds both index.js and index.d.ts.",
+      "expect": "pass",
+      "pass": {
+        "minFiles": 20,
+        "links": [
+          {
+            "from": "lib/winston/logger.js",
+            "to": "lib/winston/config/index.js",
+            "shows": "require('./config'), a folder whose index.js sits beside index.d.ts"
+          },
+          {
+            "from": "lib/winston/create-logger.js",
+            "to": "lib/winston/config/index.js",
+            "shows": "require('./config'), a folder whose index.js sits beside index.d.ts"
+          },
+          {
+            "from": "lib/winston.js",
+            "to": "lib/winston/config/index.js",
+            "shows": "exports.config = require('./winston/config')"
+          }
+        ],
+        "noLinks": [
+          {
+            "from": "lib/winston/logger.js",
+            "to": "lib/winston/config/index.d.ts",
+            "shows": "require('./config') from JavaScript, which Node loads from index.js"
+          }
+        ],
+        "exports": [
+          {
+            "file": "lib/winston/config/index.js",
+            "names": ["addColors", "cli", "npm", "syslog"],
+            "shows": "exports.<name> = …, statements at the top level of the file"
+          }
+        ]
+      }
     }
   ]
 }
