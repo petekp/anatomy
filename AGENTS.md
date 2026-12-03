@@ -43,4 +43,5 @@ For a change to the Map page, [its README](prototypes/map-inbox/README.md) descr
 - A push to `main` deploys anatomy.pete.design, through Vercel and `vercel.json`. Work on a branch and open a pull request.
 - Change the docs with the behavior. A field goes in the schema and in [docs/format.md](docs/format.md) or a page it links to, [docs/codebase-document.md](docs/codebase-document.md) or [docs/links.md](docs/links.md). Any change to the fields raises the schema version. A rule of the adapter contract goes in [docs/adapter.md](docs/adapter.md), and an adapter's rule or setting goes in its README.
 - An adapter writes the same bytes for the same inputs. [The adapter contract](docs/adapter.md#same-inputs-same-bytes) lists what that rules out, and `anatomy check` tests it.
+- Change `VERSION` in `adapters/typescript/lib/read-commit.mjs` whenever a change to the adapter can change its output. The adapter writes it into every document, so the version tells a reader which adapter built the data.
 - The maintainer sets the version in `package.json` and publishes to npm.
