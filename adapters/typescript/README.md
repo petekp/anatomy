@@ -59,9 +59,9 @@ Every link has a `via`:
 | `import`, `type import`, `reexport` | an import or export statement, `import x = require(…)`, or a CommonJS `require(…)` call | no |
 | `generated` | an import of a generated file, sent to the part that declares the name | no |
 | `dynamic import` | `import(x)`, with `x` a literal, or a URL that names a bundle a build script writes | for a bundle |
-| `file api` | a call to Node's or Bun's file functions, whether the file imports or requires the module | no |
+| `file api` | a call to Node's or Bun's file functions, however the file names the module, as [Node's modules](#nodes-modules) says | no |
 | `host api` | a call on the engine's global | no |
-| `program` | a program started with an argument list | when `programVariables` names it, or a shell runs it as `$0` |
+| `program` | a program started with an argument list, as in `spawn('gh', ['pr', 'view'])` or `Bun.spawn(['gh', 'pr', 'view'])`. A shell (`sh`, `bash` or `zsh`) given `-c` and a script that runs `$0` reaches the program after the script, as in `spawn('sh', ['-c', '"$0" pr view', 'gh'])` | when `programVariables` names it, or a shell runs it as `$0` |
 | `injected fs path` | a path passed to a file operation on an object or function the file was given, such as `files.write(path, text)` | yes |
 | `file helper` | a path passed to a function from another file in scope that is named for a file operation, such as `readState(folder)` | yes |
 | `shared path` | a file that reads a path another file writes | yes |
@@ -77,7 +77,13 @@ Two paths are the same place for `shared path` when their first parts name the s
 
 `lib/links.mjs` holds the rules that link files without an import. It writes a line for each side of a rule in `evidence`. When the tool-call, hook, event-stream or subcommand rule finds a possible link it cannot confirm, it writes a `link-not-confirmed` entry in `unseen`.
 
-A path the code builds from values it does not fix is written with each unknown part as `<name>`. A path with no fixed part at all goes in `unseen` as `value-not-fixed`, once for each statement. So do a program named by a variable that `programVariables` does not name, a program that a `child_process` function, imported or required by name or as the module, is given as any other expression the code does not fix, such as `argv[0]` in `execFileSync(argv[0], args)`, a dynamic import or a `require` of a name the adapter cannot resolve, and a tool summary built from unknown names. A path with no fixed part still draws its link to the files store, with the path written as `<name>`. A program or name with no fixed part draws no link.
+A path the code builds from values it does not fix is written with each unknown part as `<name>`. An unknown part can stand for several folders, so a `..` after it stays in the path: `join(dir, '..', 'x.json')` is `<dir>/../x.json`. A path with no fixed part at all goes in `unseen` as `value-not-fixed`, once for each statement. So do a program named by a variable that `programVariables` does not name, a program that a `child_process` function is given as any other expression the code does not fix, such as `argv[0]` in `execFileSync(argv[0], args)`, and a tool summary built from unknown names. A dynamic import or a `require` of a name the adapter cannot resolve gives one entry, which names each value the name can take. A path with no fixed part still draws its link to the files store, with the path written as `<name>`. A program or name with no fixed part draws no link.
+
+### Node's modules
+
+The adapter follows Node's `fs`, `fs/promises`, `child_process`, `path`, `url` and `os` modules, with or without `node:`, however the file names them. It can import the module whole, as in `import path from 'node:path'` or `import * as path from 'node:path'`, or take a function, as in `import { join } from 'node:path'`. It can use `import path = require('path')`, `const path = require('path')` or `const { join } = require('path')`, or call `require('fs').readFileSync(…)` inline. `fs.promises`, `require('fs').promises` and `import { promises } from 'node:fs'` hold the same functions as `fs`.
+
+The adapter works out the paths that `join`, `resolve`, `dirname` and `basename` from `path`, `fileURLToPath` and `pathToFileURL` from `url`, and `homedir` and `tmpdir` from `os` give. It joins the parts given to `resolve` as `join` does, and writes the home folder as `~`. `new URL(path, base)` reads the path from the folder `base` names, so `new URL('./worker.js', import.meta.url)` names `worker.js` beside the file. Its `.href` names the same file, as does `url.href` after `const url = new URL(…)`.
 
 ## How imports resolve
 

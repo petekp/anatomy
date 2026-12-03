@@ -10,15 +10,15 @@
   "summaryBy": "agent",
   "remote": "https://github.com/petekp/anatomy.git",
   "url": "https://github.com/petekp/anatomy",
-  "commit": "5528622a9ffeecbc8d0a6ba0f5d32dd715a8544d",
+  "commit": "7375b1971d1095465289ddeee6ad9f9166ced1c1",
   "committedOn": "2026-12-02",
-  "files": 60,
+  "files": 61,
   "notShown": [
    {
     "kind": "folder",
     "path": "prototypes/map-inbox/data",
     "files": 7,
-    "bytes": 3954919,
+    "bytes": 3955132,
     "reason": "Data that anatomy build writes",
     "reasonBy": "agent"
    },
@@ -44,7 +44,7 @@
    "title": "TypeScript adapter",
    "role": "cli",
    "path": "adapters",
-   "summary": "Reads a TypeScript or JavaScript repository at one commit with the TypeScript compiler. It writes the adapter document: files, exports, links and what it could not see. anatomy build and the checker run it as its own program, so nothing on the Map uses it.",
+   "summary": "Reads a TypeScript or JavaScript repository at one commit with the TypeScript compiler, and writes the adapter document: files, exports, links and what it could not see. It runs as its own program, so nothing on the Map uses it.",
    "summaryBy": "agent"
   },
   {
@@ -221,7 +221,7 @@
    "parent": "adapters/typescript/lib",
    "name": "build-outputs.mjs",
    "path": "adapters/typescript/lib/build-outputs.mjs",
-   "summary": "Finds which source file each bundle an esbuild script writes comes from, so a dynamic import of the bundle links to its source.",
+   "summary": "Finds the source file of each bundle an esbuild script writes, so a dynamic import of the bundle links to its source.",
    "summaryBy": "agent",
    "lines": 51,
    "language": "javascript",
@@ -243,9 +243,9 @@
    "parent": "adapters/typescript/lib",
    "name": "call-imports.mjs",
    "path": "adapters/typescript/lib/call-imports.mjs",
-   "summary": "Records the imports a call makes while the program runs: import() of a name or of a URL the code builds, and CommonJS require().",
+   "summary": "Records the imports a call makes at run time: import() of a name or of a URL the code builds, and CommonJS require().",
    "summaryBy": "agent",
-   "lines": 68,
+   "lines": 73,
    "language": "javascript",
    "exports": [
     {
@@ -261,7 +261,7 @@
    ],
    "git": {
     "lastChanged": "2026-12-02",
-    "commitsIn90Days": 4
+    "commitsIn90Days": 5
    }
   },
   {
@@ -270,7 +270,7 @@
    "parent": "adapters/typescript/lib",
    "name": "commonjs-exports.mjs",
    "path": "adapters/typescript/lib/commonjs-exports.mjs",
-   "summary": "Lists the exports of a CommonJS file: the names its top-level statements set on module.exports and exports.",
+   "summary": "Lists the names a CommonJS file's top-level statements set on module.exports and exports.",
    "summaryBy": "agent",
    "lines": 94,
    "language": "javascript",
@@ -425,7 +425,7 @@
    "parent": "adapters/typescript/lib",
    "name": "import-target.mjs",
    "path": "adapters/typescript/lib/import-target.mjs",
-   "summary": "Resolves an import's module name to a file in scope, a system or an outside library, or records in unseen why it names nothing the adapter can read.",
+   "summary": "Resolves an import's module name to a file in scope, a system or an outside library, or records in unseen why it cannot.",
    "summaryBy": "agent",
    "lines": 57,
    "language": "javascript",
@@ -511,14 +511,14 @@
    }
   },
   {
-   "id": "adapters/typescript/lib/node-file-calls.mjs",
+   "id": "adapters/typescript/lib/node-builtins.mjs",
    "kind": "file",
    "parent": "adapters/typescript/lib",
-   "name": "node-file-calls.mjs",
-   "path": "adapters/typescript/lib/node-file-calls.mjs",
-   "summary": "Node's fs and child_process functions, and what a file calls them.",
+   "name": "node-builtins.mjs",
+   "path": "adapters/typescript/lib/node-builtins.mjs",
+   "summary": "The Node module and function an expression names, however the file imports or requires it.",
    "summaryBy": "agent",
-   "lines": 48,
+   "lines": 66,
    "language": "javascript",
    "exports": [
     {
@@ -532,14 +532,41 @@
      "signature": "Set<string>"
     },
     {
-     "name": "nodeModuleNames",
+     "name": "nodeBuiltins",
      "kind": "function",
-     "signature": "() => { bindModule: (spec: any, local: any) => void; bindFunction: (spec: any, local: any, imported: any) => void; bindRequires: (sf: any, K: any, checker: any) => void; fsFunction: (callee: any) => any; isProcessFunction: (callee: any) => boolean; }"
+     "signature": "(K: any, checker: any) => { of: (expr: any, names?: any) => any; }"
     }
    ],
    "git": {
     "lastChanged": "2026-12-02",
-    "commitsIn90Days": 2
+    "commitsIn90Days": 1
+   }
+  },
+  {
+   "id": "adapters/typescript/lib/programs.mjs",
+   "kind": "file",
+   "parent": "adapters/typescript/lib",
+   "name": "programs.mjs",
+   "path": "adapters/typescript/lib/programs.mjs",
+   "summary": "The programs a file starts, including one a shell runs as $0.",
+   "summaryBy": "agent",
+   "lines": 83,
+   "language": "javascript",
+   "exports": [
+    {
+     "name": "PROCESS_CALLS",
+     "kind": "const",
+     "signature": "Set<string>"
+    },
+    {
+     "name": "programRules",
+     "kind": "function",
+     "signature": "({ K, checker, ctx, file, config, out, ev, unseen, literal, valueEvidence }: { K: any; checker: any; config: any; ctx: any; ev: any; file: any; literal: any; out: any; unseen: any; valueEvidence: any; }) => { addProgram: (p: any) => void; programCall: (argv: any) => { program: any; label: string; inferred: boolean; evidence: any; } | null; processCall: (args: any, last: any, fromChildProcess: any) => void; }"
+    }
+   ],
+   "git": {
+    "lastChanged": "2026-12-02",
+    "commitsIn90Days": 1
    }
   },
   {
@@ -556,7 +583,7 @@
     {
      "name": "VERSION",
      "kind": "const",
-     "signature": "\"0.6.3\""
+     "signature": "\"0.6.4\""
     },
     {
      "name": "inScope",
@@ -581,7 +608,7 @@
    ],
    "git": {
     "lastChanged": "2026-12-02",
-    "commitsIn90Days": 10
+    "commitsIn90Days": 11
    }
   },
   {
@@ -590,9 +617,9 @@
    "parent": "adapters/typescript/lib",
    "name": "resolve.mjs",
    "path": "adapters/typescript/lib/resolve.mjs",
-   "summary": "Works out the text an expression builds, such as a path or a program name, writing each part the code does not fix as <name>.",
+   "summary": "Works out the text an expression builds, such as a path, writing each part the code does not fix as <name>.",
    "summaryBy": "agent",
-   "lines": 396,
+   "lines": 399,
    "language": "javascript",
    "exports": [
     {
@@ -628,7 +655,7 @@
     {
      "name": "makeResolver",
      "kind": "function",
-     "signature": "({ K, checker, project, virtualRoot, inScope, entryOutputs, installedFolders }: { K: any; checker: any; entryOutputs: any; inScope: any; installedFolders: any; project: any; virtualRoot: any; }) => { resolve: (n: any, env?: Map<any, any>, depth?: number) => any; sym: (n: any) => any; declOf: (n: any) => { sym: any; node: any; file: any; } | null; text: (n: any) => any; importOf: (sf: any, name: any) => any; }"
+     "signature": "({ K, checker, project, virtualRoot, inScope, entryOutputs, installedFolders }: { K: any; checker: any; entryOutputs: any; inScope: any; installedFolders: any; project: any; virtualRoot: any; }) => { resolve: (n: any, env?: Map<any, any>, depth?: number) => any; sym: (n: any) => any; declOf: (n: any) => { sym: any; node: any; file: any; } | null; text: (n: any) => any; builtins: { of: (expr: any, names?: any) => any; }; }"
     },
     {
      "name": "repoHole",
@@ -653,7 +680,7 @@
    ],
    "git": {
     "lastChanged": "2026-12-02",
-    "commitsIn90Days": 2
+    "commitsIn90Days": 3
    }
   },
   {
@@ -662,9 +689,9 @@
    "parent": "adapters/typescript/lib",
    "name": "scan.mjs",
    "path": "adapters/typescript/lib/scan.mjs",
-   "summary": "Parses each file in scope and records its imports, its exports with their types, and its calls to programs, files and other outside systems.",
+   "summary": "Parses each file in scope and records its imports, exports with their types, and calls to files and outside systems.",
    "summaryBy": "agent",
-   "lines": 565,
+   "lines": 486,
    "language": "javascript",
    "exports": [
     {
@@ -675,7 +702,7 @@
    ],
    "git": {
     "lastChanged": "2026-12-02",
-    "commitsIn90Days": 8
+    "commitsIn90Days": 9
    }
   },
   {
@@ -1986,8 +2013,6 @@
    "summary": "What anatomy's commands read and write on this machine: config folders, documents, the Map's data and temporary folders.",
    "summaryBy": "agent",
    "resources": [
-    "/shared",
-    "/shared/base.css or /shared/marks.js or 2 more",
     "<answer?.file> or <normalize()>",
     "<args.data>",
     "<args.out>",
@@ -1998,6 +2023,11 @@
     "<dirname(documentPath)>",
     "<dirname(documentPath)>/.gitignore",
     "<dirname(f)>",
+    "<dirname(import.meta.url)>/../../../package.json",
+    "<dirname(import.meta.url)>/../../../prototypes/map-inbox/data",
+    "<dirname(import.meta.url)>/../docs/anatomy.schema.json",
+    "<dirname(import.meta.url)>/../shared",
+    "<dirname(import.meta.url)>/../shared/base.css or <dirname(import.meta.url)>/../shared/marks.js or 2 more",
     "<documentPath.slice()>-highlight.js",
     "<documentPath.slice()>.js",
     "<documentPath>",
@@ -2010,8 +2040,6 @@
     "<mkdtempSync()>",
     "<mkdtempSync()>/run-1.json",
     "<mkdtempSync()>/tmp-1",
-    "<new URL('../../../', import.meta.url)>/package.json",
-    "<new URL('../../../', import.meta.url)>/prototypes/map-inbox/data",
     "<out>",
     "<out>/data",
     "<out>/index.html",
@@ -2024,7 +2052,6 @@
     "<values.config>/data/<readJsonFile(path).name>.json or <values.repo>/.anatomy/data/<readJsonFile(path).name>.json or 2 more",
     "<values.js> or <documentPath.slice()>.js",
     "<values.repo>/.anatomy/config.json or <execFileSync('git', ['rev-parse', '--sh…>/.anatomy/config.json",
-    "docs/anatomy.schema.json",
     "shared/fade.css"
    ],
    "pathNames": [
@@ -2058,11 +2085,11 @@
       "<dirname(documentPath)>",
       "<dirname(documentPath)>/.gitignore",
       "<dirname(f)>",
+      "<dirname(import.meta.url)>/../../../prototypes/map-inbox/data",
       "<documentPath.slice()>-highlight.js",
       "<documentPath.slice()>.js",
       "<documentPath>",
       "<f>",
-      "<new URL('../../../', import.meta.url)>/prototypes/map-inbox/data",
       "<out>/data",
       "<values.config>/data/<readJsonFile(path).name>.json or <values.repo>/.anatomy/data/<readJsonFile(path).name>.json or 2 more"
      ]
@@ -2071,9 +2098,9 @@
      "name": "The Map's page files",
      "by": "agent",
      "paths": [
-      "/shared",
-      "/shared/base.css or /shared/marks.js or 2 more",
       "<answer?.file> or <normalize()>",
+      "<dirname(import.meta.url)>/../shared",
+      "<dirname(import.meta.url)>/../shared/base.css or <dirname(import.meta.url)>/../shared/marks.js or 2 more",
       "<mapFolder>/map.html",
       "<mapFolder>/map.js",
       "<mapFolder>/shared",
@@ -2110,14 +2137,14 @@
      "name": "anatomy's schema",
      "by": "agent",
      "paths": [
-      "docs/anatomy.schema.json"
+      "<dirname(import.meta.url)>/../docs/anatomy.schema.json"
      ]
     },
     {
      "name": "anatomy's package.json",
      "by": "agent",
      "paths": [
-      "<new URL('../../../', import.meta.url)>/package.json"
+      "<dirname(import.meta.url)>/../../../package.json"
      ]
     }
    ],
@@ -2662,7 +2689,7 @@
    ]
   },
   {
-   "from": "adapters/typescript/lib/node-file-calls.mjs",
+   "from": "adapters/typescript/lib/node-builtins.mjs",
    "to": "adapters/typescript/lib/call-imports.mjs",
    "kind": "import",
    "via": "import",
@@ -2671,7 +2698,7 @@
    ],
    "evidence": [
     {
-     "path": "adapters/typescript/lib/node-file-calls.mjs",
+     "path": "adapters/typescript/lib/node-builtins.mjs",
      "line": 4,
      "text": "isRequireCall"
     }
@@ -2812,6 +2839,22 @@
    ]
   },
   {
+   "from": "adapters/typescript/lib/resolve.mjs",
+   "to": "adapters/typescript/lib/node-builtins.mjs",
+   "kind": "import",
+   "via": "import",
+   "items": [
+    "nodeBuiltins"
+   ],
+   "evidence": [
+    {
+     "path": "adapters/typescript/lib/resolve.mjs",
+     "line": 6,
+     "text": "nodeBuiltins"
+    }
+   ]
+  },
+  {
    "from": "adapters/typescript/lib/scan.mjs",
    "to": "adapters/typescript/lib/call-imports.mjs",
    "kind": "import",
@@ -2857,22 +2900,22 @@
    "evidence": [
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 9,
+     "line": 10,
      "text": "evidenceIn"
     },
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 9,
+     "line": 10,
      "text": "lineIndex"
     },
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 9,
+     "line": 10,
      "text": "lineWith"
     },
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 9,
+     "line": 10,
      "text": "skipTrivia"
     }
    ]
@@ -2895,13 +2938,12 @@
   },
   {
    "from": "adapters/typescript/lib/scan.mjs",
-   "to": "adapters/typescript/lib/node-file-calls.mjs",
+   "to": "adapters/typescript/lib/node-builtins.mjs",
    "kind": "import",
    "via": "import",
    "items": [
     "FS_READS",
-    "FS_WRITES",
-    "nodeModuleNames"
+    "FS_WRITES"
    ],
    "evidence": [
     {
@@ -2913,11 +2955,28 @@
      "path": "adapters/typescript/lib/scan.mjs",
      "line": 8,
      "text": "FS_WRITES"
+    }
+   ]
+  },
+  {
+   "from": "adapters/typescript/lib/scan.mjs",
+   "to": "adapters/typescript/lib/programs.mjs",
+   "kind": "import",
+   "via": "import",
+   "items": [
+    "PROCESS_CALLS",
+    "programRules"
+   ],
+   "evidence": [
+    {
+     "path": "adapters/typescript/lib/scan.mjs",
+     "line": 9,
+     "text": "PROCESS_CALLS"
     },
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 8,
-     "text": "nodeModuleNames"
+     "line": 9,
+     "text": "programRules"
     }
    ]
   },
@@ -2936,27 +2995,27 @@
    "evidence": [
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 11,
+     "line": 12,
      "text": "display"
     },
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 11,
+     "line": 12,
      "text": "holesIn"
     },
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 11,
+     "line": 12,
      "text": "isConstant"
     },
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 11,
+     "line": 12,
      "text": "looksLikePath"
     },
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 11,
+     "line": 12,
      "text": "makeResolver"
     }
    ]
@@ -2973,12 +3032,12 @@
    "evidence": [
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 10,
+     "line": 11,
      "text": "VIRTUAL_ROOT"
     },
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 10,
+     "line": 11,
      "text": "typeText"
     }
    ]
@@ -2992,7 +3051,7 @@
    "evidence": [
     {
      "path": "adapters/typescript/lib/scan.mjs",
-     "line": 31,
+     "line": 28,
      "text": "typescript/unstable/sync"
     }
    ]
@@ -3945,19 +4004,19 @@
    "kind": "read",
    "via": "file api",
    "items": [
-    "/shared",
-    "/shared/base.css or /shared/marks.js or 2 more"
+    "<dirname(import.meta.url)>/../shared",
+    "<dirname(import.meta.url)>/../shared/base.css or <dirname(import.meta.url)>/../shared/marks.js or 2 more"
    ],
    "evidence": [
     {
      "path": "prototypes/map-inbox/tools/check-contrast.mjs",
-     "line": 9,
-     "text": "readFileSync(join(ROOT, p), 'utf8')"
+     "line": 8,
+     "text": "dirname"
     },
     {
      "path": "prototypes/map-inbox/tools/check-contrast.mjs",
-     "line": 77,
-     "text": "base.css"
+     "line": 9,
+     "text": "readFileSync(join(ROOT, p), 'utf8')"
     },
     {
      "path": "prototypes/map-inbox/tools/check-contrast.mjs",
@@ -4129,9 +4188,9 @@
    "via": "file api",
    "items": [
     "<data>",
+    "<dirname(import.meta.url)>/../../../package.json",
+    "<dirname(import.meta.url)>/../../../prototypes/map-inbox/data",
     "<folder>/config.json",
-    "<new URL('../../../', import.meta.url)>/package.json",
-    "<new URL('../../../', import.meta.url)>/prototypes/map-inbox/data",
     "<values.config>/config.json or <values.repo>/.anatomy/config.json or 1 more",
     "<values.config>/data/<readJsonFile(path).name>.json or <values.repo>/.anatomy/data/<readJsonFile(path).name>.json or 2 more",
     "<values.repo>/.anatomy/config.json or <execFileSync('git', ['rev-parse', '--sh…>/.anatomy/config.json"
@@ -5145,14 +5204,14 @@
    "via": "file api",
    "items": [
     "<args.data>",
-    "<mkdtempSync()>/run-1.json",
-    "docs/anatomy.schema.json"
+    "<dirname(import.meta.url)>/../docs/anatomy.schema.json",
+    "<mkdtempSync()>/run-1.json"
    ],
    "evidence": [
     {
      "path": "tools/check.mjs",
      "line": 37,
-     "text": "docs"
+     "text": "dirname"
     },
     {
      "path": "tools/check.mjs",
@@ -5628,7 +5687,7 @@
   "tool": "tools/anatomy/anatomy.mjs",
   "adapter": {
    "name": "typescript",
-   "version": "0.6.3",
+   "version": "0.6.4",
    "tools": {
     "typescript": "7.0.2"
    }
@@ -5659,11 +5718,11 @@
   "counts": {
    "packages": 3,
    "modules": 8,
-   "files": 60,
-   "links": 148,
+   "files": 61,
+   "links": 150,
    "byKind": {
     "call": 4,
-    "import": 119,
+    "import": 121,
     "read": 15,
     "write": 10
    },
@@ -5671,7 +5730,7 @@
     "dynamic import": 2,
     "file api": 22,
     "file helper": 2,
-    "import": 116,
+    "import": 118,
     "injected fs path": 1,
     "program": 4,
     "reexport": 1

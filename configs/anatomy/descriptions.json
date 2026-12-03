@@ -19,7 +19,7 @@
     "tools/anatomy/lib": "Command steps"
   },
   "nodes": {
-    "adapters": "Reads a TypeScript or JavaScript repository at one commit with the TypeScript compiler. It writes the adapter document: files, exports, links and what it could not see. anatomy build and the checker run it as its own program, so nothing on the Map uses it.",
+    "adapters": "Reads a TypeScript or JavaScript repository at one commit with the TypeScript compiler, and writes the adapter document: files, exports, links and what it could not see. It runs as its own program, so nothing on the Map uses it.",
     "tools": "The anatomy command and the checker. anatomy builds the codebase document from an adapter document, colors its signatures, and serves or exports the Map. The checker tests both documents.",
     "prototypes/map-inbox": "The Map: a page that draws a codebase document as a canvas of packages and a columns view of one node, with the scripts that build its changes and styles.",
     "adapters/typescript": "The TypeScript adapter. Its two commands: adapter.mjs writes the adapter document, and derive-config.mjs writes a first config folder.",
@@ -32,20 +32,21 @@
     "tools/anatomy/lib": "The command's steps: running the adapter, reading Git, grouping files, listing what the Map leaves out, coloring signatures, and serving or exporting the Map.",
     "adapters/typescript/adapter.mjs": "Reads the command line and writes the adapter document for one commit.",
     "adapters/typescript/derive-config.mjs": "Works out a config.json for a repository that has none: its scope, packages and their roles, from the repository's own files at one commit.",
-    "adapters/typescript/lib/build-outputs.mjs": "Finds which source file each bundle an esbuild script writes comes from, so a dynamic import of the bundle links to its source.",
-    "adapters/typescript/lib/call-imports.mjs": "Records the imports a call makes while the program runs: import() of a name or of a URL the code builds, and CommonJS require().",
-    "adapters/typescript/lib/commonjs-exports.mjs": "Lists the exports of a CommonJS file: the names its top-level statements set on module.exports and exports.",
+    "adapters/typescript/lib/build-outputs.mjs": "Finds the source file of each bundle an esbuild script writes, so a dynamic import of the bundle links to its source.",
+    "adapters/typescript/lib/call-imports.mjs": "Records the imports a call makes at run time: import() of a name or of a URL the code builds, and CommonJS require().",
+    "adapters/typescript/lib/commonjs-exports.mjs": "Lists the names a CommonJS file's top-level statements set on module.exports and exports.",
     "adapters/typescript/lib/document.mjs": "Builds the adapter document from the scan and the link rules.",
     "adapters/typescript/lib/evidence.mjs": "Finds the line in a file where a link shows, and sorts lists by code unit.",
     "adapters/typescript/lib/git-source.mjs": "Reads one commit's files through git rev-parse, git ls-tree and git show.",
     "adapters/typescript/lib/import-rules.mjs": "Reads each tsconfig.json's paths and each workspace package's name and exports, so imports resolve as the repository's own tools resolve them.",
-    "adapters/typescript/lib/import-target.mjs": "Resolves an import's module name to a file in scope, a system or an outside library, or records in unseen why it names nothing the adapter can read.",
+    "adapters/typescript/lib/import-target.mjs": "Resolves an import's module name to a file in scope, a system or an outside library, or records in unseen why it cannot.",
     "adapters/typescript/lib/jsonc.mjs": "Reads JSON with comments and trailing commas, as tsconfig.json allows.",
     "adapters/typescript/lib/links.mjs": "Finds links the code shows without an import: shared paths, tool calls, hook events, event streams, subcommands and build entry files.",
-    "adapters/typescript/lib/node-file-calls.mjs": "Node's fs and child_process functions, and what a file calls them.",
+    "adapters/typescript/lib/node-builtins.mjs": "The Node module and function an expression names, however the file imports or requires it.",
+    "adapters/typescript/lib/programs.mjs": "The programs a file starts, including one a shell runs as $0.",
     "adapters/typescript/lib/read-commit.mjs": "Reads one commit with the TypeScript compiler and returns its adapter document.",
-    "adapters/typescript/lib/resolve.mjs": "Works out the text an expression builds, such as a path or a program name, writing each part the code does not fix as <name>.",
-    "adapters/typescript/lib/scan.mjs": "Parses each file in scope and records its imports, its exports with their types, and its calls to programs, files and other outside systems.",
+    "adapters/typescript/lib/resolve.mjs": "Works out the text an expression builds, such as a path, writing each part the code does not fix as <name>.",
+    "adapters/typescript/lib/scan.mjs": "Parses each file in scope and records its imports, exports with their types, and calls to files and outside systems.",
     "adapters/typescript/lib/scope.mjs": "The file endings the adapter reads, and what it leaves out when a config sets no scope, such as tests.",
     "adapters/typescript/lib/settings.mjs": "Reads config.json and checks the adapter's settings in it.",
     "adapters/typescript/lib/type-text.mjs": "Prints a type as TypeScript writes it, for the signature of an export.",
@@ -125,7 +126,7 @@
         "<documentPath.slice()>.js",
         "<values.config>/data/<readJsonFile(path).name>.json or <values.repo>/.anatomy/data/<readJsonFile(path).name>.json or 2 more",
         "<data>",
-        "<new URL('../../../', import.meta.url)>/prototypes/map-inbox/data",
+        "*/../../../prototypes/map-inbox/data",
         "<dirname(documentPath)>",
         "<dirname(documentPath)>/.gitignore",
         "<dirname(f)>",
@@ -136,8 +137,8 @@
     {
       "name": "The Map's page files",
       "paths": [
-        "/shared",
-        "/shared/*",
+        "*/../shared",
+        "*/../shared/*",
         "shared/fade.css",
         "<answer?.file> or <normalize()>",
         "<mapFolder>/map.html",
@@ -170,13 +171,13 @@
     {
       "name": "anatomy's schema",
       "paths": [
-        "docs/anatomy.schema.json"
+        "*/../docs/anatomy.schema.json"
       ]
     },
     {
       "name": "anatomy's package.json",
       "paths": [
-        "<new URL('../../../', import.meta.url)>/package.json"
+        "*/../../../package.json"
       ]
     }
   ],

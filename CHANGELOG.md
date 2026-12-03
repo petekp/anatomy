@@ -29,6 +29,13 @@ The package no longer carries a stray copy of TypeScript, so it is about 30 MB s
 - A signature that names a module, such as `typeof import("src/lazy")`, now shows the path from the repository's root. Before, it showed the adapter's internal folder, `/anatomy-virtual/repo/`.
 - `anatomy init` now leaves out of `include` a folder that a tsconfig includes but that holds no file in the commit, such as `apps/expo/.expo/types/`.
 - The TypeScript adapter's README now lists the `engine` keys `stores`, `writes` and `process`, and the `events` keys `method`, `nameArg` and `via`. It also says exactly which file an import of `./y.js` links to when `y.d.ts` sits beside it.
+- A path built with Node's `path` module now shows its folders and file name, however the file names the module. `import path from 'node:path'`, `const path = require('path')` and `const { join } = require('path')` now work as `import * as path` did, so files that write and read the same path get a `shared path` link. Before, each `path.join(…)` showed as `<path.join()>` with a `value-not-fixed` entry.
+- `require('fs').readFileSync(…)` written inline now draws a `file api` link. `require('child_process').execFileSync(process.argv[0])` written inline now writes a `value-not-fixed` entry. Before, neither gave anything.
+- Calls through `fs.promises` now draw `file api` links, whether the file writes `require('fs').promises`, `const { promises } = require('fs')` or `import { promises as fsp } from 'node:fs'`. Before, they drew inferred `injected fs path` links.
+- `new URL('./worker.js', import.meta.url)` and its `.href` now name `worker.js` beside the file. A dynamic import of a bundle written that way links to the bundle's source, as `join(import.meta.dirname, 'worker.js')` does. Before, it gave `value-not-fixed`.
+- `spawn('sh', ['-c', '"$0" pr view', 'gh'])` now links to the system that runs `gh`, as `Bun.spawn(['sh', '-c', '"$0" pr view', 'gh'])` does. Before, it gave `system-not-mapped` for `sh`.
+- A `..` after a folder the code does not fix now stays in the path. From a bundle in `other/dist`, a folder that is not installed whole, `join(import.meta.dirname, '..', '..', 'outside.json')` is now `<dirname(installed other/dist)>/../outside.json`. Before, the unknown folder was dropped, and the path became `outside.json` with a `value-not-fixed` entry.
+- A dynamic import or `require` of a name the code does not fix now writes one `unseen` entry, which names each value the name can take. Before, `import(process.env.M ?? '')` wrote two, and one had the empty detail "import ".
 
 ### Update
 
@@ -41,7 +48,7 @@ Build the data again before you check it, because the fixes change links and exp
 
 ### Under the hood
 
-- The TypeScript adapter is at version 0.6.3.
+- The TypeScript adapter is at version 0.6.4.
 - `package.json` `files` excludes any `node_modules` folder.
 - `npm run test-repos` also runs winston, a CommonJS package whose `lib/` files require a folder that holds both `index.js` and `index.d.ts`.
 - `npm run test-repos` now fails when the packed file list holds a path under `node_modules/` or a file Git does not track, and names the paths.
