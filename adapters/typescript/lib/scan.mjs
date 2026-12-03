@@ -287,9 +287,9 @@ function scanFile(ctx, file, sf) {
   function pathCandidates(values, label) {
     const tokens = new Set()
     for (const v of values) for (const piece of display(v).split(/[<>/]+/)) {
-      if (piece.length < 2) continue
+      if (!piece) continue
       tokens.add(piece)
-      for (const w of piece.split(/[^\w$.-]+/)) if (w.length >= 2) tokens.add(w)
+      for (const w of piece.split(/[^\w$.-]+/)) if (w) tokens.add(w)
     }
     return [...tokens].filter(t => label.includes(t)).concat([label])
   }

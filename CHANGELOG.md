@@ -2,7 +2,7 @@
 
 ## 0.2.1
 
-The package no longer carries a stray copy of TypeScript, so it is about 30 MB smaller to install. 0.2.0 included a `node_modules` folder of the adapter's that was on the machine that packed it. 0.2.1 packs the same 73 files as a clean checkout.
+The package no longer carries a stray copy of TypeScript, so it is about 30 MB smaller to install. 0.2.0 included a `node_modules` folder of the adapter's that was on the machine that packed it. 0.2.1 packs only the files a clean checkout holds.
 
 ### Highlights
 
@@ -16,7 +16,8 @@ The package no longer carries a stray copy of TypeScript, so it is about 30 MB s
 - `anatomy init` and `build` now say when the repository has no commits, or when `--commit` names no commit. Before, `init` printed a Node stack trace that ended in "fatal: Needed a single revision".
 - A wrong value in `adapter.settings`, such as `"extensions": "ts"`, now stops `build` with one line that names the field. `check` shows that line under its failed adapter run. Before, both printed a stack trace, and `build` ended with "Command failed".
 - `anatomy build` now lists each feature step that no link backs, as `<feature id>: <from> > <to>`, under its summary line, as the skill says it does.
-- `anatomy check` with a `--data` file that does not exist now exits with 2, the code for a usage error, as `check --help` says. A failed check still exits with 1. `highlight`, `serve` and `export` also exit with 2 for a missing data file, config folder or repository, and each `--help` states its exit codes.
+- `anatomy check` with a `--data` file that does not exist now exits with 2, the code for a usage error, as `check --help` says. A failed check still exits with 1. `highlight`, `serve` and `export` also exit with 2 for a missing data file, config folder or repository, and each `--help` states its exit codes. Before, `serve` and `export` exited with 1 for a missing data file. A path outside the current folder, such as a missing `--data /tmp/x.json`, now prints in full instead of as `../../../tmp/x.json`.
+- `anatomy check` no longer fails on three kinds of link the adapter draws from valid code. The first is a default import through a `package.json` `imports` key such as `#dep` whose target is a package name. The second is a program run through a variable that `programVariables` names, where the code never writes the program's name. The third is a `file api` call on a path held in a one-letter variable, as in `fs.readFileSync(p)`. The link's evidence now names the variable. A call on a path with one fixed name and no folder, as in `readFileSync('package.json')`, no longer gets a `value-not-fixed` entry in `unseen`, because the path has a fixed part.
 - `anatomy check` now accepts a `require` of a folder, such as `require('./config')` for `config/index.js`. Before, it failed on such a link with "no evidence text names an item, the target file, a name the target is imported by, or the system", so `check` failed on a CommonJS package such as winston.
 - An import or `require` from a JavaScript file now links to the JavaScript file when a declaration file sits beside it. `require('./config')` links to `config/index.js`, not `config/index.d.ts`.
 - Node's file functions now draw a `file api` link when the file requires `fs`, as in `const fs = require('fs')` and then `fs.readFileSync(path)`. Before, that call drew an inferred `injected fs path` link, and `const { readFileSync } = require('fs')` drew none. `import fs from 'node:fs'` now draws `file api` too.
@@ -40,7 +41,7 @@ Build the data again before you check it, because the fixes change links and exp
 
 ### Under the hood
 
-- The TypeScript adapter is at version 0.6.2.
+- The TypeScript adapter is at version 0.6.3.
 - `package.json` `files` excludes any `node_modules` folder.
 - `npm run test-repos` also runs winston, a CommonJS package whose `lib/` files require a folder that holds both `index.js` and `index.d.ts`.
 - `npm run test-repos` now fails when the packed file list holds a path under `node_modules/` or a file Git does not track, and names the paths.

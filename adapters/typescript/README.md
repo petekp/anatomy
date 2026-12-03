@@ -77,7 +77,7 @@ Two paths are the same place for `shared path` when their first parts name the s
 
 `lib/links.mjs` holds the rules that link files without an import. It writes a line for each side of a rule in `evidence`. When the tool-call, hook, event-stream or subcommand rule finds a possible link it cannot confirm, it writes a `link-not-confirmed` entry in `unseen`.
 
-A path the code builds from values it does not fix is written with each unknown part as `<name>`. A path with no fixed part at all goes in `unseen` as `value-not-fixed`, once for each statement. So do a program named by a variable that `programVariables` does not name, a program that a `child_process` function, imported or required by name or as the module, is given as any other expression the code does not fix, such as `argv[0]` in `execFileSync(argv[0], args)`, a dynamic import or a `require` of a name the adapter cannot resolve, and a tool summary built from unknown names.
+A path the code builds from values it does not fix is written with each unknown part as `<name>`. A path with no fixed part at all goes in `unseen` as `value-not-fixed`, once for each statement. So do a program named by a variable that `programVariables` does not name, a program that a `child_process` function, imported or required by name or as the module, is given as any other expression the code does not fix, such as `argv[0]` in `execFileSync(argv[0], args)`, a dynamic import or a `require` of a name the adapter cannot resolve, and a tool summary built from unknown names. A path with no fixed part still draws its link to the files store, with the path written as `<name>`. A program or name with no fixed part draws no link.
 
 ## How imports resolve
 

@@ -17,7 +17,9 @@ const CODE_EXTENSION = /\.d\.[cm]?ts$|\.[cm]?[jt]sx?$/
 const join = (...parts) => posix.join(...parts).replace(/^\.$|^\.\//, '')
 const dirname = path => path.split('/').slice(0, -1).join('/')
 
-export function checkEvidence({ links, label, commit, git, systems, report, outcome, listed, firstUnsorted, isSystem }) {
+export function checkEvidence({ links, label, commit, git, config, report, outcome, listed, firstUnsorted, isSystem }) {
+  const systems = config?.systems
+  const programVariables = config?.config.adapter?.settings?.programVariables ?? {}
   const tree = git.files(commit)
   const moduleNames = moduleNamesAt(git, commit, tree)
   const withEvidence = links.filter(e => e.evidence)
@@ -29,7 +31,8 @@ export function checkEvidence({ links, label, commit, git, systems, report, outc
     if (e.kind !== 'event' && !e.evidence.some(x => x.path === e.from || x.path === e.to)) failures.push(name + ': no evidence line is in either end')
     const system = systems?.get(isSystem(e.to) ? e.to : e.from)
     const names = [...e.items, ...(isSystem(e.to) ? [] : [...fileNames(e.to), ...moduleNames.ofFile(e.from, e.to)]), ...(system ? [...system.imports.map(x => x.replace(/\*$/, '')), ...system.programs, ...moduleNames.ofLibrary(e.from, system.imports)] : [])].filter(Boolean)
-    if (!e.evidence.some(x => names.some(nm => x.text.includes(nm) || nm.includes(x.text.replace(/^['"]|['"]$/g, ''))))) failures.push(name + ': no evidence text names an item, the target file, a name the target is imported by, or the system')
+    const variables = system ? variablesFor(e.from, system, programVariables) : []
+    if (!e.evidence.some(x => variables.includes(x.text) || names.some(nm => x.text.includes(nm) || nm.includes(x.text.replace(/^['"]|['"]$/g, ''))))) failures.push(name + ': no evidence text names an item, the target file, a name the target is imported by, or the system')
     for (const x of e.evidence) {
       lines++
       const where = name + ' at ' + x.path + ':' + x.line
@@ -79,10 +82,11 @@ function moduleNamesAt(git, commit, tree) {
   return {
     ofFile(from, to) {
       const named = packageJsons(to).map(read).find(p => typeof p?.name === 'string')
+      const inPackage = t => !!named && (t === named.name || t.startsWith(named.name + '/'))
       const imports = importsOf(from)
       const above = new Set(foldersAbove(from))
       const maps = [...(imports ? [imports] : []), ...configs.filter(c => above.has(dirname(c))).flatMap(c => pathMaps(c))]
-      return asNames([...(named ? [named.name] : []), ...maps.flatMap(({ base, map }) => keysTo(map, t => leadsTo(join(base, t), to)))])
+      return asNames([...(named ? [named.name] : []), ...maps.flatMap(({ base, map }) => keysTo(map, t => inPackage(t) || leadsTo(join(base, t), to)))])
     },
     ofLibrary(from, libraries) {
       const imports = importsOf(from)
@@ -91,6 +95,9 @@ function moduleNamesAt(git, commit, tree) {
     },
   }
 }
+
+/* The variables in a file that programVariables gives a program the system lists: the evidence for such a link is the variable, because no line names the program. */
+const variablesFor = (from, system, programVariables) => Object.entries(programVariables).filter(([key, program]) => key.startsWith(from + '#') && system.programs.includes(program.split('/').pop())).map(([key]) => key.slice(from.length + 1))
 
 /* The strings in a target value, which may be a string, a list or a map of conditions. */
 const stringsIn = v => (typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(stringsIn) : v && typeof v === 'object' ? Object.values(v).flatMap(stringsIn) : [])

@@ -47,19 +47,25 @@ function mismatch(value, shape, at) {
   return null
 }
 
+/* A path as a person types it: relative to the current folder when it is inside it, and otherwise as the full path. */
+export function shownPath(path) {
+  const inside = relative(process.cwd(), path)
+  return inside === '' ? '.' : inside.startsWith('..') ? path : inside
+}
+
 /* Parses a JSON file, and names the file when it is not valid JSON. */
 export function readJsonFile(path) {
   try {
     return JSON.parse(readFileSync(path, 'utf8'))
   } catch (err) {
-    if (err instanceof SyntaxError) throw new Error(`${relative(process.cwd(), path) || path} is not valid JSON: ${err.message}`)
+    if (err instanceof SyntaxError) throw new Error(`${shownPath(path)} is not valid JSON: ${err.message}`)
     throw err
   }
 }
 
 /* Throws an Error that names the file, the field and the shape the field needs. */
 export function checkShape(value, fields, path) {
-  const file = relative(process.cwd(), path) || path
+  const file = shownPath(path)
   if (!isObject(value)) throw new Error(`${file} must hold an object, found ${shown(value)}.`)
   for (const [k, shape] of Object.entries(fields)) {
     if (!(k in value)) continue

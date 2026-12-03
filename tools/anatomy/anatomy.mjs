@@ -4,11 +4,11 @@
 // anatomy <command> --help gives each one's options. The repository is read through Git only.
 import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join, relative, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
 import { ANATOMY_ROOT, buildCommit, documentText } from './lib/build-commit.mjs'
-import { readJsonFile } from './lib/config-shape.mjs'
+import { readJsonFile, shownPath as shown } from './lib/config-shape.mjs'
 import { counted } from './lib/count.mjs'
 import { dataScripts, exportMap, mapPage } from './lib/export.mjs'
 import { CONFIG_FOLDER_DEFAULT, configFolderOf, documentPathOf, makeDataFolder, scriptPathOf } from './lib/locations.mjs'
@@ -147,8 +147,6 @@ function main(argv) {
 
 /* ---------- where things are ---------- */
 
-const shown = (path) => relative(process.cwd(), path) || '.'
-
 function repoOf(values) {
   if (values.repo !== undefined) return resolve(values.repo)
   try {
@@ -166,10 +164,12 @@ function configNameOf(folder) {
   return readJsonFile(path).name
 }
 
+/* The data file to read: --data, or the one the config names. It must exist. */
 function documentOf(values) {
-  if (values.data !== undefined) return resolve(values.data)
-  const folder = configFolderFor(values, repoOf(values))
-  return documentPathOf(folder, configNameOf(folder))
+  const folder = values.data === undefined ? configFolderFor(values, repoOf(values)) : null
+  const path = folder ? documentPathOf(folder, configNameOf(folder)) : resolve(values.data)
+  if (!existsSync(path)) throw new UsageError(`No data at ${shown(path)}. Run anatomy build first, or pass --data <file.json>.`)
+  return path
 }
 
 /* The commit to read, as a full hash. The default is the last commit, HEAD. */
@@ -220,7 +220,7 @@ function build(values) {
   console.log(`${doc.repo.name} @ ${doc.repo.commit.slice(0, 8)}: ${counted(c.packages, 'package')}, ${counted(c.modules, 'module')}, ${counted(c.files, 'file')}, ${counted(c.links, 'link')}, ${doc.extraction.unseen.length} unseen. ${counted(undescribed, 'node')} without a description${undescribed ? ', listed by id in extraction.undescribed' : ''}.`)
   console.log(`Wrote ${shown(out)} and ${shown(js)}.`)
   const unbacked = doc.extraction.unbackedSteps
-  if (unbacked.length) console.log(`\n${counted(unbacked.length, 'feature step')} in descriptions.json ${unbacked.length === 1 ? 'has' : 'have'} no link behind ${unbacked.length === 1 ? 'it' : 'them'}, Each step must join two nodes that a link joins. Fix the step, or add the missing link in the code. Each line is <feature id>: <from> > <to>:\n${unbacked.map(s => '  ' + s).join('\n')}`)
+  if (unbacked.length) console.log(`\n${counted(unbacked.length, 'feature step')} in descriptions.json ${unbacked.length === 1 ? 'has' : 'have'} no link behind ${unbacked.length === 1 ? 'it' : 'them'}. Each step must join two nodes that a link joins. Fix the step, or add the missing link in the code. Each line is <feature id>: <from> > <to>:\n${unbacked.map(s => '  ' + s).join('\n')}`)
 }
 
 function check(values) {
@@ -260,7 +260,6 @@ function repoOrNull() {
 async function highlightCommand(values) {
   const { highlight } = await import('./lib/highlight.mjs')
   const documentPath = documentOf(values)
-  if (!existsSync(documentPath)) throw new UsageError(`No data at ${shown(documentPath)}. Run anatomy build first.`)
   const { out, signatures, bytes, skipped } = await highlight(documentPath)
   console.log(`${counted(signatures, 'signature')}, ${counted(bytes, 'byte')}${skipped.map(([l, n]) => `, ${n} in ${l} left plain`).join('')}. Wrote ${shown(out)}.`)
 }
